@@ -1,8 +1,11 @@
-﻿namespace ContentLib.Api;
+﻿using System.Collections.Generic;
+using ContentLib.Custom;
+
+namespace ContentLib.Api;
 
 public abstract class ACustomContentObj
 {
-  public virtual int MaxRelics => 0;
-  
-  
+  public virtual CustomRelic[] Relics => [];
+  // public virtual int MaxRelics => Relics.Length;
+
 }

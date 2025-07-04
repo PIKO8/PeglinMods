@@ -1,15 +1,31 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using Battle;
 using ContentLib.Api;
+using ContentLib.Patches;
+using Relics;
 
 namespace ContentLib.Custom;
 
 internal static class StaticData
 {
-  private static Dictionary<string, ACustomContentObj> _contents = new();
-
+  private static Dictionary<string, ContentPluginData> _data = new();
+  
   internal static void Register(IContentPlugin plugin)
   {
-    _contents.Add(plugin.GetPluginId(), plugin.GetObj());
+    var data = new ContentPluginData(plugin);
+    _data.Add(plugin.GetPluginId(), data);
+    LoadoutManagerPatch.AddCustomRelics(data.ContentObj.Relics);
+    LocalizationManagerPatch.AddCustomRelics(data.ContentObj.Relics);
+  }
+
+  internal static RelicEffect RelicEffectFromInt(int relicEffect, string plugin)
+  {
+    if (_data.TryGetValue(plugin, out var data))
+    {
+      return data.GetEffect(relicEffect);
+    }
+    throw new KeyNotFoundException("No data found for plugin: " + plugin);
   }
   
 }

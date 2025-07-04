@@ -1,4 +1,5 @@
-﻿using BepInEx;
+﻿using System.IO;
+using BepInEx;
 using BepInEx.Logging;
 using ContentLib.Api;
 
@@ -9,12 +10,22 @@ public class TestLibMod : BaseUnityPlugin, IContentPlugin
 {
   internal static new ManualLogSource Logger;
 
-  internal TestContentObj content = new TestContentObj();
+  public TestContentObj content = new TestContentObj();
+  
+  public string FolderPath { get; private set; }
+  public string AssetsFolder { get; private set; }
+  public AssetsLoader AssetsLoader { get; private set; }
+  
+  internal static TestLibMod Inst { get; private set; }
   
   private void Awake()
   {
+    Inst = this;
+
+    FolderPath = Path.GetDirectoryName(base.Info.Location);
+    AssetsFolder = Path.Combine(FolderPath, "Assets");
+    AssetsLoader = new AssetsLoader(AssetsFolder);
     
-    // Plugin startup logic
     Logger = base.Logger;
     Logger.LogInfo($"Plugin {MyPluginInfo.PLUGIN_GUID} is loaded!");
   }
