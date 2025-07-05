@@ -17,7 +17,7 @@ namespace ContentLib.Api
 
 			// Загружаем байты и создаем текстуру без мипмапов
 			byte[] fileData = File.ReadAllBytes(filePath);
-			Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+			Texture2D texture = new Texture2D(2, 2, TextureFormat.ARGB32, false);
 			
 			if (!texture.LoadImage(fileData))
 			{
@@ -31,7 +31,7 @@ namespace ContentLib.Api
 			texture.anisoLevel = 0;
 
 			// Автоматическая проверка размера
-			Debug.Log($"Загружена текстура: {texture.width}x{texture.height} | Формат: {texture.format}");
+			Debug.Log($"Загружена текстура: '{filePath}', {texture.width}x{texture.height} | Формат: {texture.format}");
 			return texture;
 		}
 

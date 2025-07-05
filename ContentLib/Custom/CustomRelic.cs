@@ -29,7 +29,7 @@ public class CustomRelic
   [CanBeNull] private Relic _relic;
 
   public string LocKey => $"Mod:{ModId}/{Id}";
-  public string NameKey => GetRelic().locKey;
+  public string NameKey => GetRelic().nameKey;
   public string DescKey => GetRelic().descKey;
   public string LockedInfoKey => GetRelic().lockedInfoKey;
   
@@ -41,6 +41,11 @@ public class CustomRelic
     relic.name = EnglishName;
     relic.englishDisplayName = EnglishName;
     relic.englishDescription = EnglishDescription;
+    relic.globalRarity = GlobalRarity;
+    relic.sprite = Icon;
+    relic.effect = Effect;
+    
+    // TODO: ClassRarities
     
     _relic = relic;
     return _relic;

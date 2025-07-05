@@ -90,6 +90,7 @@ public static class LocalizationManagerPatch
     _isInitialized = true;
     
     LocalizationManagerAddSource(LanguageSource);
+    ContentLib.Logger.LogInfo("LocalizationManager initialized");
   }
 }
 

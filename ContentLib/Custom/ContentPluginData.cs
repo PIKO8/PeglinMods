@@ -11,6 +11,13 @@ public class ContentPluginData
   public ACustomContentObj ContentObj { get; }
   public Dictionary<int, RelicEffect> CustomToVanillaEffects { get; }
 
+  public int StartRelicIndex { get; private set; }
+  public int EndRelicIndex { get; private set; }
+  public int ActualEndRelicIndex { get; private set; }
+  public int MaxRelics => ContentObj.MaxRelics;
+  public int CurrentMaxRelics => ContentObj.Relics.Length;
+  
+
   public ContentPluginData(IContentPlugin plugin)
   {
     Plugin = plugin;
@@ -18,11 +25,19 @@ public class ContentPluginData
     CustomToVanillaEffects = new Dictionary<int, RelicEffect>();
     if (ContentObj.Relics.Length > 0)
     {
+      if (ContentObj.Relics.Length > ContentObj.MaxRelics)
+        throw new Exception($"Content plugin {plugin.GetPluginId()} has more relics than the maximum allowed.");
+      int currentFreeIndex = StaticData.GetFreeIndex();
+      StartRelicIndex = currentFreeIndex;
       foreach (var relic in ContentObj.Relics)
       {
         if (relic.Effect != null)
-          CustomToVanillaEffects.Add(relic.Effect.Index, (RelicEffect)relic.Effect);
+          CustomToVanillaEffects.Add(relic.Effect.Index, (RelicEffect)currentFreeIndex++);
       }
+      ActualEndRelicIndex = currentFreeIndex - 1;
+      currentFreeIndex += ContentObj.MaxRelics - ContentObj.Relics.Length;
+      EndRelicIndex = currentFreeIndex - 1;
+      StaticData.UpdateFreeIndex(currentFreeIndex);
     }
   }
 

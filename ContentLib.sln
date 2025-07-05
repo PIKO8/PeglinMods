@@ -4,6 +4,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ContentLib", "ContentLib\Co
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestLibMod", "TestLibMod\TestLibMod.csproj", "{FE0C31D5-5678-4613-B408-55E2B0163A40}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevMod", "DevMod\DevMod.csproj", "{1AD99BBE-0A07-46E6-8726-F3676A806E53}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{FE0C31D5-5678-4613-B408-55E2B0163A40}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FE0C31D5-5678-4613-B408-55E2B0163A40}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FE0C31D5-5678-4613-B408-55E2B0163A40}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1AD99BBE-0A07-46E6-8726-F3676A806E53}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1AD99BBE-0A07-46E6-8726-F3676A806E53}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1AD99BBE-0A07-46E6-8726-F3676A806E53}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1AD99BBE-0A07-46E6-8726-F3676A806E53}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

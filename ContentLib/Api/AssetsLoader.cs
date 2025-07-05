@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 namespace ContentLib.Api;
@@ -15,11 +16,16 @@ public class AssetsLoader
 		this.basePath = Path.GetFullPath(path); // Получаем абсолютный путь
 		// Загружаем все спрайты из папки и подпапок
 		LoadAllSpritesFromDirectory(basePath);
+		
+		// ContentLib.Logger.LogInfo($"Sprites:");
+		// Array.ForEach(_sprites.Keys.ToArray(), x => ContentLib.Logger.LogInfo($"- {x}"));
 	}
 
 	public Sprite GetSprite(string key)
 	{
-		return _sprites[key];
+		if (_sprites.TryGetValue(key, out var sprite)) return sprite;
+		Debug.LogError($"Sprite not found: {key}");
+		return null;
 	}
 
 	public void LoadAllSpritesFromDirectory(string directoryPath)

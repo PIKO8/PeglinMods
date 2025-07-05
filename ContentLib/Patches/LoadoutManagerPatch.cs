@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using ContentLib.Custom;
 using HarmonyLib;
@@ -21,6 +22,7 @@ internal static class LoadoutManagerPatch
     {
       _isInitialized = true;
       ____globalRelics.relics.AddRange(CustomRelics.Select(x => x.GetRelic()));
+      ContentLib.Logger.LogInfo("CustomRelics added");
     }
     return true;
   }
@@ -29,5 +31,6 @@ internal static class LoadoutManagerPatch
   {
     if (_isInitialized) throw new System.Exception("Cannot add custom relics after the game has started.");
     CustomRelics.AddRange(customRelics);
+    Array.ForEach(customRelics, x => ContentLib.Logger.LogInfo("Added custom relic: " + x.Id));
   }
 }
