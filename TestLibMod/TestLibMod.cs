@@ -24,13 +24,13 @@ public class TestLibMod : BaseUnityPlugin, IContentPlugin
   public string AssetsFolder { get; private set; }
   public AssetsLoader AssetsLoader { get; private set; }
   
-  internal static TestLibMod Inst { get; private set; }
+  internal static TestLibMod Instance { get; private set; }
   
   private Harmony _harmony = new Harmony(TestLibMod.PLUGIN_GUID);
   
   private void Awake()
   {
-    Inst = this;
+    Instance = this;
     FolderPath = Path.GetDirectoryName(base.Info.Location);
     AssetsFolder = Path.Combine(FolderPath, "Assets");
     AssetsLoader = new AssetsLoader(AssetsFolder);

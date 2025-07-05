@@ -12,7 +12,7 @@ public class TestContentObj : ACustomContentObj
   public override CustomRelic[] Relics { get; } =
   [
     new CustomRelic.Builder("Sharp Coin")
-      .SetIcon(TestLibMod.Inst.AssetsLoader.GetSprite("sharp_coin"))
+      .SetIcon(TestLibMod.Instance.AssetsLoader.GetSprite("sharp_coin"))
       .SetEffect(TestRelicEffect.CollectingGoldCausesDamage)
       .SetLocalization(
         Lang.Russian, "Острая монетка", 

@@ -13,7 +13,7 @@ public static class TestRelicEffect
 
     protected override RelicEffect ToEffect()
     {
-      return ContentApi.RelicEffectFromInt(Index, TestLibMod.Inst);
+      return ContentApi.RelicEffectFromInt(Index, TestLibMod.Instance);
     }
   
   }
