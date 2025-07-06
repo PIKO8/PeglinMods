@@ -32,7 +32,14 @@ public class ContentPluginData
       foreach (var relic in ContentObj.Relics)
       {
         if (relic.Effect != null)
-          CustomToVanillaEffects.Add(relic.Effect.Index, (RelicEffect)currentFreeIndex++);
+        {
+          var effect = (RelicEffect)currentFreeIndex++;
+          CustomToVanillaEffects.Add(relic.Effect.Index, effect);
+          
+          // Register modifier
+          if (relic.Modifier != null)
+            StaticData.RegisterModifier(effect, relic.Modifier);
+        }
       }
       ActualEndRelicIndex = currentFreeIndex - 1;
       currentFreeIndex += ContentObj.MaxRelics - ContentObj.Relics.Length;

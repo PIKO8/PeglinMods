@@ -25,9 +25,11 @@ public class DevMod : BaseUnityPlugin
     // Plugin startup logic
     Logger = base.Logger;
     Logger.LogInfo($"Plugin {PLUGIN_GUID} is loaded!");
-    
-    Mono = new GameObject("DevModMono").AddComponent<DevModMono>();
-    GameObject.DontDestroyOnLoad(Mono);
+
+    var obj = new GameObject("DevModMono");
+    obj.transform.SetParent(this.transform);
+    Mono = obj.AddComponent<DevModMono>();
+    GameObject.DontDestroyOnLoad(obj);
     
     _harmony.PatchAll();
     

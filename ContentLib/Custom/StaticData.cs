@@ -11,6 +11,8 @@ internal static class StaticData
 {
   private static Dictionary<string, ContentPluginData> _data = new();
   private static int _freeIndex = 2000;
+  
+  internal static Dictionary<RelicEffect, RelicModifier> _modifiers = new();
   internal static void Register(IContentPlugin plugin)
   {
     var data = new ContentPluginData(plugin);
@@ -28,7 +30,7 @@ internal static class StaticData
     throw new KeyNotFoundException("No data found for plugin: " + plugin);
   }
 
-  public static int GetFreeIndex()
+  internal static int GetFreeIndex()
   {
     return _freeIndex;
   }
@@ -36,5 +38,10 @@ internal static class StaticData
   internal static void UpdateFreeIndex(int index)
   {
     _freeIndex = index;
+  }
+
+  internal static void RegisterModifier(RelicEffect effect, RelicModifier modifier)
+  {
+    _modifiers.Add(effect, modifier);
   }
 }

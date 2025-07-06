@@ -17,6 +17,7 @@ public class CustomRelic
 
   public RelicRarity GlobalRarity;
   public Dictionary<Class, RelicRarity> ClassRarities;
+  public RelicModifier Modifier;
 
   public string EnglishName;
   public string EnglishDescription;
@@ -58,6 +59,7 @@ public class CustomRelic
     private RelicRarity _globalRarity = RelicRarity.COMMON;
     [CanBeNull] private Sprite _icon;
     private readonly Dictionary<Class, RelicRarity> _classRarities = new();
+    private RelicModifier _modifier = RelicModifier.None;
     private string _englishName = id;
     private string _englishDescription = "Description for " + id;
 
@@ -91,6 +93,12 @@ public class CustomRelic
       return this;
     }
 
+    public Builder SetModifier(RelicModifier modifier)
+    {
+      _modifier = modifier;
+      return this;
+    }
+    
     public Builder SetEnglishName(string name)
     {
       _englishName = name;
@@ -156,6 +164,7 @@ public class CustomRelic
         Icon = _icon,
         GlobalRarity = _globalRarity,
         ClassRarities = new Dictionary<Class, RelicRarity>(_classRarities),
+        Modifier = _modifier,
         EnglishName = _englishName,
         EnglishDescription = _englishDescription,
         LocalizedNames = new Dictionary<Lang, string>(_localizedNames),

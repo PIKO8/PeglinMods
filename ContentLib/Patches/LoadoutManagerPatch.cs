@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using ContentLib.Api;
 using ContentLib.Custom;
 using HarmonyLib;
 using PeglinUI.LoadoutManager;
@@ -16,13 +17,33 @@ internal static class LoadoutManagerPatch
 
   [HarmonyPrefix]
   [HarmonyPatch("Awake")]
-  public static bool AwakePrefix(ref RelicSet ____globalRelics)
+  public static bool AwakePrefix(ref RelicSet ____globalRelics, RelicManager ____relicManager)
   {
     if (!_isInitialized)
-    {
+    { 
+      ContentApi.InvokeRelicManagerInit(____relicManager);
+      
       _isInitialized = true;
+      
       ____globalRelics.relics.AddRange(CustomRelics.Select(x => x.GetRelic()));
       ContentLib.Logger.LogInfo("CustomRelics added");
+
+      if (StaticData._modifiers.Count > 0)
+      {
+        foreach (var modifier in StaticData._modifiers)
+        {
+          RelicModifier value = modifier.Value;
+          if (value.Modifier == "none") continue;
+          switch (value)
+          {
+            case RelicModifier.Cooldown cooldown:
+              RelicManager.relicCountdownValues[modifier.Key] = cooldown.InnerData;
+              break;
+            default:
+              continue;
+          }
+        }
+      }
     }
     return true;
   }

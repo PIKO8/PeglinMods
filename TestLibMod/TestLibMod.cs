@@ -5,6 +5,8 @@ using BepInEx;
 using BepInEx.Logging;
 using ContentLib.Api;
 using HarmonyLib;
+using TestLibMod.Relic;
+using UnityEngine;
 
 namespace TestLibMod;
 
@@ -43,6 +45,12 @@ public class TestLibMod : BaseUnityPlugin, IContentPlugin
     this.RegisterContent();
     
     _harmony.PatchAll(Assembly.GetExecutingAssembly());
+    
+    var obj = new GameObject("TestModMono");
+    obj.transform.SetParent(this.transform);
+    obj.AddComponent<TestRelicManager>();
+    DontDestroyOnLoad(obj);
+    
   }
 
   public ACustomContentObj GetObj()
