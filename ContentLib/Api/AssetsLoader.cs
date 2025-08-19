@@ -49,7 +49,7 @@ public class AssetsLoader
 		// Заменяем обратные слеши на прямые (для единообразия)
 		key = key.Replace('\\', '/');
         
-		Sprite sprite = SpriteLoader.LoadSpriteFromFile(filePath);
+		Sprite sprite = SpriteUtils.LoadSpriteFromFile(filePath);
 		_sprites.Add(key, sprite);
 	}
     
@@ -64,7 +64,7 @@ public class AssetsLoader
 			throw new FileNotFoundException($"Sprite file not found: {fullPath}");
 		}
         
-		Sprite sprite = SpriteLoader.LoadSpriteFromFile(fullPath);
+		Sprite sprite = SpriteUtils.LoadSpriteFromFile(fullPath);
 		_sprites.Add(relativePath, sprite);
 	}
 }

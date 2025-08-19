@@ -44,7 +44,15 @@ public class CustomRelic
     relic.englishDescription = EnglishDescription;
     relic.globalRarity = GlobalRarity;
     relic.sprite = Icon;
-    relic.effect = Effect;
+    if (Effect != null)
+    {
+      relic.effect = Effect;
+    }
+    else
+    {
+      Debug.LogWarning($"Effect is null for relic {Id}");
+      relic.effect = new RelicEffect();
+    }
     
     // TODO: ClassRarities
     

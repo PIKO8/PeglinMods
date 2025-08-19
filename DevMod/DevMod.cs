@@ -1,4 +1,5 @@
-﻿using BepInEx;
+﻿using System.IO;
+using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -18,6 +19,10 @@ public class DevMod : BaseUnityPlugin
   public static DevModMono Mono { get; private set; }
   private static Harmony _harmony = new Harmony(PLUGIN_GUID);
 
+  
+  public string FolderPath { get; private set; }
+  public static string ExtractFolder { get; private set; }
+  
   private void Awake()
   {
     Instance = this;
@@ -26,12 +31,16 @@ public class DevMod : BaseUnityPlugin
     Logger = base.Logger;
     Logger.LogInfo($"Plugin {PLUGIN_GUID} is loaded!");
 
+    FolderPath = Path.GetDirectoryName(base.Info.Location)!;
+    ExtractFolder = Path.Combine(FolderPath, "Extract");
+    
     var obj = new GameObject("DevModMono");
     obj.transform.SetParent(this.transform);
     Mono = obj.AddComponent<DevModMono>();
     GameObject.DontDestroyOnLoad(obj);
     
     _harmony.PatchAll();
+    
     
   }
 }

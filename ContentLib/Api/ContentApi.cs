@@ -1,4 +1,5 @@
 ﻿using System;
+using Battle;
 using ContentLib.Custom;
 using Relics;
 
@@ -8,10 +9,14 @@ public static class ContentApi
 {
   public static event Action OnMainEnable;
   public static event Action OnGameEnable;
-  public static event ContentDelegates.RelicManagerInit OnRelicManagerInit;
-  
+  public static event Action<RelicManager> OnRelicManagerInit;
+  public static event Action<BattleController> OnBattleControllerEnable;
+  public static event Action<BattleController> OnBattleControllerDisable;
+  public static event Action<DeckManager> OnDeckManagerInit;
   
   public static RelicManager RelicManager { get; private set; }
+  public static BattleController BattleController { get; private set; }
+  public static DeckManager DeckManager { get; private set; }
   
   public static void RegisterContent(this IContentPlugin plugin)
   {
@@ -23,6 +28,8 @@ public static class ContentApi
   {
     return StaticData.RelicEffectFromInt(relicEffect, plugin.GetPluginId());
   }
+
+  #region Internal
 
   internal static void InvokeMainEnable()
   {
@@ -47,10 +54,30 @@ public static class ContentApi
       ContentLib.Logger.LogError(e);
     }
   }
-  
-}
 
-public static class ContentDelegates
-{
-  public delegate void RelicManagerInit(RelicManager manager);
+  internal static void InvokeBattleControllerEnable(BattleController controller)
+  {
+    BattleController = controller;
+    OnBattleControllerEnable?.Invoke(controller);
+  }
+
+  internal static void InvokeBattleControllerDisable()
+  {
+    try
+    {
+      OnBattleControllerDisable?.Invoke(BattleController);
+    }
+    finally
+    {
+      BattleController = null;
+    }
+  }
+
+  internal static void InvokeDeckManagerInit(DeckManager manager)
+  {
+    DeckManager = manager;
+    OnDeckManagerInit?.Invoke(manager);
+  }
+
+  #endregion
 }

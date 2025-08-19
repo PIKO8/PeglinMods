@@ -16,10 +16,10 @@ public class BattleControllerPatch
   {
     if (BattleController.CurrentBattleState != BattleController.BattleState.NAVIGATION)
     {
-      TestLibMod.Logger.LogInfo("CoinCollected");
+      // TestLibMod.Logger.LogInfo("CoinCollected");
       if (____relicManager.AttemptUseRelic(TestRelicEffect.CollectingGoldCausesDamage))
       {
-        TestLibMod.Logger.LogInfo("CoinCollected - Relic used");
+        // TestLibMod.Logger.LogInfo("CoinCollected - Relic used");
         Enemy.OnAllEnemiesDamaged?.Invoke(TestRelicEffect.CollectingGoldCausesDamage.Data, Enemy.EnemyDamageSource.Unspecified);
       }
     }
