@@ -16,7 +16,7 @@ public class ContentPluginData
   public int ActualEndRelicIndex { get; private set; }
   public int MaxRelics => ContentObj.MaxRelics;
   public int CurrentMaxRelics => ContentObj.Relics.Length;
-  
+
 
   public ContentPluginData(IContentPlugin plugin)
   {
@@ -35,12 +35,13 @@ public class ContentPluginData
         {
           var effect = (RelicEffect)currentFreeIndex++;
           CustomToVanillaEffects.Add(relic.Effect.Index, effect);
-          
+
           // Register modifier
           if (relic.Modifier != null)
             StaticData.RegisterModifier(effect, relic.Modifier);
         }
       }
+
       ActualEndRelicIndex = currentFreeIndex - 1;
       currentFreeIndex += ContentObj.MaxRelics - ContentObj.Relics.Length;
       EndRelicIndex = currentFreeIndex - 1;
@@ -53,5 +54,4 @@ public class ContentPluginData
     if (CustomToVanillaEffects.TryGetValue(customEffectId, out var effect)) return effect;
     throw new KeyNotFoundException($"No effect found for custom effect ID {customEffectId}");
   }
-  
 }

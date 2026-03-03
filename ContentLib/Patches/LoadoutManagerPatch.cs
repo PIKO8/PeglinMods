@@ -20,11 +20,11 @@ internal static class LoadoutManagerPatch
   public static bool AwakePrefix(ref RelicSet ____globalRelics, RelicManager ____relicManager)
   {
     if (!_isInitialized)
-    { 
+    {
       ContentApi.InvokeRelicManagerInit(____relicManager);
-      
+
       _isInitialized = true;
-      
+
       ____globalRelics.relics.AddRange(CustomRelics.Select(x => x.GetRelic()));
       ContentLib.Logger.LogInfo("CustomRelics added");
 
@@ -45,6 +45,7 @@ internal static class LoadoutManagerPatch
         }
       }
     }
+
     return true;
   }
 

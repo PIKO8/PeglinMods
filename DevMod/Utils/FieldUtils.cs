@@ -17,7 +17,7 @@ public static class FieldUtils
     var result = new Dictionary<string, T>();
     var type = source.GetType();
     var bindingFlags = BindingFlags.Instance | BindingFlags.Public;
-        
+
     if (includePrivate)
       bindingFlags |= BindingFlags.NonPublic;
 

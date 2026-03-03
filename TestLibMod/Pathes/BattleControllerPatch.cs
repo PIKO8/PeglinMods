@@ -9,7 +9,6 @@ namespace TestLibMod.Pathes;
 [HarmonyPatch(typeof(BattleController))]
 public class BattleControllerPatch
 {
-
   [HarmonyPostfix]
   [HarmonyPatch("HandleCoinCollected")]
   public static void HandleCoinCollectedPostfix(BattleController __instance, RelicManager ____relicManager)
@@ -20,7 +19,8 @@ public class BattleControllerPatch
       if (____relicManager.AttemptUseRelic(TestRelicEffect.CollectingGoldCausesDamage))
       {
         // TestLibMod.Logger.LogInfo("CoinCollected - Relic used");
-        Enemy.OnAllEnemiesDamaged?.Invoke(TestRelicEffect.CollectingGoldCausesDamage.Data, Enemy.EnemyDamageSource.Unspecified);
+        Enemy.OnAllEnemiesDamaged?.Invoke(TestRelicEffect.CollectingGoldCausesDamage.Data,
+          Enemy.EnemyDamageSource.Unspecified);
       }
     }
   }

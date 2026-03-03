@@ -25,7 +25,7 @@ public static class LoadoutIconPatch
     else SelectedOrb = null;
     SelectedLoadoutIcon = null;
   }
-  
+
   [HarmonyPostfix]
   [HarmonyPatch("ShowTooltipOrb")]
   private static void ShowTooltipOrbPostfix(LoadoutIcon __instance, Attack ____attack)
@@ -57,29 +57,33 @@ public static class LoadoutIconPatch
     SelectedLoadoutIcon = __instance;
     SelectedOrb = ____attack;
   }
-  
+
   public static bool UnlockSelectedRelic()
   {
-    if (SelectedLoadoutIcon != null && SelectedRelic != null && !PersistentPlayerData.Instance.IsRelicUnlocked(SelectedRelic.effect))
+    if (SelectedLoadoutIcon != null && SelectedRelic != null &&
+        !PersistentPlayerData.Instance.IsRelicUnlocked(SelectedRelic.effect))
     {
       PersistentPlayerData.Instance.SetRelicUnlocked(SelectedRelic.effect);
       SelectedLoadoutIcon.InitializeRelic(SelectedRelic);
       DevMod.Logger.LogInfo($"Unlocking Relic '{SelectedRelic.name}'");
       return true;
     }
+
     DevMod.Logger.LogInfo($"Failed to unlock relic '{SelectedRelic?.name}'");
     return false;
   }
 
   public static bool LockSelectedRelic()
   {
-    if (SelectedLoadoutIcon != null && SelectedRelic != null && PersistentPlayerData.Instance.IsRelicUnlocked(SelectedRelic.effect))
+    if (SelectedLoadoutIcon != null && SelectedRelic != null &&
+        PersistentPlayerData.Instance.IsRelicUnlocked(SelectedRelic.effect))
     {
       PersistentPlayerData.Instance.SetRelicLocked(SelectedRelic.effect);
       SelectedLoadoutIcon.InitializeRelic(SelectedRelic);
       DevMod.Logger.LogInfo($"Locking Relic '{SelectedRelic.name}'");
       return true;
     }
+
     DevMod.Logger.LogInfo($"Failed to lock relic '{SelectedRelic?.name}'");
     return false;
   }
@@ -97,29 +101,33 @@ public static class LoadoutIconPatch
 
     return 0;
   }
-  
+
   public static bool UnlockSelectedOrb()
   {
-    if (SelectedLoadoutIcon != null && SelectedOrb != null && !PersistentPlayerData.Instance.IsOrbUnlocked(SelectedOrb.locNameString))
+    if (SelectedLoadoutIcon != null && SelectedOrb != null &&
+        !PersistentPlayerData.Instance.IsOrbUnlocked(SelectedOrb.locNameString))
     {
       PersistentPlayerData.Instance.SetOrbUnlocked(SelectedOrb.locNameString);
       SelectedLoadoutIcon.InitializeOrb(SelectedOrb.gameObject, GetAmountFromIcon(SelectedLoadoutIcon));
       DevMod.Logger.LogInfo($"Unlocking Orb '{SelectedOrb.name}'");
       return true;
     }
+
     DevMod.Logger.LogInfo($"Failed to unlock orb '{SelectedOrb?.name}'");
     return false;
   }
 
   public static bool LockSelectedOrb()
   {
-    if (SelectedLoadoutIcon != null && SelectedOrb != null && PersistentPlayerData.Instance.IsOrbUnlocked(SelectedOrb.locNameString))
+    if (SelectedLoadoutIcon != null && SelectedOrb != null &&
+        PersistentPlayerData.Instance.IsOrbUnlocked(SelectedOrb.locNameString))
     {
       PersistentPlayerData.Instance.SetOrbLocked(SelectedOrb.locNameString);
       SelectedLoadoutIcon.InitializeOrb(SelectedOrb.gameObject, GetAmountFromIcon(SelectedLoadoutIcon));
       DevMod.Logger.LogInfo($"Locking Orb '{SelectedOrb.name}'");
       return true;
     }
+
     DevMod.Logger.LogInfo($"Failed to lock orb '{SelectedOrb?.name}'");
     return false;
   }
@@ -135,6 +143,4 @@ public static class LoadoutIconPatch
     if (!IsSelected) return false;
     return IsRelicSelected ? LockSelectedRelic() : LockSelectedOrb();
   }
-  
-  
 }

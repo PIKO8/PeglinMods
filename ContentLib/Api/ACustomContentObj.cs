@@ -7,5 +7,4 @@ public abstract class ACustomContentObj
 {
   public virtual CustomRelic[] Relics => [];
   public virtual int MaxRelics => Relics.Length;
-
 }

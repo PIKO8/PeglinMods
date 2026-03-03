@@ -18,13 +18,14 @@ public class ContentLib : BaseUnityPlugin
   internal static ContentLib Instance { get; private set; }
 
   private Harmony Harmony { get; set; }
+
   private void Awake()
   {
     Instance = this;
     // Plugin startup logic
     Logger = base.Logger;
     Logger.LogInfo($"Plugin {ContentLibInfo.PLUGIN_GUID} is loaded!");
-    
+
     Harmony = new Harmony(ContentLibInfo.PLUGIN_GUID);
     Harmony.PatchAll();
   }

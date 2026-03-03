@@ -15,6 +15,7 @@ public class GameInitPatch
       ContentLib.Logger.LogWarning("DeckManager is null in GameInit.Start");
       return;
     }
+
     ContentApi.InvokeDeckManagerInit(____deckManager);
   }
 }

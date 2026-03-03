@@ -10,7 +10,7 @@ namespace ContentLib.Patches;
 public static class PeglinSceneLoaderPatch
 {
   public static bool IsMainMenu { get; private set; }
-  
+
   [HarmonyPrefix]
   [
     HarmonyPatch(nameof(PeglinSceneLoader.LoadScene),
@@ -22,13 +22,11 @@ public static class PeglinSceneLoaderPatch
     {
       IsMainMenu = true;
       ContentApi.InvokeMainEnable();
-    } 
+    }
     else if (IsMainMenu && scene > PeglinSceneLoader.Scene.POST_MAIN_MENU)
     {
       IsMainMenu = false;
       ContentApi.InvokeGameEnable();
     }
   }
-  
-  
 }

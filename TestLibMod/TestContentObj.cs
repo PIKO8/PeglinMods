@@ -40,17 +40,20 @@ public class TestContentObj : ACustomContentObj
       .SetGlobalRarity(RelicRarity.RARE)
       .Build(),
     new CustomRelic.Builder("Euphoria")
-      .SetLocalization(Lang.Russian, "Эйфория", $"Снижает силу гравитации для шаров на {(int)(TestRelicEffect.GravityReduction.Data * 100)}%")
-      .SetLocalization(Lang.English, "Euphoria", $"Reduces gravity strength for balls by {(int)(TestRelicEffect.GravityReduction.Data * 100)}%")
+      .SetLocalization(Lang.Russian, "Эйфория",
+        $"Снижает силу гравитации для шаров на {(int)(TestRelicEffect.GravityReduction.Data * 100)}%")
+      .SetLocalization(Lang.English, "Euphoria",
+        $"Reduces gravity strength for balls by {(int)(TestRelicEffect.GravityReduction.Data * 100)}%")
       .SetIcon(TestLibMod.Instance.AssetsLoader.GetSprite("euphoria"))
       .SetEffect(TestRelicEffect.GravityReduction)
       .SetGlobalRarity(RelicRarity.BOSS)
       .Build(),
     new CustomRelic.Builder("Slime King")
       .SetEnglishName("The King of Slimes")
-      .SetLocalization(Lang.Russian, "Король Слизней", 
+      .SetLocalization(Lang.Russian, "Король Слизней",
         $"{StyleApi.Activate("Активация")} {StyleApi.Peg} покрытых паутиной или желе, увеличивает урон в {TestRelicEffect.SlimeUpDamage.Data.Mult} раза")
-      .SetEnglishDescription($"{StyleApi.Activate("Activate")} {StyleApi.Peg} covered by slime or jelly, increases damage by {TestRelicEffect.SlimeUpDamage.Data.Mult}x")
+      .SetEnglishDescription(
+        $"{StyleApi.Activate("Activate")} {StyleApi.Peg} covered by slime or jelly, increases damage by {TestRelicEffect.SlimeUpDamage.Data.Mult}x")
       .SetIcon(TestLibMod.Instance.AssetsLoader.GetSprite("slime_king"))
       .SetEffect(TestRelicEffect.SlimeUpDamage)
       .Build(),

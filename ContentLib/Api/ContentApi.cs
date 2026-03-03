@@ -13,16 +13,16 @@ public static class ContentApi
   public static event Action<BattleController> OnBattleControllerEnable;
   public static event Action<BattleController> OnBattleControllerDisable;
   public static event Action<DeckManager> OnDeckManagerInit;
-  
+
   public static RelicManager RelicManager { get; private set; }
   public static BattleController BattleController { get; private set; }
   public static DeckManager DeckManager { get; private set; }
-  
+
   public static void RegisterContent(this IContentPlugin plugin)
   {
     StaticData.Register(plugin);
   }
-  
+
 
   public static RelicEffect RelicEffectFromInt(int relicEffect, IContentPlugin plugin)
   {

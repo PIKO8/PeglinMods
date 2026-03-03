@@ -205,12 +205,12 @@ public class DevModMono : MonoBehaviour
           {
             TMP_SpriteCharacter character = spriteAsset.spriteCharacterTable[i];
             if (character == null) continue;
-            
+
             writer.WriteLine($"Sprite Index: {i}");
             writer.WriteLine($"Name: {character.name}");
             writer.WriteLine($"Unicode: U+{character.unicode:X4}");
             writer.WriteLine(new string('-', 30));
-            
+
             // Сохраняем изображение спрайта
             try
             {

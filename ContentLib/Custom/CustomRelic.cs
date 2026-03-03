@@ -33,7 +33,7 @@ public class CustomRelic
   public string NameKey => GetRelic().nameKey;
   public string DescKey => GetRelic().descKey;
   public string LockedInfoKey => GetRelic().lockedInfoKey;
-  
+
   public Relic GetRelic()
   {
     if (_relic != null) return _relic;
@@ -53,9 +53,9 @@ public class CustomRelic
       Debug.LogWarning($"Effect is null for relic {Id}");
       relic.effect = new RelicEffect();
     }
-    
+
     // TODO: ClassRarities
-    
+
     _relic = relic;
     return _relic;
   }
@@ -106,7 +106,7 @@ public class CustomRelic
       _modifier = modifier;
       return this;
     }
-    
+
     public Builder SetEnglishName(string name)
     {
       _englishName = name;
@@ -151,7 +151,7 @@ public class CustomRelic
       _isEnglishAdd = isEnglishAdd;
       return this;
     }
-    
+
     public CustomRelic Build()
     {
       if (_isEnglishAdd)
@@ -160,11 +160,13 @@ public class CustomRelic
         {
           _localizedNames[Lang.English] = _englishName;
         }
+
         if (!_localizedDescriptions.ContainsKey(Lang.English))
         {
           _localizedDescriptions[Lang.English] = _englishDescription;
         }
       }
+
       return new CustomRelic
       {
         Id = _id,

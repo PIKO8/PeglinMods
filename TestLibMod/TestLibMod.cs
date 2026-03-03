@@ -14,43 +14,41 @@ namespace TestLibMod;
 [BepInDependency("ru.piko.peglin.contentlib")]
 public class TestLibMod : BaseUnityPlugin, IContentPlugin
 {
-
   public const string PLUGIN_GUID = "ru.piko.peglin.testlibmod";
   public const string PLUGIN_NAME = "TestLibMod";
-  
+
   internal static new ManualLogSource Logger;
 
   public TestContentObj Content;
-  
+
   public string FolderPath { get; private set; }
   public string AssetsFolder { get; private set; }
   public AssetsLoader AssetsLoader { get; private set; }
-  
+
   internal static TestLibMod Instance { get; private set; }
-  
+
   private Harmony _harmony = new Harmony(TestLibMod.PLUGIN_GUID);
-  
+
   private void Awake()
   {
     Instance = this;
     FolderPath = Path.GetDirectoryName(base.Info.Location);
     AssetsFolder = Path.Combine(FolderPath, "Assets");
     AssetsLoader = new AssetsLoader(AssetsFolder);
-    
+
     Logger = base.Logger;
     Logger.LogInfo($"Plugin {TestLibMod.PLUGIN_GUID} is loaded!");
-    
-    
+
+
     Content = new TestContentObj();
     this.RegisterContent();
-    
+
     _harmony.PatchAll(Assembly.GetExecutingAssembly());
-    
+
     var obj = new GameObject("TestModMono");
-    obj.transform.SetParent(this.transform);
+    // obj.transform.SetParent(this.transform);
     obj.AddComponent<TestRelicManager>();
     DontDestroyOnLoad(obj);
-    
   }
 
   public ACustomContentObj GetObj()

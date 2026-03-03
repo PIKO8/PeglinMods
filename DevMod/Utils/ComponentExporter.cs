@@ -50,7 +50,7 @@ public static class ComponentExporter
     {
       return collider.enabled ? "Enabled" : "Disabled";
     }
-    
+
     return "Locked";
   }
 }

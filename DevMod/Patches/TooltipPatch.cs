@@ -11,7 +11,6 @@ namespace DevMod.Patches;
 [HarmonyPatch(typeof(Tooltip))]
 public static class TooltipPatch
 {
-  
   public static Tooltip Instance;
 
   [HarmonyPostfix]
@@ -44,5 +43,4 @@ public static class TooltipPatch
       Instance = instance;
     }
   }
-  
 }

@@ -24,13 +24,15 @@ public static class PersistentPlayerDataUtil
     {
       data.UnlockedOrbs.Remove(orbName);
     }
+
     if (data.QueuedOrbUnlocks.Contains(orbName))
     {
       data.QueuedOrbUnlocks.Remove(orbName);
     }
   }
 
-  public static void SetRelicState(this PersistentPlayerData data, RelicEffect effect, bool unlocked) {
+  public static void SetRelicState(this PersistentPlayerData data, RelicEffect effect, bool unlocked)
+  {
     if (unlocked)
     {
       data.SetRelicUnlocked(effect);
@@ -40,7 +42,7 @@ public static class PersistentPlayerDataUtil
       data.SetRelicLocked(effect);
     }
   }
-  
+
   public static void SetOrbState(this PersistentPlayerData data, string orbName, bool unlocked)
   {
     if (unlocked)

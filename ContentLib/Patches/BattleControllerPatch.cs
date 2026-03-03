@@ -7,7 +7,6 @@ namespace ContentLib.Patches;
 [HarmonyPatch(typeof(BattleController))]
 public static class BattleControllerPatch
 {
-  
   [HarmonyPostfix]
   [HarmonyPatch("OnEnable")]
   public static void OnEnable(BattleController __instance)
@@ -21,5 +20,4 @@ public static class BattleControllerPatch
   {
     ContentApi.InvokeBattleControllerDisable();
   }
-  
 }
