@@ -37,6 +37,7 @@ public class DevMod : BaseUnityPlugin
     var obj = new GameObject("DevModMono");
     Mono = obj.AddComponent<DevModMono>();
     GameObject.DontDestroyOnLoad(obj);
+    obj.hideFlags = HideFlags.HideAndDontSave;
 
     _harmony.PatchAll();
   }

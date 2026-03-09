@@ -30,6 +30,9 @@
       <HintPath>$(PeglinPath)\Assembly-CSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="Peglin.OdinSerializer">
+      <HintPath>$(PeglinPath)\Peglin.OdinSerializer.dll</HintPath>
+    </Reference>
     <Reference Include="UnityEngine.CoreModule">
       <HintPath>$(PeglinPath)\UnityEngine.CoreModule.dll</HintPath>
       <Private>false</Private>

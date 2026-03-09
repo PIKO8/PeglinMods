@@ -1,4 +1,5 @@
-﻿using TMPro;
+﻿using ProfileMod.Utils;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,12 +18,12 @@ namespace ProfileMod.Component
       this.textName = this.transform.Find("Name")?.GetComponent<TextMeshProUGUI>();
       this.infoButton = this.transform.Find("InfoButton")?.GetComponent<Button>();
       this.playButton = this.transform.Find("PlayButton")?.GetComponent<Button>();
-      var font = ProfileMod.Instance.GetFont();
+      var font = UiUtils.GetFont();
       if (font != null)
       {
-        textName.font = font;
-        infoButton.GetComponentInChildren<TextMeshProUGUI>().font = font;
-        playButton.GetComponentInChildren<TextMeshProUGUI>().font = font;
+        if (textName != null) textName.font = font;
+        if (infoButton != null) infoButton.GetComponentInChildren<TextMeshProUGUI>().font = font;
+        if (playButton != null) playButton.GetComponentInChildren<TextMeshProUGUI>().font = font;
       }
     }
 

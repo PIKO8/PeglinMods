@@ -1,0 +1,122 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using ProfileMod.Systems.ProfileCreateType;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ProfileMod.Component;
+
+public class CreateProfileManager : MonoBehaviour
+{
+  public static readonly Dictionary<string, Type> ProfileTypes = new();
+
+  public static void Bootstrap()
+  {
+    ProfileTypes["Simple"] = typeof(SimpleProfileCreateType);
+  }
+  
+  private List<string> _indexToProfile;
+  private Dictionary<string, AbstractProfileCreateType> _profileCreateTypes;
+  
+  private CanvasManager _canvasManager;
+  private Button _finalCreate;
+  private TMP_Dropdown _profileType;
+  private string _currentType;
+  public void Init(CanvasManager canvasManager)
+  {
+    _canvasManager = canvasManager;
+    
+    var background = transform.Find("Background");
+    if (background is null)
+    {
+      ProfileMod.Logger.LogError("Can't find background");
+      return;
+    }
+    
+    background.Find("Close")
+      ?.GetComponent<Button>()
+      ?.onClick.AddListener(Close);
+    
+    _finalCreate = background.Find("Create")?.GetComponent<Button>();
+    _finalCreate?.onClick.AddListener(FinalCreateProfile);
+    
+    _indexToProfile = ProfileTypes.Keys.ToList();
+    _profileCreateTypes = new Dictionary<string, AbstractProfileCreateType>();
+    
+    _profileType = background.Find("Type")?.GetComponent<TMP_Dropdown>();
+    if (_profileType != null)
+    {
+      _profileType.onValueChanged.AddListener(OnTypeChange);
+      _profileType.options = _indexToProfile.Select(x => new TMP_Dropdown.OptionData(x)).ToList();
+      _currentType = _indexToProfile[0];
+    }
+    
+    var content = background.Find("Content");
+    foreach (Transform t in content)
+    {
+      var obj = t.gameObject;
+      var typeName = obj.name;
+      var type = ProfileTypes.GetValueOrDefault(typeName, null);
+      if (type != null)
+      {
+        AbstractProfileCreateType createType;
+        if (TryGetComponent(type, out var component))
+        {
+          createType = component as AbstractProfileCreateType;
+        }
+        else
+        {
+          createType = obj.AddComponent(type) as AbstractProfileCreateType;
+        }
+        if (createType is null)
+        {
+          ProfileMod.Logger.LogError($"Can't add or find component {typeName}");
+          continue;
+        }
+        createType.Init();
+        _profileCreateTypes[typeName] = createType;
+      }
+    }
+    
+  }
+
+  private void OnTypeChange(int index)
+  {
+    var typeName = _indexToProfile[index];
+    if (typeName == _currentType) return;
+    var old = _currentType;
+    _currentType = typeName;
+    var oldObj = _profileCreateTypes[old];
+    oldObj.gameObject.SetActive(false);
+    var newObj = _profileCreateTypes[typeName];
+    newObj.gameObject.SetActive(true);
+    newObj.ClearState();
+  }
+  
+  public void Close()
+  {
+    _canvasManager.BaseState(true);
+    this.gameObject.SetActive(false);
+  }
+
+  public AbstractProfileCreateType GetCurrentType() => _profileCreateTypes[_currentType];
+  
+  public void FinalCreateProfile()
+  {
+    var profile = GetCurrentType().CreateProfile();
+    if (profile == null) return;
+    ProfileModApi.NewProfile(profile);
+    Close();
+  }
+
+  public void StartCreateProfile()
+  {
+    var current = GetCurrentType();
+    current.ClearState();
+    current.gameObject.SetActive(true);
+    this.gameObject.SetActive(true);
+  }
+  
+}

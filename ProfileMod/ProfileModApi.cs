@@ -1,5 +1,6 @@
 ﻿using System;
 using JetBrains.Annotations;
+using ProfileMod.Api.Profile;
 
 namespace ProfileMod;
 
@@ -23,6 +24,8 @@ public class ProfileModApi
 
   internal void LoadProfile(Profile profile)
   {
+    IsLoadingProfile = true;
+    CurrentProfile = profile;
     try
     {
       OnProfileLoaded?.Invoke(profile);
@@ -31,10 +34,14 @@ public class ProfileModApi
     {
       ProfileMod.Logger.LogError(e);
     }
-
-    CurrentProfile = profile;
-    IsLoadingProfile = true;
   }
-
+  
+  internal static void NewProfile(ProfileCreateHolder profile)
+  {
+    throw new NotImplementedException();
+  }
+  
+  
   #endregion
+
 }

@@ -1,18 +1,7 @@
 ﻿using JetBrains.Annotations;
 using UnityEngine;
 
-namespace ProfileMod;
-
-interface IReadOnlyProfile
-{
-  public string Id { get; }
-  public Sprite Icon { get; }
-  public string Name { get; }
-  public string DirectoryPath { get; }
-  public bool IsVanilla { get; }
-  bool CanUnlockAchievements { get; }
-  bool IsAllUnlock { get; }
-}
+namespace ProfileMod.Api.Profile;
 
 public class Profile : IReadOnlyProfile
 {
@@ -22,7 +11,6 @@ public class Profile : IReadOnlyProfile
   public string Name { get; set; }
   [CanBeNull] public string DirectoryPath { get; set; }
   public bool IsVanilla { get; set; }
-  public bool IsAllUnlock { get; set; }
   public bool CanUnlockAchievements { get; set; }
 
   public static Profile Create(string id, string name)
@@ -30,7 +18,7 @@ public class Profile : IReadOnlyProfile
     return new Profile { Id = id, Name = name, DirectoryPath = id };
   }
 
-  public static Profile GetOrCreateVanilla(Sprite icon)
+  public static Profile GetOrCreateVanilla(Sprite icon = null)
   {
     if (Vanilla == null)
     {
@@ -41,7 +29,6 @@ public class Profile : IReadOnlyProfile
         Name = "Vanilla",
         DirectoryPath = null,
         IsVanilla = true,
-        IsAllUnlock = false,
         CanUnlockAchievements = true,
       };
     }
@@ -49,3 +36,4 @@ public class Profile : IReadOnlyProfile
     return Vanilla;
   }
 }
+
