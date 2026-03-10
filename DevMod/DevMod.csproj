@@ -50,6 +50,10 @@
       <HintPath>$(PeglinPath)\UnityEngine.InputLegacyModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(PeglinPath)\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="UnityEngine.TextCoreFontEngineModule">
       <HintPath>$(PeglinPath)\UnityEngine.TextCoreFontEngineModule.dll</HintPath>
       <Private>false</Private>

@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using ProfileMod.Api.Profile;
 using ProfileMod.Component.Entry;
@@ -16,7 +15,6 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
   public ToggleEntry CopySave;
   public ToggleEntry UnlockAchievements;
   public TMP_Text ErrorText;
-
   
   private bool _isErrors = false;
   private int _freeDefaultIndex = 0;
@@ -38,11 +36,6 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
     
     ErrorText = entries.Get<TextEntry>("Errors")?.Text;
   }
-
-  // public void OnEnable()
-  // {
-  //   ClearState();
-  // }
 
   public override void ClearState()
   {

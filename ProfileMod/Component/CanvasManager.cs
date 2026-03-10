@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using BepInEx.Logging;
+﻿using BepInEx.Logging;
 using ProfileMod.Api.Profile;
 using ProfileMod.Systems;
 using ProfileMod.Utils;

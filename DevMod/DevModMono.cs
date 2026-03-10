@@ -9,8 +9,12 @@ using ContentLib.Utils;
 using DevMod.Patches;
 using DevMod.Utils;
 using I2.Loc;
+using Newtonsoft.Json;
+using Peglin.OdinSerializer;
 using ProfileMod;
+using ProfileMod.Utils;
 using TMPro;
+using ToolBox.Serialization;
 using UnityEngine;
 
 namespace DevMod;
@@ -20,9 +24,11 @@ public class DevModMono : MonoBehaviour
   public static DevModMono Instance => DevMod.Mono;
 
   public static bool IsTooltipDebug { get; private set; } = false;
-
+  
   public void Update()
   {
+    if (UIInputGuard.IsTypingInUI) return;
+    
     if (Input.GetKeyDown(KeyCode.H))
     {
       LoadoutIconPatch.UnlockSelected();
@@ -330,9 +336,9 @@ public class DevModMono : MonoBehaviour
           DevMod.Logger.LogInfo($"[{typeName}] Read {bytes.Length} bytes");
           
           // Десериализуем через OdinSerializer
-          var data = Peglin.OdinSerializer.SerializationUtility.DeserializeValue<
-            Dictionary<string, ToolBox.Serialization.ISerializable>
-          >(bytes, Peglin.OdinSerializer.DataFormat.Binary, null);
+          var data = SerializationUtility.DeserializeValue<
+            Dictionary<string, ISerializable>
+          >(bytes, DataFormat.Binary, null);
           
           if (data == null)
           {
@@ -349,13 +355,13 @@ public class DevModMono : MonoBehaviour
           }
           
           // Конвертируем в JSON с полной информацией о типах
-          string json = Newtonsoft.Json.JsonConvert.SerializeObject(
+          string json = JsonConvert.SerializeObject(
             data,
-            Newtonsoft.Json.Formatting.Indented,
-            new Newtonsoft.Json.JsonSerializerSettings
+            Formatting.Indented,
+            new JsonSerializerSettings
             {
-              TypeNameHandling = Newtonsoft.Json.TypeNameHandling.All,
-              ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore
+              TypeNameHandling = TypeNameHandling.All,
+              ReferenceLoopHandling = ReferenceLoopHandling.Ignore
             }
           );
           
