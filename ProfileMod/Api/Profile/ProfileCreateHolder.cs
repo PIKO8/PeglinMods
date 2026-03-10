@@ -1,9 +1,14 @@
-﻿namespace ProfileMod.Api.Profile;
+﻿using ProfileMod.Systems.SaveProfile;
 
-public class ProfileCreateHolder(string id, Profile profile)
+namespace ProfileMod.Api.Profile;
+
+public abstract class ProfileCreateHolder(Key holderType, Profile profile)
 {
-  public string Id { get; } = id;
-  public Profile Profile { get; } = profile;
+  public Key HolderType { get; } = holderType;
+  protected Profile Profile { get; } = profile;
+  public IReadOnlyProfile ReadProfile => Profile;
+
+  public abstract AbstractSaveProfile SaveData();
 }
 
 public interface IProfileCopySave
@@ -11,7 +16,8 @@ public interface IProfileCopySave
   public bool IsCopySave { get; }
 }
 
-public class SimpleProfileCreateHolder(string id, Profile profile, bool isCopySave) : ProfileCreateHolder(id, profile), IProfileCopySave
+public class SimpleProfileCreateHolder(Profile profile, bool isCopySave) : ProfileCreateHolder(SimpleSaveProfile.Key, profile), IProfileCopySave
 {
   public bool IsCopySave => isCopySave;
+  public override AbstractSaveProfile SaveData() => new SimpleSaveProfile(Profile);
 }

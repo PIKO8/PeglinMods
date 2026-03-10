@@ -21,6 +21,7 @@ public class CanvasManager : MonoBehaviour
     BaseLoad();
     VersionLoad();
     AddProfileLoad();
+    OtherLoad();
     ProfilesLoad();
   }
 
@@ -40,6 +41,12 @@ public class CanvasManager : MonoBehaviour
     _basePanel?.SetActive(state);
   }
   
+  private void OtherLoad()
+  {
+    var openFolderButton = _basePanel?.transform.Find("UpControls/OpenFolder")?.GetComponent<Button>();
+    openFolderButton?.onClick.AddListener(ProfileFileSystem.OpenFolder);
+
+  }
 
   private void AddProfileLoad()
   {
@@ -108,7 +115,8 @@ public class CanvasManager : MonoBehaviour
       return;
     }
 
-    prefab.AddComponent<ProfileEntry>();
+    var pe = prefab.AddComponent<ProfileEntry>();
+    pe.Init();
 
     var vanillaSprite = ProfileMod.Instance.Bundle.LoadAsset<Sprite>("Assets/ProfileMod/Sprites/Vanilla.png");
     if (vanillaSprite is null)
@@ -117,15 +125,48 @@ public class CanvasManager : MonoBehaviour
       return;
     }
 
-    CreateProfileEntry(contentList, prefab, Profile.GetOrCreateVanilla(vanillaSprite));
-    CreateProfileEntry(contentList, prefab, Profile.Create("test", "Test"));
+    _contentList = contentList.transform;
+    _prefab = prefab;
+    
+    CreateProfileEntry(Profile.GetOrCreateVanilla(vanillaSprite));
+    // CreateProfileEntry(contentList, prefab, Profile.Create("test", "Test"));
+    foreach (var (_, profile) in ProfileModApi.Profiles)
+    {
+      CreateProfileEntry(profile);
+    }
   }
 
-  private void CreateProfileEntry(GameObject parent, GameObject prefab, Profile profile)
+  private Transform _contentList = null;
+  private GameObject _prefab = null;
+  
+  internal void CreateProfileEntry(IReadOnlyProfile profile)
   {
-    var obj = Instantiate(prefab, parent.transform);
+    if (profile == null)
+    {
+      Logger.LogError("CreateProfileEntry: profile is null");
+      return;
+    }
+
+    if (_prefab == null || _contentList == null)
+    {
+      Logger.LogError("CreateProfileEntry: _prefab or _contentList is null");
+      return;
+    }
+    
+    var obj = Instantiate(_prefab, _contentList);
     var data = obj.GetComponent<ProfileEntry>();
+    
+    if (data == null)
+    {
+      Logger.LogError("CreateProfileEntry: ProfileEntry component not found on instantiated object");
+      Destroy(obj);
+      return;
+    }
+    
+    if (data.textName == null) Logger.LogError("textName is null");
     data.textName.text = profile.Name;
+    
+    if (data.icon == null) Logger.LogError("icon is null");
     data.icon.sprite = profile.Icon;
     data.PostInit();
     if (profile.IsVanilla)
@@ -140,13 +181,13 @@ public class CanvasManager : MonoBehaviour
     data.infoButton.onClick.AddListener(() => { Logger.LogInfo($"Info button ({profile.Name}) clicked!"); });
   }
 
-  private void VanillaButtonClicked(Profile profile)
+  private void VanillaButtonClicked(IReadOnlyProfile profile)
   {
     // TODO: Показать уведомление если есть моды добавляющие контент.
     PlayButtonClicked(profile);
   }
 
-  private void PlayButtonClicked(Profile profile)
+  private void PlayButtonClicked(IReadOnlyProfile profile)
   {
     ProfileModApi.Instance.LoadProfile(profile);
     ProfileFileSystem.EnableProfilePaths(profile);

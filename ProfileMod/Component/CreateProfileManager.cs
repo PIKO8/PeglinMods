@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using ProfileMod.Systems;
 using ProfileMod.Systems.ProfileCreateType;
 using TMPro;
 using UnityEngine;
@@ -107,7 +108,7 @@ public class CreateProfileManager : MonoBehaviour
   {
     var profile = GetCurrentType().CreateProfile();
     if (profile == null) return;
-    ProfileModApi.NewProfile(profile);
+    ProfileSystem.NewProfile(profile);
     Close();
   }
 

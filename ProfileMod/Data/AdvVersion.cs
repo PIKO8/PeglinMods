@@ -5,8 +5,8 @@ using System.Linq;
 namespace ProfileMod.Data;
 
 [Serializable]
-public class Version(int major, int minor, int patch, Version.SuffixValue suffix)
-  : IComparable<Version>, IEquatable<Version>
+public class AdvVersion(int major, int minor, int patch, AdvVersion.SuffixValue suffix)
+  : IComparable<AdvVersion>, IEquatable<AdvVersion>
 {
   public class SuffixValue(int value) : IComparable<SuffixValue>, IEquatable<SuffixValue>
   {
@@ -67,7 +67,7 @@ public class Version(int major, int minor, int patch, Version.SuffixValue suffix
   public SuffixValue Suffix { get; } = suffix;
 
 
-  public int CompareTo(Version other)
+  public int CompareTo(AdvVersion other)
   {
     if (ReferenceEquals(this, other)) return 0;
     if (other is null) return 1;
@@ -81,7 +81,7 @@ public class Version(int major, int minor, int patch, Version.SuffixValue suffix
   }
 
 
-  public bool Equals(Version other)
+  public bool Equals(AdvVersion other)
   {
     if (other is null) return false;
     if (ReferenceEquals(this, other)) return true;
@@ -93,7 +93,7 @@ public class Version(int major, int minor, int patch, Version.SuffixValue suffix
     if (obj is null) return false;
     if (ReferenceEquals(this, obj)) return true;
     if (obj.GetType() != GetType()) return false;
-    return Equals((Version)obj);
+    return Equals((AdvVersion)obj);
   }
 
   public override int GetHashCode()
@@ -105,7 +105,7 @@ public class Version(int major, int minor, int patch, Version.SuffixValue suffix
 [Serializable]
 public abstract class VersionMask
 {
-  public abstract bool Matches(Version other);
+  public abstract bool Matches(AdvVersion other);
   public enum ComparableOperator
   {
     Equal,
@@ -127,9 +127,9 @@ public abstract class VersionMask
     IComparableValue<int> major, 
     IComparableValue<int> minor, 
     IComparableValue<int> patch, 
-    IComparableValue<Version.SuffixValue> suffix) : VersionMask, IComparableValue<Version>
+    IComparableValue<AdvVersion.SuffixValue> suffix) : VersionMask, IComparableValue<AdvVersion>
   {
-    public override bool Matches(Version other)
+    public override bool Matches(AdvVersion other)
     {
       if (other is null) return false;
       return major.CompareTo(other.Major) == 0 &&
@@ -138,7 +138,7 @@ public abstract class VersionMask
              suffix.CompareTo(other.Suffix) == 0;
     }
 
-    public int CompareTo(Version other)
+    public int CompareTo(AdvVersion other)
     {
       if (other is null) return 1;
         
@@ -155,9 +155,9 @@ public abstract class VersionMask
     }
   }
   
-  public sealed class WithOperator(ComparableOperator @operator, IComparable<Version> version) : VersionMask
+  public sealed class WithOperator(ComparableOperator @operator, IComparable<AdvVersion> version) : VersionMask
   {
-    public override bool Matches(Version other)
+    public override bool Matches(AdvVersion other)
     {
       if (other is null) return false;
       // version.CompareTo(other) возвращает:
@@ -181,7 +181,7 @@ public abstract class VersionMask
   
   public sealed class Not(VersionMask mask) : VersionMask
   {
-    public override bool Matches(Version other)
+    public override bool Matches(AdvVersion other)
     {
       if (other is null) return false;
       return !mask.Matches(other);
@@ -201,7 +201,7 @@ public abstract class VersionMask
       if (masks.Any(m => m is null)) throw new ArgumentException("Masks can't be null");
     }
 
-    public override bool Matches(Version other)
+    public override bool Matches(AdvVersion other)
     {
       if (other is null) return false;
         
@@ -217,9 +217,9 @@ public abstract class VersionMask
     }
   }
 
-  public sealed class Range(IComparable<Version> min, IComparable<Version> max) : VersionMask
+  public sealed class Range(IComparable<AdvVersion> min, IComparable<AdvVersion> max) : VersionMask
   {
-    public override bool Matches(Version other)
+    public override bool Matches(AdvVersion other)
     {
       if (other is null) return false;
       return min.CompareTo(other) <= 0 && max.CompareTo(other) >= 0;

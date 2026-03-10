@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.IO;
 using BepInEx;
+using BepInEx.Bootstrap;
 using BepInEx.Logging;
 using HarmonyLib;
 using JetBrains.Annotations;
@@ -8,6 +9,7 @@ using Loading;
 using ProfileMod.Component;
 using ProfileMod.Component.Entry;
 using ProfileMod.Systems;
+using ProfileMod.Systems.SaveProfile;
 using ProfileMod.Utils;
 using TMPro;
 using UnityEngine;
@@ -26,7 +28,7 @@ public class ProfileMod : BaseUnityPlugin
   private static ProfileMod _instance;
   internal static ProfileMod Instance => _instance;
 
-  public static ProfileModApi Api => ProfileModApi.Instance;
+  public static ProfileModApiImpl Api => ProfileModApi.Instance;
   internal string FolderPath { get; private set; }
   internal string AssetsFolder { get; private set; }
 
@@ -58,7 +60,10 @@ public class ProfileMod : BaseUnityPlugin
   private void Start()
   {
     AbstractEntry.Bootstrap();
+    AbstractSaveProfile.Bootstrap();
     CreateProfileManager.Bootstrap();
+    
+    Api.Bootstrap();
   }
   
   private void OnEnable()

@@ -12,7 +12,7 @@ namespace ProfileMod.Component
     public Button infoButton;
     public Button playButton;
 
-    public void Awake()
+    public void Init()
     {
       this.icon = this.transform.Find("Icon")?.GetComponent<Image>();
       this.textName = this.transform.Find("Name")?.GetComponent<TextMeshProUGUI>();

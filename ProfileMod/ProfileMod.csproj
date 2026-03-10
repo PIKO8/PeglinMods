@@ -37,6 +37,10 @@
       <HintPath>$(PeglinPath)\UnityEngine.CoreModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(PeglinPath)\Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="UnityEngine.AssetBundleModule">
       <HintPath>$(PeglinPath)\UnityEngine.AssetBundleModule.dll</HintPath>
       <Private>false</Private>
