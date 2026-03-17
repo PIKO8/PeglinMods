@@ -6,18 +6,15 @@ using UnityEngine;
 
 namespace DevMod;
 
-[BepInPlugin(PLUGIN_GUID, PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
+[BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
 public class DevMod : BaseUnityPlugin
 {
-  public const string PLUGIN_GUID = "ru.piko.peglin.devmod";
-  public const string PLUGIN_NAME = "DevMod";
-  public const string PLUGIN_VERSION = MyPluginInfo.PLUGIN_VERSION;
 
   internal static new ManualLogSource Logger;
 
   public static DevMod Instance { get; private set; }
   public static DevModMono Mono { get; private set; }
-  private static Harmony _harmony = new Harmony(PLUGIN_GUID);
+  private static Harmony _harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
 
 
   public string FolderPath { get; private set; }
@@ -29,7 +26,7 @@ public class DevMod : BaseUnityPlugin
 
     // Plugin startup logic
     Logger = base.Logger;
-    Logger.LogInfo($"Plugin {PLUGIN_GUID} is loaded!");
+    Logger.LogInfo($"Plugin {MyPluginInfo.PLUGIN_GUID} is loaded!");
 
     FolderPath = Path.GetDirectoryName(base.Info.Location)!;
     ExtractFolder = Path.Combine(FolderPath, "Extract");

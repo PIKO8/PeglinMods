@@ -3,7 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using JetBrains.Annotations;
 using ProfileMod.Api.Profile;
+using ProfileMod.Component;
+using ProfileMod.Component.Entry;
 using ProfileMod.Systems;
+using ProfileMod.Systems.SaveProfile;
 using UnityEngine.Device;
 
 namespace ProfileMod;
@@ -54,6 +57,12 @@ public class ProfileModApiImpl
 
   internal void Bootstrap()
   {
+    AbstractEntry.Bootstrap();
+    AbstractSaveProfile.Bootstrap();
+    CreateProfileManager.Bootstrap();
+    
+    
+    
     _profiles = ProfileSystem.GetProfiles();
   }
 

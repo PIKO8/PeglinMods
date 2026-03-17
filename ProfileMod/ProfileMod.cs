@@ -18,11 +18,9 @@ using UnityEngine.UI;
 
 namespace ProfileMod;
 
-[BepInPlugin(PLUGIN_GUID, PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
+[BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
 public class ProfileMod : BaseUnityPlugin
 {
-  public const string PLUGIN_GUID = "ru.piko.peglin.gameprofile";
-  public const string PLUGIN_NAME = "ProfileMod";
 
   internal new static ManualLogSource Logger;
   private static ProfileMod _instance;
@@ -41,10 +39,10 @@ public class ProfileMod : BaseUnityPlugin
     _instance = this;
     // Plugin startup logic
     Logger = base.Logger;
-    Logger.LogInfo($"Plugin {PLUGIN_GUID} is loaded!");
+    Logger.LogInfo($"Plugin {MyPluginInfo.PLUGIN_NAME} is loaded!");
     // Logger.LogInfo($"parent obj: {this.transform.parent.gameObject.name}");
 
-    var harmony = new Harmony(PLUGIN_GUID);
+    var harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
     harmony.PatchAll();
 
     FolderPath = Path.GetDirectoryName(base.Info.Location);
@@ -59,10 +57,6 @@ public class ProfileMod : BaseUnityPlugin
 
   private void Start()
   {
-    AbstractEntry.Bootstrap();
-    AbstractSaveProfile.Bootstrap();
-    CreateProfileManager.Bootstrap();
-    
     Api.Bootstrap();
   }
   

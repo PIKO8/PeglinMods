@@ -4,9 +4,7 @@ public enum CheatType
 {
   /// <summary>Not a cheat</summary>
   None,
-  /// <summary>
-  /// Can be used as a cheat (Unity Explorer)
-  /// </summary>
+  /// <summary>Can be used as a cheat (Unity Explorer)</summary>
   CanBeUsed,
   /// <summary>Requires player action to activate</summary>
   Active,

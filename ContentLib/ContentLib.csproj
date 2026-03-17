@@ -3,7 +3,9 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>ContentLib</AssemblyName>
-    <Product>Advanced mod library for creating Peglin mods</Product>
+    <Product>Content Lib</Product>
+    <BepInExPluginGuid>ru.piko.peglin.contentlib</BepInExPluginGuid>
+    <Description>Advanced mod library for creating Peglin mods with content</Description>
     <Version>0.1.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
@@ -20,31 +22,32 @@
     <PackageReference Include="BepInEx.Core" Version="5.*"/>
     <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*"/>
   </ItemGroup>
-
+  
   <PropertyGroup>
-    <PeglinPath>C:\Program Files (x86)\Steam\steamapps\common\Peglin\Peglin_Data\Managed</PeglinPath>
+    <PeglinPath Condition=" '$(PEGLIN_PATH)' != '' ">$(PEGLIN_PATH)</PeglinPath>
+    <PeglinPath Condition=" '$(PeglinPath)' == '' ">$(MSBuildProjectDirectory)\Peglin</PeglinPath>
+    <PeglinManaged>$(PeglinPath)\Peglin_Data\Managed</PeglinManaged>
   </PropertyGroup>
-
 
   <ItemGroup>
     <Reference Include="Assembly-CSharp">
-      <HintPath>$(PeglinPath)\Assembly-CSharp.dll</HintPath>
+      <HintPath>$(PeglinManaged)\Assembly-CSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Unity.TextMeshPro">
-      <HintPath>$(PeglinPath)\Unity.TextMeshPro.dll</HintPath>
+      <HintPath>$(PeglinManaged)\Unity.TextMeshPro.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine">
-      <HintPath>$(PeglinPath)\UnityEngine.dll</HintPath>
+      <HintPath>$(PeglinManaged)\UnityEngine.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
-      <HintPath>$(PeglinPath)\UnityEngine.CoreModule.dll</HintPath>
+      <HintPath>$(PeglinManaged)\UnityEngine.CoreModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.ImageConversionModule">
-      <HintPath>$(PeglinPath)\UnityEngine.ImageConversionModule.dll</HintPath>
+      <HintPath>$(PeglinManaged)\UnityEngine.ImageConversionModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

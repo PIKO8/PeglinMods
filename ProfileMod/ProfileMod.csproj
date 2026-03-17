@@ -2,7 +2,10 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Product>Adds a start screen before starting the game to select a profile</Product>
+    <AssemblyName>ProfileMod</AssemblyName>
+    <Product>Profile Mod</Product>
+    <BepInExPluginGuid>ru.piko.peglin.gameprofile</BepInExPluginGuid>
+    <Description>Adds a start screen before starting the game to select a profile</Description>
     <Version>0.1.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
@@ -12,7 +15,6 @@
       https://nuget.samboy.dev/v3/index.json
     </RestoreAdditionalProjectSources>
     <RootNamespace>ProfileMod</RootNamespace>
-    <PackageId>ProfileMod</PackageId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,51 +24,53 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <PeglinPath>C:\Program Files (x86)\Steam\steamapps\common\Peglin\Peglin_Data\Managed</PeglinPath>
+    <PeglinPath Condition=" '$(PEGLIN_PATH)' != '' ">$(PEGLIN_PATH)</PeglinPath>
+    <PeglinPath Condition=" '$(PeglinPath)' == '' ">$(MSBuildProjectDirectory)\Peglin</PeglinPath>
+    <PeglinManaged>$(PeglinPath)\Peglin_Data\Managed</PeglinManaged>
   </PropertyGroup>
 
   <ItemGroup>
     <Reference Include="Assembly-CSharp">
-      <HintPath>$(PeglinPath)\Assembly-CSharp.dll</HintPath>
+      <HintPath>$(PeglinManaged)\Assembly-CSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Peglin.OdinSerializer">
-      <HintPath>$(PeglinPath)\Peglin.OdinSerializer.dll</HintPath>
+      <HintPath>$(PeglinManaged)\Peglin.OdinSerializer.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
-      <HintPath>$(PeglinPath)\UnityEngine.CoreModule.dll</HintPath>
+      <HintPath>$(PeglinManaged)\UnityEngine.CoreModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Newtonsoft.Json">
-      <HintPath>$(PeglinPath)\Newtonsoft.Json.dll</HintPath>
+      <HintPath>$(PeglinManaged)\Newtonsoft.Json.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.InputLegacyModule">
-      <HintPath>$(PeglinPath)\UnityEngine.InputLegacyModule.dll</HintPath>
+      <HintPath>$(PeglinManaged)\UnityEngine.InputLegacyModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.AssetBundleModule">
-      <HintPath>$(PeglinPath)\UnityEngine.AssetBundleModule.dll</HintPath>
+      <HintPath>$(PeglinManaged)\UnityEngine.AssetBundleModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.UI">
-      <HintPath>$(PeglinPath)\UnityEngine.UI.dll</HintPath>
+      <HintPath>$(PeglinManaged)\UnityEngine.UI.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="DOTween">
-      <HintPath>$(PeglinPath)\DOTween.dll</HintPath>
+      <HintPath>$(PeglinManaged)\DOTween.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="DOTweenPro">
-      <HintPath>$(PeglinPath)\DOTweenPro.dll</HintPath>
+      <HintPath>$(PeglinManaged)\DOTweenPro.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Unity.TextMeshPro">
-      <HintPath>$(PeglinPath)\Unity.TextMeshPro.dll</HintPath>
+      <HintPath>$(PeglinManaged)\Unity.TextMeshPro.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine">
-      <HintPath>$(PeglinPath)\UnityEngine.dll</HintPath>
+      <HintPath>$(PeglinManaged)\UnityEngine.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

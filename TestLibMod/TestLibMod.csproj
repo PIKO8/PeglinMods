@@ -23,36 +23,38 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <PeglinPath>C:\Program Files (x86)\Steam\steamapps\common\Peglin\Peglin_Data\Managed</PeglinPath>
+    <PeglinPath Condition=" '$(PEGLIN_PATH)' != '' ">$(PEGLIN_PATH)</PeglinPath>
+    <PeglinPath Condition=" '$(PeglinPath)' == '' ">$(MSBuildProjectDirectory)\Peglin</PeglinPath>
+    <PeglinManaged>$(PeglinPath)\Peglin_Data\Managed</PeglinManaged>
   </PropertyGroup>
 
   <ItemGroup>
     <Reference Include="Assembly-CSharp">
-      <HintPath>$(PeglinPath)\Assembly-CSharp.dll</HintPath>
+      <HintPath>$(PeglinManaged)\Assembly-CSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="DOTween">
-      <HintPath>$(PeglinPath)\DOTween.dll</HintPath>
+      <HintPath>$(PeglinManaged)\DOTween.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="DOTweenPro">
-      <HintPath>$(PeglinPath)\DOTweenPro.dll</HintPath>
+      <HintPath>$(PeglinManaged)\DOTweenPro.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Unity.TextMeshPro">
-      <HintPath>$(PeglinPath)\Unity.TextMeshPro.dll</HintPath>
+      <HintPath>$(PeglinManaged)\Unity.TextMeshPro.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine">
-      <HintPath>$(PeglinPath)\UnityEngine.dll</HintPath>
+      <HintPath>$(PeglinManaged)\UnityEngine.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
-      <HintPath>$(PeglinPath)\UnityEngine.CoreModule.dll</HintPath>
+      <HintPath>$(PeglinManaged)\UnityEngine.CoreModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.UI">
-      <HintPath>$(PeglinPath)\UnityEngine.UI.dll</HintPath>
+      <HintPath>$(PeglinManaged)\UnityEngine.UI.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
