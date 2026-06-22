@@ -62,5 +62,6 @@
   <ItemGroup>
     <ProjectReference Include="..\ContentLib\ContentLib.csproj"/>
     <ProjectReference Include="..\DevMod\DevMod.csproj"/>
+    <ProjectReference Include="..\ProfileMod\ProfileMod.csproj"/>
   </ItemGroup>
 </Project>

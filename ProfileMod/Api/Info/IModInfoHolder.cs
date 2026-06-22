@@ -1,6 +1,6 @@
 ﻿namespace ProfileMod.Api.Info;
 
-interface IModInfoHolder
+public interface IModInfoHolder
 {
   ModInfo ModInfo { get; }
 }

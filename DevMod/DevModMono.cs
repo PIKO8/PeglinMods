@@ -6,11 +6,17 @@ using Battle.Attacks;
 using Battle.StatusEffects;
 using ContentLib.Api;
 using ContentLib.Utils;
+using Data;
+using Data.Scenarios;
+using DevMod.Extract;
 using DevMod.Patches;
 using DevMod.Utils;
 using I2.Loc;
+using Loading;
+using Map;
 using Newtonsoft.Json;
 using Peglin.OdinSerializer;
+using PeglinUtils;
 using ProfileMod;
 using ProfileMod.Utils;
 using TMPro;
@@ -134,6 +140,20 @@ public class DevModMono : MonoBehaviour
       {
         ExportSpriteSheetInfo(asset, Path.Combine(DevMod.ExtractFolder, "SpriteSheets", asset.name));
       }
+    }
+    
+    if (Input.GetKeyDown(KeyCode.Keypad1))
+    {
+      MapDataExtract.Extract();
+    }
+
+    if (Input.GetKeyDown(KeyCode.Keypad2))
+    {
+      // PeglinSceneLoader.Instance.LoadScene(PeglinSceneLoader.Scene.CORE_MAP);
+      MapController.instance.nextScene = PeglinSceneLoader.Scene.CORE_MAP;
+      StaticGameData.loadNextScene = true;
+      MapController.instance.ProceedAfterBattle();
+      
     }
   }
 

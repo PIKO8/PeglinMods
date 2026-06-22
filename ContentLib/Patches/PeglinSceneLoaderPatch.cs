@@ -14,7 +14,7 @@ public static class PeglinSceneLoaderPatch
   [HarmonyPrefix]
   [
     HarmonyPatch(nameof(PeglinSceneLoader.LoadScene),
-      new Type[] { typeof(PeglinSceneLoader.Scene), typeof(LoadSceneMode), typeof(bool) })
+      new Type[] { typeof(PeglinSceneLoader.Scene), typeof(LoadSceneMode), typeof(bool), typeof(float) })
   ]
   private static void LoadScenePrefix(PeglinSceneLoader.Scene scene)
   {

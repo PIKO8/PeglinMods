@@ -1,28 +1,63 @@
+using System;
+using System.Collections.Generic;
+using BepInEx;
+using ProfileMod.Utils;
+using UnityEngine;
+
 namespace ProfileMod.Api.Info;
 
-public class ModInfo(
-  // string modId,
-  // string modName,
-  ModContentInfo contentInfo,
-  // string version,
-  string description = "",
-  string[] authors = null,
-  string[] dependencies = null,
-  string[] optionalDependencies = null,
-  string[] incompatibleWith = null,
-  IModContentInterface contentInterface = null
-)
+public abstract class ModInfo(ModInfo.TypeInfo type)
 {
+  public TypeInfo Type { get; } = type;
+  public enum TypeInfo : byte
+  {
+    Content, Unknown
+  }
   
-  // public string ModId { get; } = modId;
-  // public string ModName { get; } = modName;
-  public ModContentInfo ContentInfo { get; } = contentInfo;
-  // public string Version { get; } = version;
-  public string Description { get; } = description;
-  public string[] Authors { get; } = authors ?? [];
-  public string[] Dependencies { get; } = dependencies ?? [];
-  public string[] OptionalDependencies { get; } = optionalDependencies ?? [];
-  public string[] IncompatibleWith { get; } = incompatibleWith ?? [];
+  public string Id { get; internal set; } = null!;
+  public string Name { get; internal set; } = null!;
+  public Version Version { get; internal set; } = null!;
+  public abstract IRefResource<Sprite>? RefIcon { get; }
   
-  public IModContentInterface ContentInterface { get; } = contentInterface ?? EmptyContentInterface.Instance;
+  public abstract string Description { get; }
+
+  
+  internal void Init(PluginInfo pluginInfo)
+  {
+    Id = pluginInfo.Metadata.GUID;
+    Name = pluginInfo.Metadata.Name;
+    Version = pluginInfo.Metadata.Version;
+  }
+  
+  public sealed class Content(
+    ModContentInfo contentInfo,
+    string description = "",
+    string[]? authors = null,
+    // string[]? dependencies = null,
+    // string[]? optionalDependencies = null,
+    // string[]? incompatibleWith = null,
+    IModContentInterface? contentInterface = null,
+    IRefResource<Sprite>? icon = null
+  ) : ModInfo(TypeInfo.Content)
+  {
+    public ModContentInfo ContentInfo { get; } = contentInfo;
+    public override string Description { get; } = description;
+    public override IRefResource<Sprite>? RefIcon => icon;
+    public string[] Authors { get; } = authors ?? [];
+    // public string[] Dependencies { get; } = dependencies ?? [];
+    // public string[] OptionalDependencies { get; } = optionalDependencies ?? [];
+    // public string[] IncompatibleWith { get; } = incompatibleWith ?? [];
+  
+    public IModContentInterface ContentInterface { get; } = contentInterface ?? EmptyContentInterface.Instance;
+  }
+
+  public sealed class Unknown(
+    string description = "", 
+    IRefResource<Sprite>? icon = null
+  ) : ModInfo(TypeInfo.Unknown)
+  {
+    public override string Description => description;
+    public override IRefResource<Sprite>? RefIcon => icon;
+  }
+
 }

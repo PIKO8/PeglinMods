@@ -15,7 +15,7 @@ public static class ProfileModApi
 {
   public static ProfileModApiImpl Instance => ProfileModApiImpl.Instance;
   public static bool IsLoadingProfile => Instance.IsLoadingProfile;
-  public static IReadOnlyProfile GetCurrentProfile() => Instance.CurrentProfile;
+  public static IReadOnlyProfile? GetCurrentProfile() => Instance.CurrentProfile;
   
   public static event Action<IReadOnlyProfile> OnProfileLoaded
   {
@@ -29,13 +29,11 @@ public class ProfileModApiImpl
 {
   #region Public
 
-  public static ProfileModApiImpl Instance { get; } = new();
-
   public bool IsLoadingProfile { get; private set; }
-  [CanBeNull] public IReadOnlyProfile CurrentProfile { get; private set; }
+  public IReadOnlyProfile? CurrentProfile { get; private set; }
   public event Action<IReadOnlyProfile> OnProfileLoaded;
 
-  public IReadOnlyDictionary<string, IReadOnlyProfile> Profiles
+  public IReadOnlyDictionary<string, IReadOnlyProfile>? Profiles
   {
     get
     {
@@ -49,7 +47,10 @@ public class ProfileModApiImpl
 
   #region Internal
 
-  internal Dictionary<string, IReadOnlyProfile> _profiles = null;
+  // ReSharper disable once InconsistentNaming
+  internal Dictionary<string, IReadOnlyProfile>? _profiles = null;
+
+  internal static ProfileModApiImpl Instance { get; } = new();
   
   private ProfileModApiImpl()
   {

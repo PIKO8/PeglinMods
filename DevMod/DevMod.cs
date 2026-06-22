@@ -2,16 +2,26 @@
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
+using ProfileMod.Api;
+using ProfileMod.Api.Info;
 using UnityEngine;
 
 namespace DevMod;
 
 [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
-public class DevMod : BaseUnityPlugin
+[BepInDependency("ru.piko.peglin.contentlib")]
+[BepInDependency("ru.piko.peglin.gameprofile")]
+public class DevMod : BaseUnityPlugin, IModInfoHolder
 {
 
-  internal static new ManualLogSource Logger;
-
+  internal new static ManualLogSource Logger;
+  
+  public ModInfo ModInfo { get; } = new ModInfo.Content(
+    new ModContentInfo(dev: true, cheat: CheatType.Active),
+    description: "Dev Mod allows you to unlock balls/relics, get some textures and information from the game.",
+    authors: ["PIKO8"]
+  );
+  
   public static DevMod Instance { get; private set; }
   public static DevModMono Mono { get; private set; }
   private static Harmony _harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);

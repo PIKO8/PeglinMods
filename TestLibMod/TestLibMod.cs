@@ -5,6 +5,8 @@ using BepInEx;
 using BepInEx.Logging;
 using ContentLib.Api;
 using HarmonyLib;
+using ProfileMod.Api;
+using ProfileMod.Api.Info;
 using TestLibMod.Relic;
 using UnityEngine;
 
@@ -12,12 +14,19 @@ namespace TestLibMod;
 
 [BepInPlugin(TestLibMod.PLUGIN_GUID, TestLibMod.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
 [BepInDependency("ru.piko.peglin.contentlib")]
-public class TestLibMod : BaseUnityPlugin, IContentPlugin
+[BepInDependency("ru.piko.peglin.gameprofile")]
+public class TestLibMod : BaseUnityPlugin, IContentPlugin, IModInfoHolder
 {
   public const string PLUGIN_GUID = "ru.piko.peglin.testlibmod";
   public const string PLUGIN_NAME = "TestLibMod";
 
-  internal static new ManualLogSource Logger;
+  internal new static ManualLogSource Logger;
+  
+  public ModInfo ModInfo { get; } = new ModInfo.Content(
+    new ModContentInfo(content: true, cheat: CheatType.Active),
+    description: "A Test Mod that adds relics to test the capabilities of ContentLib",
+    authors: ["PIKO8"]
+  );
 
   public TestContentObj Content;
 

@@ -1,42 +1,69 @@
-﻿using ProfileMod.Utils;
+﻿using System;
+using ProfileMod.Api.Profile;
+using ProfileMod.Utils;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-namespace ProfileMod.Component
+namespace ProfileMod.Component;
+
+public class ProfileEntry : MonoBehaviour
 {
-  public class ProfileEntry : MonoBehaviour
+  [SerializeField] private Image? icon;
+  [SerializeField] private TextMeshProUGUI? textName;
+  [SerializeField] private Button? infoButton;
+  [SerializeField] private Button? playButton;
+
+  public IReadOnlyProfile Profile { get; private set; } = null!;
+    
+  public event System.Action<IReadOnlyProfile>? OnInfo;
+  public event System.Action<IReadOnlyProfile>? OnPlay;
+
+  private void OnDestroy()
   {
-    public Image icon;
-    public TMPro.TextMeshProUGUI textName;
-    public Button infoButton;
-    public Button playButton;
+    OnInfo = null;
+    OnPlay = null;
+  }
 
-    public void Init()
+  public void Init()
+  {
+    icon = transform.Find("Icon")?.GetComponent<Image>();
+    textName = transform.Find("Name")?.GetComponent<TextMeshProUGUI>();
+    infoButton = transform.Find("InfoButton")?.GetComponent<Button>();
+    playButton = transform.Find("PlayButton")?.GetComponent<Button>();
+    var font = UiUtils.GetFont();
+    if (font is not null)
     {
-      this.icon = this.transform.Find("Icon")?.GetComponent<Image>();
-      this.textName = this.transform.Find("Name")?.GetComponent<TextMeshProUGUI>();
-      this.infoButton = this.transform.Find("InfoButton")?.GetComponent<Button>();
-      this.playButton = this.transform.Find("PlayButton")?.GetComponent<Button>();
-      var font = UiUtils.GetFont();
-      if (font != null)
-      {
-        if (textName != null) textName.font = font;
-        if (infoButton != null) infoButton.GetComponentInChildren<TextMeshProUGUI>().font = font;
-        if (playButton != null) playButton.GetComponentInChildren<TextMeshProUGUI>().font = font;
-      }
+      if (textName is not null) textName.font = font;
+      if (infoButton is not null) infoButton.GetComponentInChildren<TextMeshProUGUI>().font = font;
+      if (playButton is not null) playButton.GetComponentInChildren<TextMeshProUGUI>().font = font;
     }
+  }
 
-    public void PostInit()
+  public void Load(IReadOnlyProfile profile)
+  {
+    Profile = profile;
+    infoButton?.onClick.AddListener(() => OnInfo?.Invoke(Profile));
+    playButton?.onClick.AddListener(() => OnPlay?.Invoke(Profile));
+    if (textName is null) ProfileMod.Logger.LogError($"[ProfileEntry] textName is null");
+    else textName.text = profile.Name;
+
+    if (icon is null) ProfileMod.Logger.LogError($"[ProfileEntry] icon is null");
+    else
     {
-      if (this.icon.sprite == null)
+      var icon1 = profile.RefIcon?.Acquire();
+      if (icon1 is not null) this.icon.sprite = icon1;
+      else 
       {
         this.icon.gameObject.SetActive(false);
 
-        // this.name.rectTransform.offsetMin.x = 15;
-        var rect = this.textName.rectTransform;
-        rect.offsetMin = new Vector2(15, rect.offsetMin.y);
+        if (textName is not null)
+        {
+          var rect = textName.rectTransform;
+          rect.offsetMin = new Vector2(15, rect.offsetMin.y);
+        }
       }
-    }
+    };
   }
 }

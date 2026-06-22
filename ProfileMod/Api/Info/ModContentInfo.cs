@@ -1,4 +1,6 @@
-﻿namespace ProfileMod.Api;
+﻿using System.Collections.Generic;
+
+namespace ProfileMod.Api;
 
 public readonly struct ModContentInfo(
   bool content = false,
@@ -15,4 +17,16 @@ public readonly struct ModContentInfo(
   public bool Dev { get; } = dev;
   public bool QoL { get; } = qol;
   public CheatType Cheat { get; } = cheat;
+
+  public string[] ToStringArray()
+  {
+    var list = new List<string>();
+    if (Content) list.Add("Content");
+    if (Util) list.Add("Util");
+    if (Lib) list.Add("Lib");
+    if (Dev) list.Add("Dev");
+    if (QoL) list.Add("QoL");
+    if (Cheat != CheatType.None) list.Add($"Cheat: {Cheat.ToString()}");
+    return list.ToArray();
+  }
 }

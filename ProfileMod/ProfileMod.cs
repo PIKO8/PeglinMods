@@ -1,42 +1,45 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.IO;
 using BepInEx;
-using BepInEx.Bootstrap;
 using BepInEx.Logging;
 using HarmonyLib;
-using JetBrains.Annotations;
 using Loading;
+using ProfileMod.Api;
+using ProfileMod.Api.Info;
 using ProfileMod.Component;
-using ProfileMod.Component.Entry;
-using ProfileMod.Systems;
-using ProfileMod.Systems.SaveProfile;
+using ProfileMod.Internal;
 using ProfileMod.Utils;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 namespace ProfileMod;
 
 [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
-public class ProfileMod : BaseUnityPlugin
+public class ProfileMod : BaseUnityPlugin, IModInfoHolder
 {
+  public ModInfo ModInfo { get; } = new ModInfo.Content(
+    new ModContentInfo(lib: true, util: true),
+    description: "Profile Mode allows you to create different saves with different mods using different profiles.",
+    authors: ["PIKO8"]
+  );
 
-  internal new static ManualLogSource Logger;
-  private static ProfileMod _instance;
-  internal static ProfileMod Instance => _instance;
+
+  internal new static ManualLogSource Logger { get; private set; } = null!;
+  internal static ProfileMod Instance { get; private set; } = null!;
 
   public static ProfileModApiImpl Api => ProfileModApi.Instance;
-  internal string FolderPath { get; private set; }
-  internal string AssetsFolder { get; private set; }
+  internal string? FolderPath { get; private set; }
+  internal string AssetsFolder { get; private set; } = null!;
 
-  internal AssetBundle Bundle { get; private set; }
+  internal IRefResource<AssetBundle> Bundle { get; private set; } = null!;
 
   private void Awake()
   {
     DontDestroyOnLoad(this);
     this.hideFlags = HideFlags.HideAndDontSave;
-    _instance = this;
+    Instance = this;
     // Plugin startup logic
     Logger = base.Logger;
     Logger.LogInfo($"Plugin {MyPluginInfo.PLUGIN_NAME} is loaded!");
@@ -51,12 +54,15 @@ public class ProfileMod : BaseUnityPlugin
     // Загружаем сцены
     AssetBundle.LoadFromFile(Path.Combine(AssetsFolder, "profile_mod_scenes.bundle"));
     // Загружаем ассеты
-    Bundle = AssetBundle.LoadFromFile(Path.Combine(AssetsFolder, "profile_mod.bundle"));
+    Bundle = RefCountedResource.Static(/*() => */AssetBundle.LoadFromFile(Path.Combine(AssetsFolder, "profile_mod.bundle")));
   }
-
-
+  
+  private event Action? OnProfileSceneUnloaded;
+  private event Action? OnDisableEvent;
+  
   private void Start()
   {
+    InternalModsApi.Instance.Init();
     Api.Bootstrap();
   }
   
@@ -72,6 +78,7 @@ public class ProfileMod : BaseUnityPlugin
   private void OnDisable()
   {
     SceneManager.sceneLoaded -= OnSceneLoaded;
+    OnDisableEvent?.Invoke();
   }
 
   private bool _isProfileSceneLoaded = false;
@@ -83,7 +90,7 @@ public class ProfileMod : BaseUnityPlugin
     switch (scene.name)
     {
       case "ProfileScene":
-        StartCoroutine(PerformMySceneLoad());
+        StartCoroutine(PerformProfilesSceneLoad());
         break;
       case "MainMenu":
         StartCoroutine(PerformMainMenuLoad());
@@ -93,17 +100,22 @@ public class ProfileMod : BaseUnityPlugin
 
   private IEnumerator PerformMainMenuLoad()
   {
+    OnProfileSceneUnloaded?.Invoke();
     yield return null; // Wait for the scene to load
 
     if (!Api.IsLoadingProfile || Api.CurrentProfile == null) yield break; // Ну мало ли? Хотя это конечно ошибка.
 
     var mainCanvas = GameObject.Find("MainCanvas");
-    var myDisplayPrefab = Bundle.LoadAsset<GameObject>("Assets/ProfileMod/Prefabs/MainProfileDisplay.prefab");
-    if (myDisplayPrefab is null)
+    var refMyDisplayPrefab = Bundle.LoadAsset<GameObject>("Assets/ProfileMod/Prefabs/MainProfileDisplay.prefab");
+    var isClear = false;
+    void ClearPrefab()
     {
-      Logger.LogError("Main profile display prefab not find in bundle");
-      yield break;
+      if (isClear) return;
+      isClear = true;
+      refMyDisplayPrefab.Release();
     }
+    OnDisableEvent += ClearPrefab;
+    var myDisplayPrefab = refMyDisplayPrefab.Acquire();
 
     var obj = Instantiate(myDisplayPrefab, mainCanvas.transform);
     obj.GetComponent<RectTransform>().localScale = Vector3.one * 0.3f;
@@ -118,21 +130,30 @@ public class ProfileMod : BaseUnityPlugin
     var font = UiUtils.GetFont();
     if (font is not null) text.font = font;
 
-    var icon = text.transform.Find("Icon").GetComponent<Image>();
+    var icon = text.transform.Find("Icon");
     if (icon is null)
     {
       Logger.LogError("Icon (In ProfileName In Prefab MainProfileDisplay) not found");
       yield break;
     }
 
-    icon.sprite = Api.CurrentProfile.Icon;
-    if (icon.sprite is null)
+    var refIcon = Api.CurrentProfile.RefIcon;
+    if (refIcon is null)
     {
       icon.gameObject.SetActive(false);
+      yield break;
     }
+    var refImage = icon.gameObject.AddComponent<RefImage>();
+
+    void DisableImage(RefImage image) => image.enabled = false;
+    void EnableImage(RefImage image) => image.enabled = true;
+    
+    refImage.OnRelease += DisableImage;
+    refImage.OnAcquire += EnableImage;
+    refImage.SetResource(refIcon);
   }
 
-  private IEnumerator PerformMySceneLoad()
+  private IEnumerator PerformProfilesSceneLoad()
   {
     yield return new WaitForSeconds(0.8f); // Wait for the scene to load
     

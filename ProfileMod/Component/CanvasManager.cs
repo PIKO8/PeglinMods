@@ -1,10 +1,12 @@
-﻿using BepInEx.Logging;
+﻿using System;
+using BepInEx.Logging;
 using ProfileMod.Api.Profile;
 using ProfileMod.Systems;
 using ProfileMod.Utils;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace ProfileMod.Component;
@@ -19,18 +21,26 @@ public class CanvasManager : MonoBehaviour
     BaseLoad();
     VersionLoad();
     AddProfileLoad();
+    AddModsLoad();
     OtherLoad();
     ProfilesLoad();
   }
 
-  private CreateProfileManager _createProfileManager = null;
-  private GameObject _title = null;
-  private GameObject _basePanel = null;
+  private event Action? OnDisableEvent;
+  private void OnDisable() => OnDisableEvent?.Invoke();
+
+  public NonWindowClickManager? NonWindowClickManager { get; private set; } = null!;
+  private CreateProfileManager? _createProfileManager = null;
+  private ModsListManager? _modsListManager = null;
+  private GameObject? _title = null;
+  private GameObject? _basePanel = null;
   
   private void BaseLoad()
   {
     _title = transform.Find("ChoiceProfileText")?.gameObject;
     _basePanel = transform.Find("BasePanel")?.gameObject;
+    
+    NonWindowClickManager = transform.Find("NonWindow")?.gameObject.AddComponent<NonWindowClickManager>();
   }
 
   public void BaseState(bool state)
@@ -43,9 +53,44 @@ public class CanvasManager : MonoBehaviour
   {
     var openFolderButton = _basePanel?.transform.Find("UpControls/OpenFolder")?.GetComponent<Button>();
     openFolderButton?.onClick.AddListener(ProfileFileSystem.OpenFolder);
-
+    
+    var exitButton = _basePanel?.transform.Find("UpControls/ExitGame")?.GetComponent<Button>();
+    exitButton?.onClick.AddListener(Application.Quit);
   }
 
+  private void AddModsLoad()
+  {
+    var modsButton = _basePanel?.transform.Find("UpControls/ModsList")?.GetComponent<Button>();
+    if (modsButton is null)
+    {
+      Logger.LogError("Can't find ModsList");
+      return;
+    }
+    
+    var modal = transform.Find("ModsListModal")?.gameObject;
+    if (modal is null)
+    {
+      Logger.LogError("Can't find ModsListModal");
+      return;
+    }
+
+    modsButton.onClick.AddListener(ModsListClick);
+    _modsListManager = modal.AddComponent<ModsListManager>();
+    _modsListManager.Init(this);
+    return;
+
+    void ModsListClick()
+    {
+      if (_modsListManager == null)
+      {
+        Logger.LogError("ModsListManager is null");
+        return;
+      }
+      _modsListManager.Open();
+      BaseState(false);
+    }
+  }
+  
   private void AddProfileLoad()
   {
     var createButton = _basePanel?.transform.Find("UpControls/CreateProfile")?.GetComponent<Button>();
@@ -65,17 +110,18 @@ public class CanvasManager : MonoBehaviour
     createButton.onClick.AddListener(CreateProfileClick);
     _createProfileManager = createProfileModal.AddComponent<CreateProfileManager>();
     _createProfileManager.Init(this);
-  }
-
-  private void CreateProfileClick()
-  {
-    if (_createProfileManager == null)
+    return;
+    
+    void CreateProfileClick()
     {
-      Logger.LogError("CreateProfileManager is null");
-      return;
+      if (_createProfileManager == null)
+      {
+        Logger.LogError("CreateProfileManager is null");
+        return;
+      }
+      _createProfileManager.StartCreateProfile();
+      BaseState(false);
     }
-    _createProfileManager.StartCreateProfile();
-    BaseState(false);
   }
 
   private void VersionLoad()
@@ -106,22 +152,21 @@ public class CanvasManager : MonoBehaviour
       return;
     }
 
-    var prefab = ProfileMod.Instance.Bundle.LoadAsset<GameObject>("Assets/ProfileMod/Prefabs/ProfileEntryPrefab.prefab");
-    if (prefab is null)
+    var refPrefab = ProfileMod.Instance.Bundle.LoadAsset<GameObject>("Assets/ProfileMod/Prefabs/ProfileEntryPrefab.prefab");
+    var isClean = false;
+    void ClearPrefab()
     {
-      Logger.LogError("Prefab is null");
-      return;
+      if (isClean) return;
+      isClean = true;
+      refPrefab.Release();
     }
-
+    var prefab = refPrefab.Acquire();
+    OnDisableEvent += ClearPrefab;
+    
     var pe = prefab.AddComponent<ProfileEntry>();
     pe.Init();
 
     var vanillaSprite = ProfileMod.Instance.Bundle.LoadAsset<Sprite>("Assets/ProfileMod/Sprites/Vanilla.png");
-    if (vanillaSprite is null)
-    {
-      Logger.LogError("Vanilla sprite is null");
-      return;
-    }
 
     _contentList = contentList.transform;
     _prefab = prefab;
@@ -134,10 +179,10 @@ public class CanvasManager : MonoBehaviour
     }
   }
 
-  private Transform _contentList = null;
-  private GameObject _prefab = null;
+  private Transform _contentList = null!;
+  private GameObject _prefab = null!;
   
-  internal void CreateProfileEntry(IReadOnlyProfile profile)
+  internal void CreateProfileEntry(IReadOnlyProfile? profile)
   {
     if (profile == null)
     {
@@ -160,23 +205,9 @@ public class CanvasManager : MonoBehaviour
       Destroy(obj);
       return;
     }
-    
-    if (data.textName == null) Logger.LogError("textName is null");
-    data.textName.text = profile.Name;
-    
-    if (data.icon == null) Logger.LogError("icon is null");
-    data.icon.sprite = profile.Icon;
-    data.PostInit();
-    if (profile.IsVanilla)
-    {
-      data.playButton.onClick.AddListener(() => VanillaButtonClicked(profile));
-    }
-    else
-    {
-      data.playButton.onClick.AddListener(() => PlayButtonClicked(profile));
-    }
-
-    data.infoButton.onClick.AddListener(() => { Logger.LogInfo($"Info button ({profile.Name}) clicked!"); });
+    data.Load(profile);
+    data.OnPlay += (p) => { if (p.IsVanilla) VanillaButtonClicked(p); else PlayButtonClicked(p); };
+    data.OnInfo += (p) => { Logger.LogInfo($"Info button ({p.Name}) clicked!"); };
   }
 
   private void VanillaButtonClicked(IReadOnlyProfile profile)
@@ -192,5 +223,18 @@ public class CanvasManager : MonoBehaviour
     Logger.LogInfo($"Loading profile {profile.Name}");
     SceneManager.LoadSceneAsync("PreMainMenu");
     SceneManager.UnloadSceneAsync(this.gameObject.scene);
+  }
+}
+
+public class NonWindowClickManager : MonoBehaviour
+{
+  private Button? _button;
+
+  public event Action? OnClick;
+
+  private void Start()
+  {
+    _button = GetComponent<Button>();
+    _button.onClick.AddListener(() => OnClick?.Invoke());
   }
 }

@@ -51,4 +51,8 @@
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+  
+  <ItemGroup>
+    <ProjectReference Include="..\ProfileMod\ProfileMod.csproj"/>
+  </ItemGroup>
 </Project>
