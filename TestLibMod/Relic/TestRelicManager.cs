@@ -12,6 +12,7 @@ using DG.Tweening;
 using DG.Tweening.Core;
 using DG.Tweening.Plugins.Options;
 using JetBrains.Annotations;
+using TestLibMod.Pathes;
 using UnityEngine;
 
 namespace TestLibMod.Relic;
@@ -35,7 +36,7 @@ public class TestRelicManager : MonoBehaviour
     ContentApi.OnGameEnable += GameStart;
     ContentApi.OnMainEnable += GameEnd;
     ContentApi.OnBattleControllerEnable += InitBattleController;
-    LightingReflectionInit();
+    // LightingReflectionInit();
   }
 
   public void OnDisable()
@@ -48,6 +49,7 @@ public class TestRelicManager : MonoBehaviour
   public void GameStart()
   {
     Peg.OnPegActivated += OnPegActivated;
+    Peg.OnPegHit += OnPegHit;
   }
 
   public void GameEnd()
@@ -59,18 +61,30 @@ public class TestRelicManager : MonoBehaviour
 
   private void OnPegActivated(Peg.PegType pegType, Peg peg)
   {
+    bool isEnable = !peg.IsDisabled();
     if (DevModMono.IsTooltipDebug)
     {
-      TestLibMod.Logger.LogInfo($"PegType: {pegType}, Peg.SlimeType: {peg.slimeType}");
+      TestLibMod.Logger.LogInfo($"PegType: {pegType}, Peg.SlimeType: {peg.slimeType}, IsEnable: {isEnable}");
     }
-
-    bool isEnable = !peg.IsDisabled();
-    if (isEnable && ContentApi.RelicManager.AttemptUseRelic(TestRelicEffect.LightningOnHit))
-    {
-      LightningOnHit(peg);
-    }
+    
+    // if (isEnable && ContentApi.RelicManager.AttemptUseRelic(TestRelicEffect.LightningOnHit))
+    // {
+    //   if (DevModMono.IsTooltipDebug) TestLibMod.Logger.LogInfo("TestRelicEffect.LightningOnHit");
+    //   LightningOnHit(peg);
+    // }
 
     ExecuteSlimeUpDamage(pegType, peg);
+  }
+
+  private void OnPegHit(Peg.PegType pegType, Peg peg)
+  {
+    bool isEnable = !peg.IsDisabled();
+    
+    if (isEnable && ContentApi.RelicManager.AttemptUseRelic(TestRelicEffect.LightningOnHit))
+    {
+      if (DevModMono.IsTooltipDebug) TestLibMod.Logger.LogInfo("TestRelicEffect.LightningOnHit");
+      LightningOnHit(peg);
+    }
   }
 
 
@@ -254,20 +268,123 @@ public class TestRelicManager : MonoBehaviour
 
   #region Lightning New
 
-  public MethodInfo pegMethodActivateLightningSlime;
+  // public MethodInfo pegMethodActivateLightningSlime;
+  //
+  // public void LightingReflectionInit()
+  // {
+  //   Type type = typeof(Peg);
+  //   pegMethodActivateLightningSlime = type.GetMethod("ActivateLightningSlime",
+  //     System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+  // }
 
-  public void LightingReflectionInit()
+  private readonly List<Peg> _hitPegs = [];
+  private LineRenderer? _lightningLine;
+
+  public static LineRenderer? CreateLightningLine()
   {
-    Type type = typeof(Peg);
-    pegMethodActivateLightningSlime = type.GetMethod("ActivateLightningSlime",
-      System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+    // ReSharper disable once Unity.UnknownResource
+    var lineRenderers = Resources.FindObjectsOfTypeAll<LineRenderer>();
+    if (lineRenderers == null || lineRenderers.Length == 0) return null;
+    foreach (var lineRenderer in lineRenderers)
+    {
+      if (lineRenderer.name == "PegLightning")
+      {
+        var inst = Instantiate(lineRenderer);
+        inst.enabled = false;
+        return inst;
+      }
+    }
+    return null;
   }
-
+  
   public void LightningOnHit(Peg peg)
   {
-    IEnumerator enumerator = pegMethodActivateLightningSlime.Invoke(peg, null) as IEnumerator;
-    peg.StartCoroutine(enumerator);
+  //   if (peg == null) return;
+  //   IEnumerator enumerator = pegMethodActivateLightningSlime.Invoke(peg, null) as IEnumerator;
+  //   peg.StartCoroutine(enumerator);
+  // }
+  //
+  //   private void OnCollisionEnter2D(Collision2D other)
+  // {
+  //   if (this._pachinkoBall.IsDummy)
+  //     return;
+    // Peg component1 = other.collider.GetComponent<Peg>();
+    if (peg == null) return;
+    
+    if (peg is LongPeg { hit: true } || _hitPegs.Contains(peg))
+      return;
+    
+    // Find Pachinko Ball...
+    PachinkoBall? lastPachinkoBall = PachinkoBallPatch.GetLastBall(peg.gameObject);
+    if (lastPachinkoBall == null || lastPachinkoBall.IsDummy) return;
+    
+    _hitPegs.Add(peg);
+    List<Vector3> vector3List = [];
+    for (int index = 0; index < TestRelicEffect.LightningOnHit.Data.CountZip; ++index)
+    {
+      Collider2D[] collider2DArray = Physics2D.OverlapCircleAll(peg.GetCenterOfPeg(), TestRelicEffect.LightningOnHit.Data.Distance);
+      float num1 = float.PositiveInfinity;
+      Peg? peg2 = null;
+      foreach (Collider2D colliderPeg in collider2DArray)
+      {
+        if (
+          colliderPeg.TryGetComponent<Peg>(out var zipPeg) && 
+          !_hitPegs.Contains(zipPeg) && 
+          zipPeg is not LongPeg { hit: true }
+        )
+        {
+          PegGridObscurer componentInParent = zipPeg.GetComponentInParent<PegGridObscurer>();
+          if (
+            (!(componentInParent != null) || componentInParent.isRevealed) && 
+            zipPeg != peg && 
+            !zipPeg.IsDisabled() && 
+            (!zipPeg.IsDelayedDeath() || !zipPeg.IsWaitingForDeath())
+          )
+          {
+            float num2 = Vector2.Distance(zipPeg.GetCenterOfPeg(), lastPachinkoBall.transform.position);
+            if ((double) num2 < (double) num1)
+            {
+              peg2 = zipPeg;
+              num1 = num2;
+            }
+          }
+        }
+      }
+      if (peg2 != null)
+      {
+        peg2.PegActivated();
+        vector3List.Add(peg.GetCenterOfPeg());
+        vector3List.Add(peg2.GetCenterOfPeg());
+        _hitPegs.Add(peg2);
+        peg = peg2;
+      }
+      else
+        break;
+    }
+    if (vector3List.Count > 0)
+    {
+      // _lightningLine ??= CreateLightningLine();
+      if (_lightningLine == null) _lightningLine = CreateLightningLine();
+      if (_lightningLine != null)
+      {
+        _lightningLine.enabled = true;
+        _lightningLine.positionCount = vector3List.Count;
+        _lightningLine.SetPositions(vector3List.ToArray());
+        _lightningLine.material.DOKill();
+        TweenerCore<Color, Color, ColorOptions> tweenerCore =
+          _lightningLine.material.DOFade(0.0f, TestRelicEffect.LightningOnHit.Data.Duration).From(1f);
+        tweenerCore.onComplete += DisableRenderer;
+      }
+      else
+      {
+        TestLibMod.Logger.LogError("LightningLine is null");
+      }
+    }
+    _hitPegs.Clear();
+    return;
+    
+    void DisableRenderer() => _lightningLine.enabled = false;
   }
-
+  
   #endregion
 }

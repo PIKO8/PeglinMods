@@ -1,13 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
+using BepInEx;
 using ContentLib.Api;
+using ProfileMod.Api.Info;
 using Relics;
 
 namespace ContentLib.Custom;
 
 public class ContentPluginData
 {
-  public IContentPlugin Plugin { get; }
+  public IContentPlugin<ACustomContentObj> Plugin { get; }
   public ACustomContentObj ContentObj { get; }
   public Dictionary<int, RelicEffect> CustomToVanillaEffects { get; }
 
@@ -18,15 +20,15 @@ public class ContentPluginData
   public int CurrentMaxRelics => ContentObj.Relics.Length;
 
 
-  public ContentPluginData(IContentPlugin plugin)
+  public ContentPluginData(IContentPlugin<ACustomContentObj> plugin)
   {
     Plugin = plugin;
-    ContentObj = plugin.GetObj();
+    ContentObj = plugin.Content;
     CustomToVanillaEffects = new Dictionary<int, RelicEffect>();
     if (ContentObj.Relics.Length > 0)
     {
       if (ContentObj.Relics.Length > ContentObj.MaxRelics)
-        throw new Exception($"Content plugin {plugin.GetPluginId()} has more relics than the maximum allowed.");
+        throw new Exception($"Content plugin {plugin.ModInfo.Id} has more relics than the maximum allowed.");
       int currentFreeIndex = StaticData.GetFreeIndex();
       StartRelicIndex = currentFreeIndex;
       foreach (var relic in ContentObj.Relics)

@@ -16,6 +16,7 @@
     </RestoreAdditionalProjectSources>
     <RootNamespace>ProfileMod</RootNamespace>
     <Nullable>enable</Nullable>
+    <DeterministicSourcePaths>true</DeterministicSourcePaths>
   </PropertyGroup>
 
   <ItemGroup>

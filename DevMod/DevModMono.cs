@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Battle.Attacks;
 using Battle.StatusEffects;
+using ClassSystem;
 using ContentLib.Api;
 using ContentLib.Utils;
 using Data;
@@ -19,6 +20,8 @@ using Peglin.OdinSerializer;
 using PeglinUtils;
 using ProfileMod;
 using ProfileMod.Utils;
+using Relics;
+using Saving;
 using TMPro;
 using ToolBox.Serialization;
 using UnityEngine;
@@ -28,13 +31,14 @@ namespace DevMod;
 public class DevModMono : MonoBehaviour
 {
   public static DevModMono Instance => DevMod.Mono;
+  public RelicSet globalRelics;
 
   public static bool IsTooltipDebug { get; private set; } = false;
-  
+
   public void Update()
   {
     if (UIInputGuard.IsTypingInUI) return;
-    
+
     if (Input.GetKeyDown(KeyCode.H))
     {
       LoadoutIconPatch.UnlockSelected();
@@ -74,6 +78,7 @@ public class DevModMono : MonoBehaviour
     {
       StatusEffectSaves();
     }
+
     if (Input.GetKeyDown(KeyCode.U))
     {
       DecodeSaveFiles();
@@ -141,7 +146,7 @@ public class DevModMono : MonoBehaviour
         ExportSpriteSheetInfo(asset, Path.Combine(DevMod.ExtractFolder, "SpriteSheets", asset.name));
       }
     }
-    
+
     if (Input.GetKeyDown(KeyCode.Keypad1))
     {
       MapDataExtract.Extract();
@@ -153,7 +158,66 @@ public class DevModMono : MonoBehaviour
       MapController.instance.nextScene = PeglinSceneLoader.Scene.CORE_MAP;
       StaticGameData.loadNextScene = true;
       MapController.instance.ProceedAfterBattle();
-      
+    }
+
+
+    // R — сохранить спрайты реликвий (без логов)
+    if (Input.GetKeyDown(KeyCode.R))
+    {
+      if (globalRelics != null)
+      {
+        RelicsSaves(false);
+        DevMod.Logger.LogInfo("Relics saved (no log)");
+      }
+      else
+      {
+        DevMod.Logger.LogError("globalRelics is null. Assign it in inspector or Awake.");
+      }
+    }
+
+    // Shift+R — сохранить спрайты реликвий с логами
+    if (Input.GetKeyDown(KeyCode.R) && Input.GetKey(KeyCode.LeftShift))
+    {
+      if (globalRelics != null)
+      {
+        RelicsSaves(true);
+        DevMod.Logger.LogInfo("Relics saved (with log)");
+      }
+      else
+      {
+        DevMod.Logger.LogError("globalRelics is null.");
+      }
+    }
+
+    // Y — разблокировать все реликвии
+    if (Input.GetKeyDown(KeyCode.Y))
+    {
+      UnlockAllRelics();
+    }
+
+    // I — разблокировать все орбы
+    if (Input.GetKeyDown(KeyCode.I))
+    {
+      UnlockAllOrbs();
+    }
+
+    // S — сохранить все классы (спрайты и информацию)
+    if (Input.GetKeyDown(KeyCode.S))
+    {
+      SaveAllClasses();
+    }
+
+    // M — вывести информацию о спрайте первой реликвии (SpriteInfo)
+    if (Input.GetKeyDown(KeyCode.M))
+    {
+      if (globalRelics != null && globalRelics.relics.Count > 0)
+      {
+        SpriteInfo();
+      }
+      else
+      {
+        DevMod.Logger.LogWarning("No relics available for SpriteInfo.");
+      }
     }
   }
 
@@ -291,20 +355,20 @@ public class DevModMono : MonoBehaviour
       }
     }
   }
-  
-    private void DecodeSaveFiles()
+
+  private void DecodeSaveFiles()
   {
     try
     {
       string saveDir = Path.Combine(DevMod.ExtractFolder, "SaveDecodes", DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss"));
       Directory.CreateDirectory(saveDir);
-      
+
       DevMod.Logger.LogInfo($"Decoding saves to: {saveDir}");
-      
+
       // Пути к файлам (копируем логику DataSerializer.GetFilePath)
       string persistentPath = Application.persistentDataPath;
-      
-      
+
+
       string className = "ProfileMod.ProfileModApi";
       Type foundType = AppDomain.CurrentDomain.GetAssemblies()
         .Select(a => a.GetType(className))
@@ -340,7 +404,7 @@ public class DevModMono : MonoBehaviour
           ("STATS", Path.Combine(startPath, "Stats.data"))
         ];
       }
-      
+
       foreach (var (typeName, fileName) in saveTypes)
       {
         string filePath = Path.Combine(persistentPath, fileName);
@@ -349,23 +413,23 @@ public class DevModMono : MonoBehaviour
           DevMod.Logger.LogInfo($"[{typeName}] Not found: {fileName}");
           continue;
         }
-        
+
         try
         {
           byte[] bytes = File.ReadAllBytes(filePath);
           DevMod.Logger.LogInfo($"[{typeName}] Read {bytes.Length} bytes");
-          
+
           // Десериализуем через OdinSerializer
           var data = SerializationUtility.DeserializeValue<
             Dictionary<string, ISerializable>
           >(bytes, DataFormat.Binary, null);
-          
+
           if (data == null)
           {
             DevMod.Logger.LogWarning($"[{typeName}] Deserialized data is null");
             continue;
           }
-          
+
           // Выводим ключи в лог
           DevMod.Logger.LogInfo($"[{typeName}] Keys ({data.Count}):");
           foreach (var key in data.Keys)
@@ -373,7 +437,7 @@ public class DevModMono : MonoBehaviour
             var value = data[key];
             DevMod.Logger.LogInfo($"  - {key}: {value?.GetType().FullName ?? "null"}");
           }
-          
+
           // Конвертируем в JSON с полной информацией о типах
           string json = JsonConvert.SerializeObject(
             data,
@@ -384,29 +448,154 @@ public class DevModMono : MonoBehaviour
               ReferenceLoopHandling = ReferenceLoopHandling.Ignore
             }
           );
-          
+
           // Сохраняем JSON
           string jsonPath = Path.Combine(saveDir, $"{typeName}.json");
           File.WriteAllText(jsonPath, json);
           DevMod.Logger.LogInfo($"[{typeName}] Saved to: {jsonPath}");
-          
+
           // Дополнительно: сохраняем raw binary копию на всякий случай
           string rawPath = Path.Combine(saveDir, fileName + ".raw");
           File.WriteAllBytes(rawPath, bytes);
-          
         }
         catch (Exception ex)
         {
           DevMod.Logger.LogError($"[{typeName}] Error decoding {fileName}: {ex.Message}\n{ex.StackTrace}");
         }
       }
-      
+
       DevMod.Logger.LogInfo($"Decode complete. Folder: {saveDir}");
-      
     }
     catch (Exception ex)
     {
       DevMod.Logger.LogError($"DecodeSaveFiles fatal error: {ex}");
+    }
+  }
+
+
+  private void RelicsSaves(bool log = false)
+  {
+    if (globalRelics == null)
+    {
+      DevMod.Logger.LogError("globalRelics is null");
+      return;
+    }
+
+    string saveDir = Path.Combine(DevMod.ExtractFolder, "Images", "Relics");
+    string saveEffectDir = Path.Combine(DevMod.ExtractFolder, "Images", "RelicEffects");
+    FileUtils.RecreateDirectory(saveDir);
+    FileUtils.RecreateDirectory(saveEffectDir);
+
+    foreach (Relic relic in globalRelics.relics)
+    {
+      SpriteUtils.SaveSpriteAsPng(relic.sprite, saveDir, relic.name, log, DevMod.Logger);
+      SpriteUtils.SaveSpriteAsPng(relic.sprite, saveEffectDir, relic.effect.ToString().ToLower(), log, DevMod.Logger);
+    }
+  }
+
+  private void SpriteInfo()
+  {
+    if (globalRelics == null || globalRelics.relics.Count == 0)
+    {
+      DevMod.Logger.LogWarning("No relics to get sprite info.");
+      return;
+    }
+
+    Relic first = globalRelics.relics.First();
+    string info = SpriteUtils.GetSpriteInfo(first.sprite);
+    DevMod.Logger.LogInfo(info);
+  }
+
+  private void UnlockAllRelics()
+  {
+    if (globalRelics == null)
+    {
+      DevMod.Logger.LogError("globalRelics is null");
+      return;
+    }
+
+    PersistentPlayerData playerData = PersistentPlayerData.Instance;
+    if (playerData == null)
+    {
+      DevMod.Logger.LogError("PersistentPlayerData.Instance is null");
+      return;
+    }
+
+    playerData.UnlockedRelics = globalRelics.relics.Select(r => r.effect).ToList();
+    playerData.QueuedOrbUnlocks.Clear();
+    DevMod.Logger.LogInfo("All relics unlocked.");
+  }
+
+  private void UnlockAllOrbs()
+  {
+    var deckManager = ContentApi.DeckManager;
+    if (deckManager == null)
+    {
+      DevMod.Logger.LogError("DeckManager is null");
+      return;
+    }
+
+    PersistentPlayerData playerData = PersistentPlayerData.Instance;
+    if (playerData == null)
+    {
+      DevMod.Logger.LogError("PersistentPlayerData.Instance is null");
+      return;
+    }
+
+    playerData.UnlockedOrbs = deckManager.OrbPool.AvailableOrbs.Select(orb =>
+    {
+      Attack attack = orb.GetComponent<Attack>();
+      return attack == null ? null : attack.locNameString;
+    }).Where(s => s != null).ToList();
+    playerData.QueuedOrbUnlocks.Clear();
+
+    DevMod.Logger.LogInfo("All orbs unlocked.");
+  }
+
+  private void SaveAllClasses()
+  {
+    var classes = ScriptableObjectFinder.FindAllScriptableObjects<ClassInfo>();
+    if (classes == null || classes.Count == 0)
+    {
+      DevMod.Logger.LogWarning("Не найдены классы");
+      return;
+    }
+
+    string baseDir = Path.Combine(DevMod.ExtractFolder, "Images", "Classes");
+    FileUtils.RecreateDirectory(baseDir);
+
+    foreach (var classInfo in classes)
+    {
+      // Логируем информацию о классе
+      DevMod.Logger.LogInfo($"Класс: {classInfo.characterClass}");
+      DevMod.Logger.LogInfo($"  - Начинается разблокированным: {classInfo.startsUnlocked}");
+      DevMod.Logger.LogInfo($"  - ID достижения для разблокировки: {classInfo.unlockAchievementId}");
+      DevMod.Logger.LogInfo($"  - Разблокирован: {classInfo.ClassUnlocked()}");
+      DevMod.Logger.LogInfo($"  - Локализованное имя: {classInfo.classNameLocKey}");
+      DevMod.Logger.LogInfo($"  - Описание: {classInfo.classDescriptionLocKey}");
+
+      string classDir = Path.Combine(baseDir, classInfo.characterClass.ToString());
+      Directory.CreateDirectory(classDir);
+
+      SaveSpriteIfNotNull(classInfo.classSprite, classDir, "classSprite");
+      SaveSpriteIfNotNull(classInfo.classRelicIcon, classDir, "classRelicIcon");
+      SaveSpriteIfNotNull(classInfo.nameScrollImage, classDir, "nameScrollImage");
+      SaveSpriteIfNotNull(classInfo.lockedSprite, classDir, "lockedSprite");
+      SaveSpriteIfNotNull(classInfo.tabSprite, classDir, "tabSprite");
+
+      DevMod.Logger.LogInfo($"Спрайты класса '{classInfo.characterClass}' сохранены в {classDir}");
+    }
+  }
+
+  private void SaveSpriteIfNotNull(Sprite sprite, string dir, string name)
+  {
+    if (sprite != null)
+    {
+      SpriteUtils.SaveSpriteAsPng(sprite, dir, name, false, DevMod.Logger);
+    }
+    else
+    {
+      DevMod.Logger.LogInfo($"  - Спрайт '{name}' не назначен, пропущен.");
     }
   }
 }

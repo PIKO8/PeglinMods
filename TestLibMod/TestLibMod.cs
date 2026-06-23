@@ -15,7 +15,7 @@ namespace TestLibMod;
 [BepInPlugin(TestLibMod.PLUGIN_GUID, TestLibMod.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
 [BepInDependency("ru.piko.peglin.contentlib")]
 [BepInDependency("ru.piko.peglin.gameprofile")]
-public class TestLibMod : BaseUnityPlugin, IContentPlugin, IModInfoHolder
+public class TestLibMod : BaseUnityPlugin, IContentPlugin<TestContentObj>
 {
   public const string PLUGIN_GUID = "ru.piko.peglin.testlibmod";
   public const string PLUGIN_NAME = "TestLibMod";
@@ -28,7 +28,7 @@ public class TestLibMod : BaseUnityPlugin, IContentPlugin, IModInfoHolder
     authors: ["PIKO8"]
   );
 
-  public TestContentObj Content;
+  public TestContentObj Content { get; private set; }
 
   public string FolderPath { get; private set; }
   public string AssetsFolder { get; private set; }
@@ -45,29 +45,16 @@ public class TestLibMod : BaseUnityPlugin, IContentPlugin, IModInfoHolder
     AssetsFolder = Path.Combine(FolderPath, "Assets");
     AssetsLoader = new AssetsLoader(AssetsFolder);
 
+    Content = new TestContentObj();
+    
     Logger = base.Logger;
     Logger.LogInfo($"Plugin {TestLibMod.PLUGIN_GUID} is loaded!");
-
-
-    Content = new TestContentObj();
-    this.RegisterContent();
 
     _harmony.PatchAll(Assembly.GetExecutingAssembly());
 
     var obj = new GameObject("TestModMono");
-    // obj.transform.SetParent(this.transform);
+    obj.transform.SetParent(this.transform);
     obj.AddComponent<TestRelicManager>();
     DontDestroyOnLoad(obj);
-  }
-
-  public ACustomContentObj GetObj()
-  {
-    if (Content == null) throw new NullReferenceException("TestLibMod content is null!");
-    return Content;
-  }
-
-  public string GetPluginId()
-  {
-    return TestLibMod.PLUGIN_NAME;
   }
 }

@@ -8,11 +8,12 @@ namespace TestLibMod;
 
 public class TestContentObj : ACustomContentObj
 {
-  private const int maxRelics = 15;
+  private const int maxRelics = 100;
   public override int MaxRelics => maxRelics;
 
   public override CustomRelic[] Relics { get; } =
   [
+    // Sharp Coin / Острая монетка
     new CustomRelic.Builder("Sharp Coin")
       .SetLocalization(
         Lang.Russian, "Острая монетка",
@@ -25,6 +26,8 @@ public class TestContentObj : ACustomContentObj
       .SetIcon(TestLibMod.Instance.AssetsLoader.GetSprite("sharp_coin"))
       .SetEffect(TestRelicEffect.CollectingGoldCausesDamage)
       .Build(),
+    
+    // Feather Lightning Bird / Перо Гром-птицы
     new CustomRelic.Builder("Feather Lightning Bird")
       .SetEnglishDescription(TestRelicEffect.LightningOnHit.Data.Let(it =>
         $"Every {it.Cooldown} {StyleApi.Peg} {StyleApi.Hit("hits")} {it.CountZip} nearest {StyleApi.Peg}"
@@ -39,6 +42,8 @@ public class TestContentObj : ACustomContentObj
       .SetModifier(new RelicModifier.Cooldown(TestRelicEffect.LightningOnHit.Data.Cooldown))
       .SetGlobalRarity(RelicRarity.RARE)
       .Build(),
+    
+    // Euphoria / Эйфория
     new CustomRelic.Builder("Euphoria")
       .SetLocalization(Lang.Russian, "Эйфория",
         $"Снижает силу гравитации для шаров на {(int)(TestRelicEffect.GravityReduction.Data * 100)}%")
@@ -48,6 +53,8 @@ public class TestContentObj : ACustomContentObj
       .SetEffect(TestRelicEffect.GravityReduction)
       .SetGlobalRarity(RelicRarity.BOSS)
       .Build(),
+    
+    // Slime King / Король Слизней
     new CustomRelic.Builder("Slime King")
       .SetEnglishName("The King of Slimes")
       .SetLocalization(Lang.Russian, "Король Слизней",
@@ -57,23 +64,29 @@ public class TestContentObj : ACustomContentObj
       .SetIcon(TestLibMod.Instance.AssetsLoader.GetSprite("slime_king"))
       .SetEffect(TestRelicEffect.SlimeUpDamage)
       .Build(),
+    
+    // Boss Rush / Босс-Раш
     new CustomRelic.Builder("Boss Rush")
+      .SetGlobalRarity(RelicRarity.UNAVAILABLE) // Not working
       .SetEnglishDescription("All rooms are replaced with boss rooms")
       .SetLocalization(Lang.Russian, "Босс-Раш", "Все комнаты заменены на босс-комнаты")
       .SetIcon(TestLibMod.Instance.AssetsLoader.GetSprite("boss_rush"))
       .SetEffect(TestRelicEffect.OnlyBosses)
       .Build(),
+    
+    // Amplifier / Усилитель
     new CustomRelic.Builder("Amplifier")
       .SetEnglishDescription("Increases the power of the character's relics.")
       .SetLocalization(Lang.Russian, "Усилитель", "Усиливает реликвию персонажа.")
       .SetEffect(TestRelicEffect.AmplifierCharacterRelic)
       .SetIcon(TestLibMod.Instance.AssetsLoader.GetSprite("amplifier"))
       .Build(),
+    
+    // The Mirror Shield / Зеркальный щит
     new CustomRelic.Builder("The Mirror Shield")
+      .SetGlobalRarity(RelicRarity.UNAVAILABLE) // Not working
+      .SetEnglishDescription($"{StyleApi.ReflectIcon}Reflection 10 at the start of the battle")
       .SetLocalization(Lang.Russian, "Зеркальный щит", $"В начале боя даёт {StyleApi.ReflectIcon}Отражение 10")
       .Build(),
-    new CustomRelic.Builder("Test Relic")
-      .SetEnglishDescription($"{StyleApi.Pop("Что за pop?")}, {StyleApi.DamageLimit("Что за dmg_limit?")}")
-      .Build()
   ];
 }

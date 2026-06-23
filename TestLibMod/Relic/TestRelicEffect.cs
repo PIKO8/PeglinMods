@@ -12,7 +12,7 @@ public static class TestRelicEffect
   public static EffectObject<int> CollectingGoldCausesDamage { get; } = new(2); // Sharp Coin, data - damage
 
   public static EffectObject<TestEffectData.LightningOnHitData> LightningOnHit { get; }
-    = new(new TestEffectData.LightningOnHitData(15, 3, 2f, 0.2f));
+    = new(new TestEffectData.LightningOnHitData(15, 2, 3f, 0.2f));
 
   public static EffectObject<float> GravityReduction { get; } = new(0.25f);
 
@@ -57,11 +57,11 @@ public static class TestRelicEffect
 
 public static class TestEffectData
 {
-  public class LightningOnHitData(int cooldown, int countZip, float radius, float duration)
+  public class LightningOnHitData(int cooldown, int countZip, float distance, float duration)
   {
     public int Cooldown { get; } = cooldown;
     public int CountZip { get; } = countZip;
-    public float Radius { get; } = radius;
+    public float Distance { get; } = distance;
     public float Duration { get; } = duration;
   }
 

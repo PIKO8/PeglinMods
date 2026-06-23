@@ -14,10 +14,10 @@ internal static class StaticData
 
   internal static Dictionary<RelicEffect, RelicModifier> _modifiers = new();
 
-  internal static void Register(IContentPlugin plugin)
+  internal static void Register(IContentPlugin<ACustomContentObj> plugin)
   {
     var data = new ContentPluginData(plugin);
-    _data.Add(plugin.GetPluginId(), data);
+    _data.Add(plugin.ModInfo.Id, data);
     LoadoutManagerPatch.AddCustomRelics(data.ContentObj.Relics);
     LocalizationManagerPatch.AddCustomRelics(data.ContentObj.Relics);
   }

@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Text;
 using BepInEx.Logging;
 using UnityEngine;
 
@@ -172,5 +173,47 @@ public static class SpriteUtils
     result.SetPixels(pixels);
     result.Apply();
     return result;
+  }
+  public static string GetSpriteInfo(Sprite sprite)
+  {
+    if (sprite == null) return "Sprite is null!";
+
+    var sb = new StringBuilder();
+
+    // Основные параметры спрайта
+    sb.AppendLine($"=== SPRITE SETTINGS ===");
+    sb.AppendLine($"Name: {sprite.name}");
+    sb.AppendLine($"Pixels Per Unit: {sprite.pixelsPerUnit}");
+    sb.AppendLine($"Pivot: {sprite.pivot}");
+    sb.AppendLine($"Rect: {sprite.rect}");
+    sb.AppendLine($"Border: {sprite.border}");
+    sb.AppendLine($"TextureRect: {sprite.textureRect}");
+    sb.AppendLine($"UV: {GetArrayString(sprite.uv)}");
+
+    // Параметры текстуры
+    if (sprite.texture != null)
+    {
+      sb.AppendLine("\n=== TEXTURE SETTINGS ===");
+      sb.AppendLine($"Name: {sprite.texture.name}");
+      sb.AppendLine($"Size: {sprite.texture.width}x{sprite.texture.height}");
+      sb.AppendLine($"Format: {sprite.texture.format}");
+      sb.AppendLine($"Filter Mode: {sprite.texture.filterMode}");
+      sb.AppendLine($"Wrap Mode: {sprite.texture.wrapMode}");
+      sb.AppendLine($"Mipmap Count: {sprite.texture.mipmapCount}");
+      sb.AppendLine($"Aniso Level: {sprite.texture.anisoLevel}");
+    }
+    else
+    {
+      sb.AppendLine("\nTexture is missing!");
+    }
+
+    return sb.ToString();
+  }
+
+  private static string GetArrayString(Vector2[] array)
+  {
+    return array == null 
+      ? "null" 
+      : string.Join(", ", System.Array.ConvertAll(array, v => $"({v.x:F3},{v.y:F3})"));
   }
 }

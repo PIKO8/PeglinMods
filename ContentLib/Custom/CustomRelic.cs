@@ -156,15 +156,8 @@ public class CustomRelic
     {
       if (_isEnglishAdd)
       {
-        if (!_localizedNames.ContainsKey(Lang.English))
-        {
-          _localizedNames[Lang.English] = _englishName;
-        }
-
-        if (!_localizedDescriptions.ContainsKey(Lang.English))
-        {
-          _localizedDescriptions[Lang.English] = _englishDescription;
-        }
+        _localizedNames.TryAdd(Lang.English, _englishName);
+        _localizedDescriptions.TryAdd(Lang.English, _englishDescription);
       }
 
       return new CustomRelic

@@ -1,7 +1,9 @@
-﻿namespace ContentLib.Api;
+﻿using ContentLib.Custom;
+using ProfileMod.Api.Info;
 
-public interface IContentPlugin
+namespace ContentLib.Api;
+
+public interface IContentPlugin<out T> : IModInfoHolder where T : ACustomContentObj
 {
-  ACustomContentObj GetObj();
-  string GetPluginId();
+  T Content { get; }
 }

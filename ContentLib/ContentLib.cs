@@ -1,9 +1,14 @@
 ﻿using System;
 using BepInEx;
+using BepInEx.Bootstrap;
 using BepInEx.Logging;
+using ContentLib.Api;
+using ContentLib.Custom;
 using HarmonyLib;
+using ProfileMod;
 using ProfileMod.Api;
 using ProfileMod.Api.Info;
+using ProfileMod.Api.Profile;
 
 namespace ContentLib;
 
@@ -32,5 +37,27 @@ public class ContentLib : BaseUnityPlugin, IModInfoHolder
 
     Harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
     Harmony.PatchAll();
+    
+    ProfileModApi.OnProfileLoaded += OnProfileLoaded;
+    
   }
+
+  private void OnProfileLoaded(IReadOnlyProfile profile)
+  {
+    var plugins = Chainloader.PluginInfos;
+    foreach (var (_, info) in plugins)
+    {
+      var instance = info.Instance;
+      if (instance is IContentPlugin<ACustomContentObj> content)
+      {
+        if (content.ModInfo is not ModInfo.Content { ContentInfo: { Content: true } })
+        {
+          Logger.LogError($"Content {info.Metadata.GUID} is not marked as content");
+        }
+        Logger.LogInfo($"Registering content from {info.Metadata.GUID}");
+        StaticData.Register(content);
+      }
+    }
+  }
+  
 }

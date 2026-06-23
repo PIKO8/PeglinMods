@@ -18,15 +18,15 @@ public static class ContentApi
   public static BattleController BattleController { get; private set; }
   public static DeckManager DeckManager { get; private set; }
 
-  public static void RegisterContent(this IContentPlugin plugin)
-  {
-    StaticData.Register(plugin);
-  }
+  // public static void RegisterContent(this IContentPlugin plugin)
+  // {
+  //   StaticData.Register(plugin);
+  // }
 
 
-  public static RelicEffect RelicEffectFromInt(int relicEffect, IContentPlugin plugin)
+  public static RelicEffect RelicEffectFromInt(int relicEffect, IContentPlugin<ACustomContentObj> plugin)
   {
-    return StaticData.RelicEffectFromInt(relicEffect, plugin.GetPluginId());
+    return StaticData.RelicEffectFromInt(relicEffect, plugin.ModInfo.Id);
   }
 
   #region Internal
