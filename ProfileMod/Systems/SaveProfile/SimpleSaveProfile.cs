@@ -3,6 +3,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using ProfileMod.Api;
 using ProfileMod.Api.Profile;
+using ProfileMod.Utils;
 
 namespace ProfileMod.Systems.SaveProfile;
 
@@ -17,24 +18,17 @@ public class SimpleSaveProfile(Profile profile) : AbstractSaveProfile(Key)
   public override void WriteTo(JObject jo)
   {
     base.WriteTo(jo);
-    jo.Add("Version", Version.ToString());
-    jo.Add("Profile", new JObject
-    {
-      ["Id"] = Profile.Id,
-      ["Name"] = Profile.Name,
-      ["CanUnlockAchievements"] = Profile.CanUnlockAchievements
-    });
+    jo.Add(nameof(Version), Version.ToString());
+    jo.Add(nameof(Profile), new JObject().Apply(Profile.WriteTo));
   }
-  public static SimpleSaveProfile Create(JObject data)
+  public static SimpleSaveProfile? Create(JObject data)
   {
-    var version = data["Version"]?.ToObject<Version>() ?? new Version(1, 0);
+    var version = data[nameof(Version)]?.ToObject<Version>() ?? new Version(1, 0);
     
-    var pData = data["Profile"];
-    var profile = Profile.Create(
-      pData["Id"]?.Value<string>() ?? throw new JsonSerializationException("Profile id is null"), 
-      pData["Name"]?.Value<string>() ?? throw new JsonSerializationException("Profile name is null")
-    );
-    profile.CanUnlockAchievements = pData["CanUnlockAchievements"]?.Value<bool>() ?? false;
+    var pjo = data[nameof(Profile)]?.ToObject<JObject>();
+    if (pjo == null) return null;
+    var profile = Profile.ReadFrom(pjo);
+    if (profile == null) return null;
 
     return new SimpleSaveProfile(profile) { Version = version };
   }

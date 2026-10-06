@@ -10,11 +10,11 @@ namespace ProfileMod.Systems.ProfileCreateType;
 [SuppressMessage("ReSharper", "InconsistentNaming")]
 public class SimpleProfileCreateType : EntriesProfileCreateType
 {
-  public TMP_InputField Name;
-  public OptionalInputEntry IdEntry;
-  public ToggleEntry CopySave;
-  public ToggleEntry UnlockAchievements;
-  public TMP_Text ErrorText;
+  public TMP_InputField? Name;
+  public OptionalInputEntry? IdEntry;
+  public ToggleEntry? CopySave;
+  public ToggleEntry? UnlockAchievements;
+  public TMP_Text? ErrorText;
   
   private bool _isErrors = false;
   private int _freeDefaultIndex = 0;
@@ -22,10 +22,10 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
   protected override void EntriesInit(Dictionary<string, AbstractEntry> entries)
   {
     Name = entries.Get<InputEntry>("ProfileNameInput")?.Input;
-    if (Name != null) Name.onValueChanged.AddListener(SetValidateIdText);
-    
+    Name?.onValueChanged.AddListener(SetValidateIdText);
+
     IdEntry = entries.Get<OptionalInputEntry>("ProfileIdInput");
-    if (IdEntry != null) IdEntry.Input.onValidateInput += (text, index, addedChar) =>
+    if (IdEntry is not null) IdEntry.Input.onValidateInput += (text, index, addedChar) =>
     {
       ClearErrorsIfNeed();
       return IdUtils.ValidateIdInput(text, index, addedChar);
@@ -40,9 +40,9 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
   public override void ClearState()
   {
     UpdateFreeIndex();
-    IdEntry.IsWrite = false;
+    if (IdEntry is not null) IdEntry.IsWrite = false;
     // TODO save
-    UnlockAchievements.State = false;
+    if (UnlockAchievements is not null) UnlockAchievements.State = false;
     ClearErrors();
   }
 
@@ -55,13 +55,13 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
   private void ClearErrors()
   {
     _isErrors = false;
-    ErrorText.text = "";
+    if (ErrorText is not null) ErrorText.text = "";
   }
 
   private void SetErrorsText(string text, string color)
   {
     _isErrors = true;
-    ErrorText.text = $"<color=\"{color}\">{text}</color>";
+    if (ErrorText is not null) ErrorText.text = $"<color=\"{color}\">{text}</color>";
   }
   
   public void SetError(string text) => SetErrorsText(text, "red");
@@ -70,7 +70,7 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
   
   public void SetValidateIdText(string text)
   {
-    if (IdEntry.IsWrite) return;
+    if (IdEntry is null || IdEntry.IsWrite) return;
     var formated = IdUtils.ValidateIdFromName(text);
     IdEntry.Input.text = string.IsNullOrWhiteSpace(formated) ? $"profile_{_freeDefaultIndex}" : formated;
     ClearErrorsIfNeed();
@@ -79,20 +79,26 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
   private void UpdateFreeIndex()
   {
     int id = _freeDefaultIndex = CreateDefaultUniqueId();
-    IdEntry.Input.placeholder.GetComponent<TMP_Text>().text = $"profile_{id}";
-    IdEntry.Input.text = $"profile_{id}";
-    Name.placeholder.GetComponent<TMP_Text>().text = $"Profile {id}";
-    Name.text = $"Profile {id}";
-    IdEntry.IsWrite = false;
+    if (IdEntry is not null)
+    {
+      IdEntry.Input.placeholder.GetComponent<TMP_Text>().text = $"profile_{id}";
+      IdEntry.Input.text = $"profile_{id}";
+      IdEntry.IsWrite = false;
+    }
+    if (Name is not null)
+    {
+      Name.placeholder.GetComponent<TMP_Text>().text = $"Profile {id}";
+      Name.text = $"Profile {id}";
+    }
   }
 
-  public override ProfileCreateHolder CreateProfile()
+  public override ProfileCreateHolder? CreateProfile()
   {
     ClearErrorsIfNeed();
-    var id = IdEntry.Input.text;
-    if (ProfileFileSystem.HasProfileDirectory(id))
+    var id = IdEntry?.Input.text;
+    if (id != null && ProfileFileSystem.HasProfileDirectory(id))
     {
-      if (!IdEntry.IsWrite && id == $"profile_{_freeDefaultIndex}")
+      if (!IdEntry!.IsWrite && id == $"profile_{_freeDefaultIndex}")
       {
         SetWarning($"Profile with id '{id}' already exists. Auto updated.\nAgain press 'Create' to create profile.");
         UpdateFreeIndex();
@@ -108,7 +114,7 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
       SetError("Profile id can't be empty");
       return null;
     }
-    var profileName = Name.text;
+    var profileName = Name?.text;
     if (string.IsNullOrWhiteSpace(profileName))
     {
       SetError("Profile name can't be empty");

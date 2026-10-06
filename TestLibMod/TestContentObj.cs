@@ -1,6 +1,6 @@
 ﻿using ContentLib.Api;
 using ContentLib.Custom;
-using ContentLib.Utils;
+using ProfileMod.Utils;
 using Relics;
 using TestLibMod.Relic;
 
@@ -8,9 +8,6 @@ namespace TestLibMod;
 
 public class TestContentObj : ACustomContentObj
 {
-  private const int maxRelics = 100;
-  public override int MaxRelics => maxRelics;
-
   public override CustomRelic[] Relics { get; } =
   [
     // Sharp Coin / Острая монетка
@@ -89,4 +86,5 @@ public class TestContentObj : ACustomContentObj
       .SetLocalization(Lang.Russian, "Зеркальный щит", $"В начале боя даёт {StyleApi.ReflectIcon}Отражение 10")
       .Build(),
   ];
+  public override int MaxRelics => 100;
 }

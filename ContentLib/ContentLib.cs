@@ -39,9 +39,8 @@ public class ContentLib : BaseUnityPlugin, IModInfoHolder
     Harmony.PatchAll();
     
     ProfileModApi.OnProfileLoaded += OnProfileLoaded;
-    
   }
-
+  
   private void OnProfileLoaded(IReadOnlyProfile profile)
   {
     var plugins = Chainloader.PluginInfos;

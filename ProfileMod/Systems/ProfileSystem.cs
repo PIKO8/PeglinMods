@@ -17,28 +17,26 @@ internal static class ProfileSystem
   {
     bool isCopyVanilla = holder is IProfileCopySave { IsCopySave: true };
     var profile = holder.ReadProfile;
-    if (!profile.IsVanilla && profile.DirectoryPath != null)
+    if (profile is not { IsVanilla: false, DirectoryPath: not null }) return;
+    var rootDir = Path.Combine(Application.persistentDataPath, "Profiles");
+    var dir = Path.Combine(rootDir, profile.DirectoryPath);
+    if (Directory.Exists(dir))
     {
-      var rootDir = Path.Combine(Application.persistentDataPath, "Profiles");
-      var dir = Path.Combine(rootDir, profile.DirectoryPath);
-      if (Directory.Exists(dir))
-      {
-        throw new Exception($"Profile with id {profile.Id} already exists");
-      }
-      Directory.CreateDirectory(dir);
-      if (isCopyVanilla)
-      {
-        CopyVanillaSave(dir);
-      }
-      else
-      {
-        // TODO create empty files
-      }
-      var save = holder.SaveData();
-      WriteProfileMetadata(save, dir);
-      ProfileModApi.Instance.NewProfile(profile);
-      CanvasManager.Instance.CreateProfileEntry(profile);
+      throw new Exception($"Profile with id {profile.Id} already exists");
     }
+    Directory.CreateDirectory(dir);
+    if (isCopyVanilla)
+    {
+      CopyVanillaSave(dir);
+    }
+    else
+    {
+      // TODO create empty files?
+    }
+    var save = holder.SaveData();
+    WriteProfileMetadata(save, dir);
+    ProfileModApi.Instance.NewProfile(profile);
+    CanvasManager.Instance.CreateProfileEntry(profile);
   }
 
   internal static void CopyVanillaSave(string dir)
@@ -69,8 +67,7 @@ internal static class ProfileSystem
     File.WriteAllText(path, json);
   }
   
-  [CanBeNull] 
-  internal static AbstractSaveProfile ReadProfileMetadata(string profileFolder)
+  internal static AbstractSaveProfile? ReadProfileMetadata(string profileFolder)
   {
     var path = Path.Combine(profileFolder, "profile.json");
     if (!File.Exists(path))

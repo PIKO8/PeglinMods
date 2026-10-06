@@ -10,7 +10,7 @@ public interface IDataSerializer
 {
   public CustomSaveType Type { get; }
 
-  public T Load<T>(string key);
+  public T? Load<T>(string key);
   public void Save<T>(string key, T value);
   
   public bool TryLoad<T>(string key, out T value);
@@ -37,25 +37,24 @@ public class CustomDataSerializer(
 ) : IUnsafeDataSerializer
 {
 
-  private const int INITIAL_SIZE = 64;
+  private const int InitialSize = 64;
   public CustomSaveType Type { get; } = type;
 
   public ICustomFileSystemInterface FileInterface { get; } = fileInterface;
 
   public Dictionary<string, ISerializable> Data { get; set; }
 
-  public T Load<T>(string key)
+  public T? Load<T>(string key)
   {
     Data.TryGetValue(key, out var serializable);
-    var obj = (Item<T>) serializable;
-    return obj != null ? obj.Value : default;
+    return serializable is Item<T> obj ? obj.Value : default;
   }
   
   public bool TryLoad<T>(string key, out T value)
   {
     Data.TryGetValue(key, out var serializable);
-    var obj = (Item<T>) serializable;
-    value = obj != null ? obj.Value : default;
+    var obj = serializable as Item<T>;
+    value = obj != null ? obj.Value : default!;
     return obj != null;
   }
 
@@ -104,7 +103,7 @@ public class CustomDataSerializer(
     {
       ProfileMod.Logger.LogInfo($"DataSerializer: Loading file of type {Type}");
       ProfileMod.Logger.LogInfo($"DataSerializer: Loading bytes of size {bytes1.Length}");
-      Data = SerializationUtility.DeserializeValue<Dictionary<string, ISerializable>>(bytes1, DataFormat.Binary) ?? new Dictionary<string, ISerializable>(INITIAL_SIZE);
+      Data = SerializationUtility.DeserializeValue<Dictionary<string, ISerializable>>(bytes1, DataFormat.Binary) ?? new Dictionary<string, ISerializable>(InitialSize);
     }
     catch (Exception ex1)
     {
@@ -182,7 +181,7 @@ public class OriginalDataSerializer : IUnsafeDataSerializer
     set => DataSerializer.SetData(Original, value);
   }
 
-  public T Load<T>(string key)
+  public T? Load<T>(string key)
   {
     return DataSerializer.Load<T>(key, Original);
   }
@@ -199,7 +198,7 @@ public class OriginalDataSerializer : IUnsafeDataSerializer
       value = ((Item<T>)serializable).Value;
       return true;
     }
-    value = default;
+    value = default!;
     return false;
   }
 

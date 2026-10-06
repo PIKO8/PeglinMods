@@ -17,12 +17,12 @@ public static class ProfileModApi
   public static bool IsLoadingProfile => Instance.IsLoadingProfile;
   public static IReadOnlyProfile? GetCurrentProfile() => Instance.CurrentProfile;
   
-  public static event Action<IReadOnlyProfile> OnProfileLoaded
+  public static event Action<IReadOnlyProfile>? OnProfileLoaded
   {
     add => Instance.OnProfileLoaded += value;
     remove => Instance.OnProfileLoaded -= value;
   }
-  public static IReadOnlyDictionary<string, IReadOnlyProfile> Profiles => Instance.Profiles;
+  public static IReadOnlyDictionary<string, IReadOnlyProfile>? Profiles => Instance.Profiles;
 }
 
 public class ProfileModApiImpl
@@ -31,7 +31,7 @@ public class ProfileModApiImpl
 
   public bool IsLoadingProfile { get; private set; }
   public IReadOnlyProfile? CurrentProfile { get; private set; }
-  public event Action<IReadOnlyProfile> OnProfileLoaded;
+  public event Action<IReadOnlyProfile>? OnProfileLoaded;
 
   public IReadOnlyDictionary<string, IReadOnlyProfile>? Profiles
   {

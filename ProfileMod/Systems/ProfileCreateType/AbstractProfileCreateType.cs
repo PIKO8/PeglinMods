@@ -10,7 +10,7 @@ public abstract class AbstractProfileCreateType : MonoBehaviour
 {
   public abstract void Init();
   public abstract void ClearState();
-  [CanBeNull] public abstract ProfileCreateHolder CreateProfile();
+  public abstract ProfileCreateHolder? CreateProfile();
 }
 
 public abstract class EntriesProfileCreateType : AbstractProfileCreateType
@@ -38,8 +38,7 @@ public abstract class EntriesProfileCreateType : AbstractProfileCreateType
 
 public static class EntriesExtensions
 {
-  [CanBeNull] 
-  public static T Get<T>(this Dictionary<string, AbstractEntry> entries, string name) where T : class
+  public static T? Get<T>(this Dictionary<string, AbstractEntry> entries, string name) where T : class
   {
     if (!entries.TryGetValue(name, out var entry))
     {

@@ -10,7 +10,7 @@ public static class CustomSaveTypes
 
   internal static readonly ConcurrentDictionary<string, CustomSaveType> All = new();
   internal static readonly ConcurrentDictionary<DataSerializer.SaveType, CustomSaveType> OriginalToType = new();
-  internal static CustomSaveType GetOrCreate(string name, string file, DataSerializer.SaveType? original, [AllowNull] CustomSaveType backup = null)
+  internal static CustomSaveType GetOrCreate(string name, string file, DataSerializer.SaveType? original, CustomSaveType? backup = null)
   {
     return All.GetOrAdd(name, n =>
     {
@@ -22,7 +22,7 @@ public static class CustomSaveTypes
   }
   
   [return: NotNull]
-  public static CustomSaveType GetOrCreate(string name, string file, [AllowNull] CustomSaveType backup = null) => GetOrCreate(name, file, null, backup);
+  public static CustomSaveType GetOrCreate(string name, string file, CustomSaveType? backup = null) => GetOrCreate(name, file, null, backup);
   
   [return: NotNull]
   public static CustomSaveType Get(string name) => All[name];
@@ -36,9 +36,6 @@ public static class CustomSaveTypes
   public static readonly CustomSaveType Custom = GetOrCreate("custom", "Custom.data", CustomBackup);
 
 
-  [return: MaybeNull]
-  public static CustomSaveType FromOriginal(DataSerializer.SaveType original)
-  {
-    return OriginalToType.GetValueOrDefault(original, null);
-  }
+  public static CustomSaveType? FromOriginal(DataSerializer.SaveType original) =>
+    OriginalToType!.GetValueOrDefault(original, null);
 }

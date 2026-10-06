@@ -49,7 +49,7 @@ public static class TestRelicEffect
     }
   }
 
-  public class EffectObject<TData>(TData data) : EffectObject()
+  public class EffectObject<TData>(TData data) : EffectObject
   {
     public TData Data { get; } = data;
   }

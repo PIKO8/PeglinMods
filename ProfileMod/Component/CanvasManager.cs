@@ -218,8 +218,8 @@ public class CanvasManager : MonoBehaviour
 
   private void PlayButtonClicked(IReadOnlyProfile profile)
   {
-    ProfileModApi.Instance.LoadProfile(profile);
     ProfileFileSystem.EnableProfilePaths(profile);
+    ProfileModApi.Instance.LoadProfile(profile);
     Logger.LogInfo($"Loading profile {profile.Name}");
     SceneManager.LoadSceneAsync("PreMainMenu");
     SceneManager.UnloadSceneAsync(this.gameObject.scene);

@@ -3,12 +3,10 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using HarmonyLib;
-using JetBrains.Annotations;
+using ProfileMod.Api;
 using ProfileMod.Api.Files;
 using ProfileMod.Api.Files.Type;
 using ProfileMod.Api.Profile;
-using ToolBox.Serializer.Platforms;
 using UnityEngine;
 
 namespace ProfileMod.Systems;
@@ -24,50 +22,34 @@ public static class ProfileFileSystem
     if (field != null)
     {
       // field.SetValue(null, new ProfileAwareFileSystem(profile.Id));
-      field.SetValue(null, new FileSystemInterfaceFromCustom(new StandardCustomFileSystemInterface(profile.Id)));
+      var customFileSystem = new StandardCustomFileSystemInterface(profile.Id);
+      field.SetValue(null, new FileSystemInterfaceFromCustom(customFileSystem));
+      SaveApi.Instance.Init(customFileSystem);
       ProfileMod.Logger.LogInfo($"FileSystem switched to profile: {profile.Id}");
     }
   }
   
   private static readonly string ProfilesPath = Path.Combine(Application.persistentDataPath, "Profiles");
   
-  public static string GetProfileSavePath(CustomSaveType type, [CanBeNull] string profileId = null)
+  private static readonly ConcurrentDictionary<string /*profileId*/, ConcurrentDictionary<CustomSaveType, string>> ProfilePathsCache = new();
+  
+  public static string GetProfileSavePath(CustomSaveType type, string profileId)
   {
+    if (ProfilePathsCache.TryGetValue(profileId, out var paths) && 
+        paths.TryGetValue(type, out var path0)) return path0;
+    var path = Path.Combine(ProfilesPath, profileId, type.File);
+    ProfilePathsCache.GetOrAdd(profileId, _ => new ConcurrentDictionary<CustomSaveType, string>())[type] = path;
+    return path;
+  }  
+  public static string? GetProfileSavePath(CustomSaveType type)
+  {
+    var profileId = ProfileModApi.Instance.CurrentProfile?.Id;
     if (profileId == null)
     {
-      profileId = ProfileModApi.Instance.CurrentProfile?.Id;
-      if (profileId == null)
-      {
-        ProfileMod.Logger.LogError("ProfileId is null");
-        return null;
-      }
-    }
-    return Path.Combine(ProfilesPath, profileId, type.File);
-  }
-  
-  private static readonly ConcurrentDictionary<CustomSaveType, IDataSerializer> Serializers = new();
-
-  public static IDataSerializer GetSerializer(CustomSaveType type)
-  {
-    if (!ProfileModApi.Instance.IsLoadingProfile)
-    {
-      ProfileMod.Logger.LogError("Serializer can be used only while loading profile");
+      ProfileMod.Logger.LogError("ProfileId is null");
       return null;
     }
-    return Serializers.GetOrAdd(type, CreateSerializer);
-  }
-
-  private static IDataSerializer CreateSerializer(CustomSaveType type)
-  {
-    return type.Original.HasValue
-      ? new OriginalDataSerializer(type) 
-      : new CustomDataSerializer(type, CreateFileSystemInterface(type))
-      ;
-  }
-  
-  private static ICustomFileSystemInterface CreateFileSystemInterface(CustomSaveType type)
-  {
-    return new StandardCustomFileSystemInterface(ProfileModApi.Instance.CurrentProfile!.Id);
+    return GetProfileSavePath(type, profileId);
   }
   
   public static IEnumerable<string> GetFoldersWithProfile()
@@ -102,8 +84,8 @@ public static class ProfileFileSystem
 
     var existingNums = Directory.GetDirectories(rootPath)
       .Select(Path.GetFileName)
-      .Where(name => name.StartsWith(prefix))
-      .Select(name => int.TryParse(name.Substring(prefix.Length), out var n) ? n : -1)
+      .Where(name => name != null && name.StartsWith(prefix))
+      .Select(name => int.TryParse(name.AsSpan(prefix.Length), out var n) ? n : -1)
       .Where(n => n >= 0)
       .ToHashSet();
 
