@@ -10,5 +10,5 @@ public class ModsApi
 
   public IReadOnlyCollection<ModInfo> Mods => InternalModsApi.Instance.Mods;
   public IReadOnlyDictionary<string, ModInfo> ModsById => InternalModsApi.Instance.ModsById;
-  public ModInfo? Find(string id) => InternalModsApi.Instance.ModsById.GetValueOrDefault(id);
+  public ModInfo? Get(string id) => InternalModsApi.Instance.ModsById.GetValueOrDefault(id);
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BepInEx;
+using ProfileMod.Internal;
 using ProfileMod.Utils;
 using UnityEngine;
 
@@ -19,6 +20,7 @@ public abstract class ModInfo(ModInfo.TypeInfo type)
   public Version Version { get; internal set; } = null!;
   public abstract IRefResource<Sprite>? RefIcon { get; }
   
+  public abstract ModContentInfo ContentInfo { get; }
   public abstract string Description { get; }
 
   
@@ -40,7 +42,7 @@ public abstract class ModInfo(ModInfo.TypeInfo type)
     IRefResource<Sprite>? icon = null
   ) : ModInfo(TypeInfo.Content)
   {
-    public ModContentInfo ContentInfo { get; } = contentInfo;
+    public override ModContentInfo ContentInfo { get; } = contentInfo;
     public override string Description { get; } = description;
     public override IRefResource<Sprite>? RefIcon => icon;
     public string[] Authors { get; } = authors ?? [];
@@ -56,6 +58,8 @@ public abstract class ModInfo(ModInfo.TypeInfo type)
     IRefResource<Sprite>? icon = null
   ) : ModInfo(TypeInfo.Unknown)
   {
+    public static ModContentInfo UnknownContentInfo = new(true, true, true, true, true, CheatType.Passive);
+    public override ModContentInfo ContentInfo => UnknownContentInfo;
     public override string Description => description;
     public override IRefResource<Sprite>? RefIcon => icon;
   }

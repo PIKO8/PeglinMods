@@ -1,4 +1,4 @@
-﻿namespace ProfileMod.Api;
+﻿namespace ProfileMod.Api.Info;
 
 public interface IModContentInterface
 {

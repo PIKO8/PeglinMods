@@ -1,6 +1,8 @@
 ﻿using System;
 using BepInEx.Logging;
 using ProfileMod.Api.Profile;
+using ProfileMod.Component.Modal;
+using ProfileMod.Internal;
 using ProfileMod.Systems;
 using ProfileMod.Utils;
 using TMPro;
@@ -22,6 +24,7 @@ public class CanvasManager : MonoBehaviour
     VersionLoad();
     AddProfileLoad();
     AddModsLoad();
+    ModalLoad();
     OtherLoad();
     ProfilesLoad();
   }
@@ -34,6 +37,9 @@ public class CanvasManager : MonoBehaviour
   private ModsListManager? _modsListManager = null;
   private GameObject? _title = null;
   private GameObject? _basePanel = null;
+  private ModalManager? _modalManager = null;
+  
+  public ModalManager ModalManager => _modalManager!;
   
   private void BaseLoad()
   {
@@ -56,6 +62,16 @@ public class CanvasManager : MonoBehaviour
     
     var exitButton = _basePanel?.transform.Find("UpControls/ExitGame")?.GetComponent<Button>();
     exitButton?.onClick.AddListener(Application.Quit);
+  }
+
+  private bool ModalLoad()
+  {
+    _modalManager = transform.Find("Modal")?.gameObject.AddComponent<ModalManager>();
+    if (_modalManager == null) return false;
+    _modalManager.Init();
+    _modalManager.Register<ModalDoneVariant>("Done");
+    _modalManager.Register<ModalChoiceVariant>("Choice");
+    return true;
   }
 
   private void AddModsLoad()
@@ -206,14 +222,35 @@ public class CanvasManager : MonoBehaviour
       return;
     }
     data.Load(profile);
-    data.OnPlay += (p) => { if (p.IsVanilla) VanillaButtonClicked(p); else PlayButtonClicked(p); };
-    data.OnInfo += (p) => { Logger.LogInfo($"Info button ({p.Name}) clicked!"); };
+    data.OnPlay += (p) => { if (p.IsVanilla) VanillaPlayButtonClicked(p); else PlayButtonClicked(p); };
+    data.OnInfo += (p) => { if (p.IsVanilla) OnVanillaInfoButtonClicked(p); else OnInfoButtonClicked(p); };
   }
 
-  private void VanillaButtonClicked(IReadOnlyProfile profile)
+  private void OnVanillaInfoButtonClicked(IReadOnlyProfile profile)
   {
-    // TODO: Показать уведомление если есть моды добавляющие контент.
-    PlayButtonClicked(profile);
+    
+  }
+  private void OnInfoButtonClicked(IReadOnlyProfile profile) {}
+
+  private void VanillaPlayButtonClicked(IReadOnlyProfile profile)
+  {
+    if (InternalModsApi.Instance.GlobalContent.Content)
+    {
+      _modalManager
+        ?.BuilderChoice()
+        // RU: Вы уверены?
+        .Heading("Are you sure?")
+        // RU: Установлены моды добавляющие контент. Запуск ванильного сохранения может привести к ошибкам при игре без модов. Вы уверены, что хотите продолжить?
+        .Message("Mods that add content are installed. Loading a vanilla save may cause errors when playing without mods. Are you sure you want to continue?")
+        .OnCancel(() => ModalManager.Hide())
+        .OnConfirm(() => PlayButtonClicked(profile))
+        .Configure(v => v.SetConfirmLabel("Confirm"))
+        .Show();
+    }
+    else
+    {
+      PlayButtonClicked(profile);
+    }
   }
 
   private void PlayButtonClicked(IReadOnlyProfile profile)

@@ -7,10 +7,33 @@ namespace ProfileMod.Utils;
 public interface IRefResource<out T> : IDisposable where T : UnityEngine.Object
 {
   T? Asset { get; }
+  public IRefGuardedResource<T> Guarded() => new RefGuardedResource<T>(this);
   T Acquire();
   void Release();
 }
 
+public interface IRefGuardedResource<out T> : IDisposable where T : UnityEngine.Object
+{
+  T Asset { get; }
+}
+
+public struct RefGuardedResource<T> : IRefGuardedResource<T> where T : UnityEngine.Object
+{
+  private IRefResource<T>? _resource;
+  public T Asset => _resource == null 
+    ? throw new ObjectDisposedException(nameof(RefGuardedResource<T>)) 
+    : _resource.Asset ?? throw new InvalidOperationException("Resource is not loaded");
+  public RefGuardedResource(IRefResource<T> resource)
+  {
+    _resource = resource;
+    resource.Acquire();
+  }
+  public void Dispose()
+  {
+    _resource?.Release();
+    _resource = null;
+  }
+}
 
 public class RefCountedResource<T>(Func<T> factory, Action? onRelease = null) : IRefResource<T>
   where T : UnityEngine.Object
@@ -24,7 +47,7 @@ public class RefCountedResource<T>(Func<T> factory, Action? onRelease = null) : 
 
   // Property for safe access to the resource
   public T? Asset { get; private set; }
-
+  
   // Acquire the resource (increment reference count)
   public T Acquire()
   {
@@ -47,6 +70,9 @@ public class RefCountedResource<T>(Func<T> factory, Action? onRelease = null) : 
   // Release the resource (decrement reference count)
   public void Release()
   {
+    Action? releaseAction = null;
+    T? localAsset = null;
+
     lock (_lock)
     {
       if (_refCount <= 0) return;
@@ -56,16 +82,20 @@ public class RefCountedResource<T>(Func<T> factory, Action? onRelease = null) : 
       if (_refCount == 0 && Asset != null)
       {
         // Save reference to a local variable before clearing
-        var localAsset = Asset;
-        Asset = null;
-        
-        // Destroy the Unity object to free memory
-        UnityEngine.Object.Destroy(localAsset);
-
-        // Execute additional cleanup (e.g., releasing linked resources)
-        onRelease?.Invoke();
+        localAsset = Asset;
+        Asset = default;
+        releaseAction = onRelease;
       }
     }
+
+    if (localAsset != null)
+    {
+      // Destroy the Unity object to free memory
+      UnityEngine.Object.Destroy(localAsset);
+    }
+
+    // Execute additional cleanup (e.g., releasing linked resources)
+    releaseAction?.Invoke();
   }
   
   public void Dispose()
@@ -91,12 +121,12 @@ public class RefStaticResource<T>(T asset) : IRefResource<T>
 
   public void Release()
   {
-    // Nope :)
+    // Nope
   }
   
   public void Dispose()
   {
-    // Nope :)
+    // Nope
   }
 }
 
@@ -130,7 +160,7 @@ public static class RefCountedResource
     });
   }
 
-  public static (RefCountedResource<Texture2D>, RefCountedResource<Sprite>) 
+  public static (RefCountedResource<Texture2D> texture, RefCountedResource<Sprite> sprite) 
     LoadSprite(string filePath, float pixelsPerUnit = 100.0f)
   {
     RefCountedResource<Texture2D> textureResource = LoadTexture2D(filePath);
@@ -146,18 +176,25 @@ public static class RefCountedResource
     // 1. Factory function for the Sprite
     Sprite Factory()
     {
-      // Increment the texture ref count since the sprite starts using it
-      Texture2D? texture = null;
+      bool acquired = false;
       try
       {
-        texture = textureResource.Acquire();
+        // Increment the texture ref count since the sprite starts using it
+        var texture = textureResource.Acquire();
+        acquired = true;
+
         Rect rect = new Rect(0, 0, texture.width, texture.height);
         Vector2 pivot = new Vector2(0.5f, 0.5f);
-        return Sprite.Create(texture, rect, pivot, pixelsPerUnit);
+        var sprite = Sprite.Create(texture, rect, pivot, pixelsPerUnit);
+
+        if (sprite == null)
+          throw new InvalidOperationException("Failed to create Sprite.");
+
+        return sprite;
       }
       catch
       {
-        if (texture is not null) 
+        if (acquired)
           textureResource.Release();
         throw;
       }
@@ -182,17 +219,23 @@ public static class RefCountedResource
 
     T Factory()
     {
-      // Load the asset from the bundle
-      AssetBundle? bundle = null;
+      bool acquired = false;
       try
       {
-        bundle = bundleResource.Acquire();
-        return bundle.LoadAsset<T>(assetName);
+        // Load the asset from the bundle
+        var bundle = bundleResource.Acquire();
+        acquired = true;
+
+        var asset = bundle.LoadAsset<T>(assetName);
+        if (asset == null)
+          throw new InvalidOperationException($"Asset {assetName} not found in bundle.");
+
+        return asset;
       }
       catch
       {
         // Release the bundle resource if an exception occurs
-        if (bundle is not null) bundleResource.Release();
+        if (acquired) bundleResource.Release();
         throw;
       }
     }

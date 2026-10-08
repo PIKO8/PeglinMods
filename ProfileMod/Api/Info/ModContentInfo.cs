@@ -1,6 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
-namespace ProfileMod.Api;
+namespace ProfileMod.Api.Info;
 
 public readonly struct ModContentInfo(
   bool content = false,
@@ -28,5 +29,17 @@ public readonly struct ModContentInfo(
     if (QoL) list.Add("QoL");
     if (Cheat != CheatType.None) list.Add($"Cheat: {Cheat.ToString()}");
     return list.ToArray();
+  }
+
+  public ModContentInfo Merge(ModContentInfo other)
+  {
+    return new ModContentInfo(
+      Content || other.Content,
+      Util || other.Util, 
+      Lib || other.Lib, 
+      Dev || other.Dev, 
+      QoL || other.QoL, 
+      (CheatType) Math.Max((int) Cheat, (int) other.Cheat)
+    );
   }
 }

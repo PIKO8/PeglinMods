@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using BepInEx;
 using BepInEx.Bootstrap;
 using JetBrains.Annotations;
 using ProfileMod.Api.Info;
@@ -16,7 +17,7 @@ internal class InternalModsApi
   
   public IReadOnlyCollection<ModInfo> Mods { get; private set; } = null!;
   public IReadOnlyDictionary<string, ModInfo> ModsById { get; private set; } = null!;
-
+  public ModContentInfo GlobalContent { get; private set; }
   internal void Init()
   {
     var plugins = Chainloader.PluginInfos;
@@ -46,13 +47,7 @@ internal class InternalModsApi
 
       if (unknownDesc != null)
       {
-        RefCountedResource<Sprite>? refIcon = null;
-        string? pluginDir = Path.GetDirectoryName(plugin.Location);
-        if (!string.IsNullOrEmpty(pluginDir))
-        {
-          var iconPath = Path.Combine(pluginDir, "icon.png");
-          refIcon = File.Exists(iconPath) ? RefCountedResource.LoadSprite(iconPath).Item2 : null; 
-        }
+        var refIcon = RefCountedResource(plugin);
         var unknownInfo = new ModInfo.Unknown(unknownDesc, refIcon);
         unknownInfo.Init(plugin);
         mods.Add(unknownInfo);
@@ -60,6 +55,7 @@ internal class InternalModsApi
     }
     Mods = mods;
     ModsById = mods.ToDictionary(x => x.Id);
+    GlobalContent = mods.Aggregate(new ModContentInfo(), (acc, mod) => acc.Merge(mod.ContentInfo));
     
     ProfileMod.Logger.LogInfo("Found mods:");
     foreach (var mod in mods)
@@ -69,5 +65,12 @@ internal class InternalModsApi
     }
     ProfileMod.Logger.LogInfo($"Found {mods.Count} mods.");
   }
-  
+
+  public static RefCountedResource<Sprite>? RefCountedResource(PluginInfo plugin)
+  {
+    string? pluginDir = Path.GetDirectoryName(plugin.Location);
+    if (string.IsNullOrEmpty(pluginDir)) return null;
+    var iconPath = Path.Combine(pluginDir, "icon.png");
+    return File.Exists(iconPath) ? Utils.RefCountedResource.LoadSprite(iconPath).sprite : null;
+  }
 }
