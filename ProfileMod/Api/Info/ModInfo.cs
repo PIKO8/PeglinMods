@@ -58,7 +58,7 @@ public abstract class ModInfo(ModInfo.TypeInfo type)
     IRefResource<Sprite>? icon = null
   ) : ModInfo(TypeInfo.Unknown)
   {
-    public static ModContentInfo UnknownContentInfo = new(true, true, true, true, true, CheatType.Passive);
+    public static ModContentInfo UnknownContentInfo = new(true, true, true, true, true, BalanceImpact.Passive);
     public override ModContentInfo ContentInfo => UnknownContentInfo;
     public override string Description => description;
     public override IRefResource<Sprite>? RefIcon => icon;

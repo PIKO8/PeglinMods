@@ -9,7 +9,7 @@ public readonly struct ModContentInfo(
   bool lib = false,
   bool dev = false,
   bool qol = false, // QoL = Quality of Life
-  CheatType cheat = CheatType.None
+  BalanceImpact cheat = BalanceImpact.None
 ) 
 {
   public bool Content { get; } = content;
@@ -17,7 +17,7 @@ public readonly struct ModContentInfo(
   public bool Lib { get; } = lib;
   public bool Dev { get; } = dev;
   public bool QoL { get; } = qol;
-  public CheatType Cheat { get; } = cheat;
+  public BalanceImpact Cheat { get; } = cheat;
 
   public string[] ToStringArray()
   {
@@ -27,7 +27,19 @@ public readonly struct ModContentInfo(
     if (Lib) list.Add("Lib");
     if (Dev) list.Add("Dev");
     if (QoL) list.Add("QoL");
-    if (Cheat != CheatType.None) list.Add($"Cheat: {Cheat.ToString()}");
+    // if (Cheat != CheatType.None) list.Add($"Cheat: {Cheat.ToDisplayName()}");
+    return list.ToArray();
+  }
+
+  public string[] ToStringArrayLocalized()
+  {
+    var list = new List<string>();
+    if (Content) list.Add("<noparse id=profilemod.modinfo.tag.content>Content</noparse>");
+    if (Util) list.Add("<noparse id=profilemod.modinfo.tag.util>Util</noparse>");
+    if (Lib) list.Add("<noparse id=profilemod.modinfo.tag.lib>Lib</noparse>");
+    if (Dev) list.Add("<noparse id=profilemod.modinfo.tag.dev>Dev</noparse>");
+    if (QoL) list.Add("<noparse id=profilemod.modinfo.tag.qol>QoL</noparse>");
+    // if (Cheat != CheatType.None) list.Add($"<noparse id=profilemod.modinfo.cheat.label>Cheat</noparse>: {Cheat.ToDisplayLocalizedName()}");
     return list.ToArray();
   }
 
@@ -39,7 +51,7 @@ public readonly struct ModContentInfo(
       Lib || other.Lib, 
       Dev || other.Dev, 
       QoL || other.QoL, 
-      (CheatType) Math.Max((int) Cheat, (int) other.Cheat)
+      (BalanceImpact) Math.Max((int) Cheat, (int) other.Cheat)
     );
   }
 }

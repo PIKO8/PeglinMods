@@ -1,18 +1,29 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.Serialization;
 using JetBrains.Annotations;
 using Newtonsoft.Json;
 using ProfileMod.Api.Profile;
 using ProfileMod.Component;
+using ProfileMod.Systems.ProfileType;
 using ProfileMod.Systems.SaveProfile;
 using UnityEngine;
 
 namespace ProfileMod.Systems;
 
-internal static class ProfileSystem
+public static class ProfileSystem
 {
+  private static readonly Dictionary<string, AbstractProfileType> _profileTypes = [];
+  public static AbstractProfileType[] ProfileTypes => _profileTypes.Values.ToArray();
+  public static void RegisterProfileType(AbstractProfileType profileType) => _profileTypes[profileType.Id] = profileType;
+  public static AbstractProfileType? GetProfileType(string id) => _profileTypes.GetValueOrDefault(id, null);
+  public static void Bootstrap()
+  {
+    RegisterProfileType(SimpleProfileType.Instance);
+  }
+  
   internal static void NewProfile(ProfileCreateHolder holder)
   {
     bool isCopyVanilla = holder is IProfileCopySave { IsCopySave: true };
@@ -109,7 +120,6 @@ internal static class ProfileSystem
       {
         ProfileMod.Logger.LogError($"Failed to load profile '{folder}'. Error:");
         ProfileMod.Logger.LogError(e);
-        continue;
       }
     }
     return profiles;

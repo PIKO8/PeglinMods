@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using UnityEngine;
 
 namespace ProfileMod.Component.Entry;
@@ -8,26 +9,25 @@ public abstract class AbstractEntry : MonoBehaviour
 {
   public string EntryName { get; private set; }
 
-  public static bool TryProcessEntry(GameObject input, out AbstractEntry entry)
+  public static bool TryProcessEntry(GameObject input, [NotNullWhen(true)] out AbstractEntry? entry)
   {
+#pragma warning disable CS8762 // Parameter must have a non-null value when exiting in some condition.
     if (input.TryGetComponent(out entry)) { return true; }
+#pragma warning restore CS8762 // Parameter must have a non-null value when exiting in some condition.
     var name = input.name;
     var (entryType, entryName) = GetEntryType(name);
-    if (entryType != null)
+    if (entryType == null) return false;
+    entry = input.TryGetComponent(entryType, out var unknown)
+      ? unknown as AbstractEntry
+      : input.AddComponent(entryType) as AbstractEntry;
+    if (entry == null)
     {
-      entry = input.TryGetComponent(entryType, out var unknown)
-        ? unknown as AbstractEntry
-        : input.AddComponent(entryType) as AbstractEntry;
-      if (entry == null)
-      {
-        return false;
-      }
-
-      entry.Load();
-      entry.EntryName = entryName;
-      return true;
+      return false;
     }
-    return false;
+
+    entry.Load();
+    entry.EntryName = entryName;
+    return true;
   }
 
   protected abstract void Load();
@@ -41,7 +41,7 @@ public abstract class AbstractEntry : MonoBehaviour
     EntryTypes["ToggleEntry"] = typeof(ToggleEntry);
     EntryTypes["TextEntry"] = typeof(TextEntry);
   }
-  private static (Type, string) GetEntryType(string name)
+  private static (Type?, string?) GetEntryType(string name)
   {
     // Format "Type (EntryName)"
     int openBracket = name.IndexOf('(');

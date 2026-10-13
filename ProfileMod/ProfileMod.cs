@@ -9,6 +9,7 @@ using ProfileMod.Api;
 using ProfileMod.Api.Info;
 using ProfileMod.Component;
 using ProfileMod.Internal;
+using ProfileMod.Systems;
 using ProfileMod.Utils;
 using TMPro;
 using UnityEngine;
@@ -47,6 +48,8 @@ public class ProfileMod : BaseUnityPlugin, IModInfoHolder
 
     var harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
     harmony.PatchAll();
+    
+    InternalLocInit.Init();
 
     FolderPath = Path.GetDirectoryName(base.Info.Location);
     if (FolderPath != null) AssetsFolder = Path.Combine(FolderPath, "Assets");
@@ -63,6 +66,7 @@ public class ProfileMod : BaseUnityPlugin, IModInfoHolder
   private void Start()
   {
     InternalModsApi.Instance.Init();
+    SimpleOptions.Instance.Load();
     Api.Bootstrap();
   }
   

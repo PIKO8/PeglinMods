@@ -43,25 +43,27 @@ public class ModEntry : MonoBehaviour
   {
     var info = Info;
     var sb = new StringBuilder();
-    sb.AppendLine($"Id: {info.Id}");
-    sb.AppendLine($"Name: {info.Name}");
-    sb.AppendLine($"Version: {info.Version}");
+    sb.AppendLine($"<noparse id=profilemod.modlist.entry.id>Id</noparse>: {info.Id}");
+    sb.AppendLine($"<noparse id=profilemod.modlist.entry.name>Name</noparse>: {info.Name}");
+    sb.AppendLine($"<noparse id=profilemod.modlist.entry.version>Version</noparse>: {info.Version}");
     if (info is ModInfo.Content content)
     {
       switch (content.Authors.Length)
       {
         case 0: break;
-        case 1: sb.AppendLine($"Author: {content.Authors[0]}"); break;
-        default: sb.AppendLine($"Authors: {string.Join(", ", content.Authors)}"); break;
+        case 1: sb.AppendLine($"<noparse id=profilemod.modlist.entry.author>Author</noparse>: {content.Authors[0]}"); break;
+        default: sb.AppendLine($"<noparse id=profilemod.modlist.entry.authors>Authors</noparse>: {string.Join(", ", content.Authors)}"); break;
       }
 
-      var contentInfo = content.ContentInfo.ToStringArray();
+      var contentInfo = content.ContentInfo.ToStringArrayLocalized();
       switch (contentInfo.Length)
       {
         case 0: break;
-        case 1: sb.AppendLine($"Content Marker: {contentInfo[0]}"); break;
-        default: sb.AppendLine($"Content Markers: {string.Join(", ", contentInfo)}"); break;
+        case 1: sb.AppendLine($"<noparse id=profilemod.modlist.entry.content_marker>Content Marker</noparse>: {contentInfo[0]}"); break;
+        default: sb.AppendLine($"<noparse id=profilemod.modlist.entry.content_markers>Content Markers</noparse>: {string.Join(", ", contentInfo)}"); break;
       }
+      var cheat = content.ContentInfo.Cheat.ToDisplayLocalizedName();
+      sb.AppendLine($"<noparse id=profilemod.modinfo.cheat.label>Cheat</noparse>: {cheat}");
     }
     return sb.ToString();
   }

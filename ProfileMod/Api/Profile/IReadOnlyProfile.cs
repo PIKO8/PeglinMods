@@ -5,6 +5,7 @@ namespace ProfileMod.Api.Profile;
 
 public interface IReadOnlyProfile
 {
+  public string? Type { get; }
   public string Id { get; }
   public IRefResource<Sprite>? RefIcon { get; }
   public string Name { get; }

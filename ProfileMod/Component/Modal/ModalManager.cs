@@ -61,9 +61,9 @@ public class ModalManager : MonoBehaviour
             var img = shellBackground.gameObject.AddComponent<ProceduralImage>();
             img.color = ColorUtility.TryParseHtmlString("#D4D4D4", out var color1) ? color1 : Color.white;
             img.borderColor = ColorUtility.TryParseHtmlString("#303030", out var color2) ? color2 : Color.black;
-            img.borderWidth = 2.5f;
-            img.cornerSegments = 20;
-            img.borderRadius = 30;
+            img.borderWidth = 2f;
+            img.cornerSegments = 12;
+            img.borderRadius = 20;
         }
 
         var contentTransform = shellTransform.Find("Content");
@@ -233,12 +233,4 @@ public class ModalManager : MonoBehaviour
         public ModalVariant Variant { get; } = variant;
         public IRefResource<GameObject>? Prefab { get; } = prefab;
     }
-}
-
-
-public static class ModalManagerExtensions
-{
-    public static ModalBuilder<ModalDoneVariant> BuilderDone(this ModalManager manager) => manager.Builder<ModalDoneVariant>("Done");
-    
-    public static ModalBuilder<ModalChoiceVariant> BuilderChoice(this ModalManager manager) => manager.Builder<ModalChoiceVariant>("Choice");
 }

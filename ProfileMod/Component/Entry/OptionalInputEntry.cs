@@ -1,4 +1,5 @@
-﻿using UnityEngine.Events;
+﻿using System;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace ProfileMod.Component.Entry;
@@ -15,6 +16,6 @@ public class OptionalInputEntry : InputEntry
   protected override void Load()
   {
     base.Load();
-    Toggle = transform.Find("Toggle")?.GetComponent<Toggle>();
+    Toggle = transform.Find("Toggle")?.GetComponent<Toggle>()?? throw new NullReferenceException($"{nameof(Toggle)} is null in GameObject {gameObject.name}");
   }
 }

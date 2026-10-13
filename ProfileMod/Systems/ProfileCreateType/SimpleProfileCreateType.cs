@@ -1,7 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using ProfileMod.Api.MiniLang;
 using ProfileMod.Api.Profile;
 using ProfileMod.Component.Entry;
+using ProfileMod.Systems.SaveProfile;
 using ProfileMod.Utils;
 using TMPro;
 
@@ -14,7 +16,7 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
   public OptionalInputEntry? IdEntry;
   public ToggleEntry? CopySave;
   public ToggleEntry? UnlockAchievements;
-  public TMP_Text? ErrorText;
+  public MiniLocalizedText? ErrorText;
   
   private bool _isErrors = false;
   private int _freeDefaultIndex = 0;
@@ -35,6 +37,7 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
     UnlockAchievements = entries.Get<ToggleEntry>("Achievements");
     
     ErrorText = entries.Get<TextEntry>("Errors")?.Text;
+    ErrorText?.SetArguments();
   }
 
   public override void ClearState()
@@ -55,18 +58,25 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
   private void ClearErrors()
   {
     _isErrors = false;
-    if (ErrorText is not null) ErrorText.text = "";
+    if (ErrorText is not null) ErrorText.Template = "";
   }
 
-  private void SetErrorsText(string text, string color)
+  private void SetErrorsText(string? loc, string text, string color)
   {
     _isErrors = true;
-    if (ErrorText is not null) ErrorText.text = $"<color=\"{color}\">{text}</color>";
+    if (ErrorText is null) return;
+    if (loc is null)
+    {
+      ErrorText.Template = $"<color=\"{color}\">{text}</color>";
+    } else
+    {
+      ErrorText.Template = $"<color=\"{color}\">{MiniLocalizedText.BuildPlaceholder(loc, text)}</color>";
+    }
   }
   
-  public void SetError(string text) => SetErrorsText(text, "red");
-  public void SetWarning(string text) => SetErrorsText(text, "yellow");
-  public void SetInfo(string text) => SetErrorsText(text, "white");
+  public void SetError(string text, string? loc = null) => SetErrorsText(loc, text, "red");
+  public void SetWarning(string text, string? loc = null) => SetErrorsText(loc, text, "yellow");
+  public void SetInfo(string text, string? loc = null) => SetErrorsText(loc, text, "white");
   
   public void SetValidateIdText(string text)
   {
@@ -100,27 +110,27 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
     {
       if (!IdEntry!.IsWrite && id == $"profile_{_freeDefaultIndex}")
       {
-        SetWarning($"Profile with id '{id}' already exists. Auto updated.\nAgain press 'Create' to create profile.");
+        SetWarning($"Profile with id '{id}' already exists. Auto updated.\nAgain press 'Create' to create profile.", "profilemod.createprofile.simple.warn.id_exists");
         UpdateFreeIndex();
       }
       else
       {
-        SetError($"Profile with id {id} already exists");
+        SetError($"Profile with id {id} already exists", "profilemod.createprofile.simple.error.id_exists");
       }
       return null;
     }
     if (string.IsNullOrWhiteSpace(id))
     {
-      SetError("Profile id can't be empty");
+      SetError("Profile id can't be empty", "profilemod.createprofile.simple.error.id_empty");
       return null;
     }
     var profileName = Name?.text;
     if (string.IsNullOrWhiteSpace(profileName))
     {
-      SetError("Profile name can't be empty");
+      SetError("Profile name can't be empty", "profilemod.createprofile.simple.error.name_empty");
       return null;
     }
-    Profile profile = Profile.Create(id, profileName);
+    Profile profile = Profile.Create(id, profileName, SimpleSaveProfile.Key.ToString());
     profile.CanUnlockAchievements = UnlockAchievements?.State ?? false;
     
     return new SimpleProfileCreateHolder(profile, CopySave?.State ?? false);

@@ -8,6 +8,7 @@ namespace ProfileMod.Api.Profile;
 public class Profile : IReadOnlyProfile, IJsonWriter<Profile>
 {
   public static Profile? Vanilla { get; private set; }
+  public string? Type { get; set; }
   public string Id { get; set; } = null!;
   public IRefResource<Sprite>? RefIcon { get; set; }
   public string Name { get; set; } = null!;
@@ -15,9 +16,9 @@ public class Profile : IReadOnlyProfile, IJsonWriter<Profile>
   public bool IsVanilla { get; set; }
   public bool CanUnlockAchievements { get; set; }
 
-  public static Profile Create(string id, string name)
+  public static Profile Create(string id, string name, string? type)
   {
-    return new Profile { Id = id, Name = name, DirectoryPath = id };
+    return new Profile { Id = id, Name = name, DirectoryPath = id, Type = type };
   }
 
   public static Profile GetOrCreateVanilla(IRefResource<Sprite>? icon = null)
@@ -48,7 +49,7 @@ public class Profile : IReadOnlyProfile, IJsonWriter<Profile>
     var name = jName.ToObject<string>();
     if (name == null || jo[nameof(CanUnlockAchievements)] is not JValue jCanUnlockAchievements) return null;
     var canUnlockAchievements = jCanUnlockAchievements.ToObject<bool>();
-    var profile = Create(id, name);
+    var profile = Create(id, name, null);
     profile.CanUnlockAchievements = canUnlockAchievements;
     return profile;
   }

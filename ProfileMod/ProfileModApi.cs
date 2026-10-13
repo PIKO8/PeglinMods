@@ -60,7 +60,7 @@ public class ProfileModApiImpl
   {
     AbstractEntry.Bootstrap();
     AbstractSaveProfile.Bootstrap();
-    CreateProfileManager.Bootstrap();
+    ProfileSystem.Bootstrap();
     
     
     

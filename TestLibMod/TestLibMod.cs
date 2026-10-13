@@ -23,7 +23,7 @@ public class TestLibMod : BaseUnityPlugin, IContentPlugin<TestContentObj>
   internal new static ManualLogSource Logger;
   
   public ModInfo ModInfo { get; } = new ModInfo.Content(
-    new ModContentInfo(content: true, cheat: CheatType.Active),
+    new ModContentInfo(content: true, cheat: BalanceImpact.OnUse),
     description: "A Test Mod that adds relics to test the capabilities of ContentLib",
     authors: ["PIKO8"]
   );

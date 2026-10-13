@@ -66,6 +66,7 @@ public abstract class AbstractSaveProfile(Key typeKey): IJsonWriter<AbstractSave
       }
       Types[key] = func;
     });
+    OnBootstrap = null;
   }
 }
 

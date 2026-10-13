@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Linq;
 using BepInEx.Logging;
+using ProfileMod.Api.MiniLang;
 using ProfileMod.Api.Profile;
 using ProfileMod.Component.Modal;
 using ProfileMod.Internal;
@@ -27,6 +29,7 @@ public class CanvasManager : MonoBehaviour
     ModalLoad();
     OtherLoad();
     ProfilesLoad();
+    SelectLanguage();
   }
 
   private event Action? OnDisableEvent;
@@ -44,6 +47,7 @@ public class CanvasManager : MonoBehaviour
   private void BaseLoad()
   {
     _title = transform.Find("ChoiceProfileText")?.gameObject;
+    MiniLocalizedText.AddToGameObject(_title);
     _basePanel = transform.Find("BasePanel")?.gameObject;
     
     NonWindowClickManager = transform.Find("NonWindow")?.gameObject.AddComponent<NonWindowClickManager>();
@@ -59,9 +63,11 @@ public class CanvasManager : MonoBehaviour
   {
     var openFolderButton = _basePanel?.transform.Find("UpControls/OpenFolder")?.GetComponent<Button>();
     openFolderButton?.onClick.AddListener(ProfileFileSystem.OpenFolder);
+    MiniLocalizedText.AddToButton(openFolderButton);
     
     var exitButton = _basePanel?.transform.Find("UpControls/ExitGame")?.GetComponent<Button>();
     exitButton?.onClick.AddListener(Application.Quit);
+    MiniLocalizedText.AddToButton(exitButton);
   }
 
   private bool ModalLoad()
@@ -71,7 +77,67 @@ public class CanvasManager : MonoBehaviour
     _modalManager.Init();
     _modalManager.Register<ModalDoneVariant>("Done");
     _modalManager.Register<ModalChoiceVariant>("Choice");
+    _modalManager.Register<ModalDropdownVariant>("Dropdown");
     return true;
+  }
+
+  public void SelectLanguage(bool force = false)
+  {
+    if (!force && SimpleOptions.Instance.Lang != null)
+      return;
+
+    var codes = MiniLocalization.Languages.ToArray();
+
+    if (codes.Length == 0)
+      return;
+
+    var labels = codes
+      .Select(code => MiniLocalization.TryGetTranslation(code, "lang", out var label) ? label : code)
+      .ToArray();
+
+    var savedLang = SimpleOptions.Instance.Lang ?? MiniLocalization.DefaultLanguage;
+
+    var selected = FindIndexIgnoreCase(codes, savedLang);
+
+    if (selected < 0)
+      selected = FindIndexIgnoreCase(labels, savedLang);
+
+    if (selected < 0)
+      selected = FindIndexIgnoreCase(codes, MiniLocalization.DefaultLanguage);
+
+    if (selected < 0)
+      selected = 0;
+
+    ModalManager.Instance
+      .BuilderDropdown()
+      .Heading("Select a language")
+      .Options(labels)
+      .OnDropdown(i =>
+      {
+        selected = i;
+        MiniLocalization.SetLanguage(codes[i]);
+      })
+      .Value(selected)
+      .OnOk(() =>
+      {
+        var code = codes[selected];
+
+        MiniLocalization.SetLanguage(code);
+
+        SimpleOptions.Instance.Lang = code;
+        SimpleOptions.Instance.Save();
+
+        ModalManager.Hide();
+      })
+      .Show();
+  }
+
+  private static int FindIndexIgnoreCase(string[] values, string? search)
+  {
+    if (string.IsNullOrEmpty(search))
+      return -1;
+
+    return Array.FindIndex(values, x => string.Equals(x, search, StringComparison.OrdinalIgnoreCase));
   }
 
   private void AddModsLoad()
@@ -82,6 +148,7 @@ public class CanvasManager : MonoBehaviour
       Logger.LogError("Can't find ModsList");
       return;
     }
+    MiniLocalizedText.AddToButton(modsButton);
     
     var modal = transform.Find("ModsListModal")?.gameObject;
     if (modal is null)
@@ -115,6 +182,7 @@ public class CanvasManager : MonoBehaviour
       Logger.LogError("Can't find CreateProfile");
       return;
     }
+    MiniLocalizedText.AddToButton(createButton);
 
     var createProfileModal = transform.Find("CreateProfileModal")?.gameObject;
     if (createProfileModal is null)
@@ -157,6 +225,8 @@ public class CanvasManager : MonoBehaviour
       profileModVersion.text = "ProfileMod v" + MyPluginInfo.PLUGIN_VERSION;
       if (font is not null) profileModVersion.font = font;
     }
+    
+    transform.Find("Lang").gameObject.AddComponent<ChangeLanguage>();
   }
   
   private void ProfilesLoad()
@@ -222,15 +292,41 @@ public class CanvasManager : MonoBehaviour
       return;
     }
     data.Load(profile);
-    data.OnPlay += (p) => { if (p.IsVanilla) VanillaPlayButtonClicked(p); else PlayButtonClicked(p); };
-    data.OnInfo += (p) => { if (p.IsVanilla) OnVanillaInfoButtonClicked(p); else OnInfoButtonClicked(p); };
+    data.OnPlay += p => { if (p.IsVanilla) VanillaPlayButtonClicked(p); else PlayButtonClicked(p); };
+    data.OnInfo += p => { if (p.IsVanilla) OnVanillaInfoButtonClicked(p); else OnInfoButtonClicked(p); };
   }
 
   private void OnVanillaInfoButtonClicked(IReadOnlyProfile profile)
   {
-    
+    ModalManager.Instance
+      .BuilderDone()
+      .Heading(profile.Name)
+      //.Message() // TODO
+      .OnDone(() => ModalManager.Hide())
+      .Show();
   }
-  private void OnInfoButtonClicked(IReadOnlyProfile profile) {}
+
+  private void OnInfoButtonClicked(IReadOnlyProfile profile)
+  {
+    if (profile.Type == null) return;
+    var type = ProfileSystem.GetProfileType(profile.Type);
+    if (type == null) return;
+    try
+    {
+      type.OnInfoButtonClicked(profile);
+    }
+    catch (Exception e)
+    {
+      ProfileMod.Logger.LogError("Info error for profile '" + profile.Type + "'.");
+      ProfileMod.Logger.LogError(e);
+      ModalManager.Instance
+        .BuilderDone()
+        .Heading("Info error for profile '" + profile.Type + "'")
+        .Message(e.Message)
+        .OnDone(() => ModalManager.Hide())
+        .Show();
+    }
+  }
 
   private void VanillaPlayButtonClicked(IReadOnlyProfile profile)
   {

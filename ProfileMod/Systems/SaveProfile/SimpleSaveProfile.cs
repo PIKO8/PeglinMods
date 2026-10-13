@@ -29,6 +29,7 @@ public class SimpleSaveProfile(Profile profile) : AbstractSaveProfile(Key)
     if (pjo == null) return null;
     var profile = Profile.ReadFrom(pjo);
     if (profile == null) return null;
+    profile.Type = Key.ToString();
 
     return new SimpleSaveProfile(profile) { Version = version };
   }

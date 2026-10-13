@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using ProfileMod.Api.MiniLang;
 using ProfileMod.Systems;
 using ProfileMod.Systems.ProfileCreateType;
 using TMPro;
@@ -11,13 +12,6 @@ namespace ProfileMod.Component;
 
 public class CreateProfileManager : MonoBehaviour
 {
-  public static readonly Dictionary<string, Type> ProfileTypes = new();
-
-  public static void Bootstrap()
-  {
-    ProfileTypes["Simple"] = typeof(SimpleProfileCreateType);
-  }
-  
   private List<string> _indexToProfile;
   private Dictionary<string, AbstractProfileCreateType> _profileCreateTypes;
   
@@ -35,15 +29,27 @@ public class CreateProfileManager : MonoBehaviour
       ProfileMod.Logger.LogError("Can't find background");
       return;
     }
+
+    {
+      var img = background.gameObject.AddComponent<ProceduralImage>();
+      img.color = new Color(0, 0, 0, 0.25f);
+      img.borderWidth = 0;
+    }
     
     background.Find("Close")
       ?.GetComponent<Button>()
       ?.onClick.AddListener(Close);
     
     _finalCreate = background.Find("Create")?.GetComponent<Button>();
+    MiniLocalizedText.AddToButton(_finalCreate);
     _finalCreate?.onClick.AddListener(FinalCreateProfile);
-    
-    _indexToProfile = ProfileTypes.Keys.ToList();
+
+    var profileTypes =
+      ProfileSystem.ProfileTypes.ToDictionary(
+        x => x.ProfileMonoCreateName, 
+        x => x.ProfileMonoCreateType
+      );
+    _indexToProfile = profileTypes.Keys.ToList();
     _profileCreateTypes = new Dictionary<string, AbstractProfileCreateType>();
     
     _profileType = background.Find("Type")?.GetComponent<TMP_Dropdown>();
@@ -59,7 +65,7 @@ public class CreateProfileManager : MonoBehaviour
     {
       var obj = t.gameObject;
       var typeName = obj.name;
-      var type = ProfileTypes.GetValueOrDefault(typeName, null);
+      var type = profileTypes.GetValueOrDefault(typeName, null);
       if (type != null)
       {
         AbstractProfileCreateType createType;

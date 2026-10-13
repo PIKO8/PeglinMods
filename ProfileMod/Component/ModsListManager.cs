@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using BepInEx.Logging;
 using ProfileMod.Api;
 using ProfileMod.Api.Info;
+using ProfileMod.Api.MiniLang;
 using ProfileMod.Utils;
 using TMPro;
 using UnityEngine;
@@ -28,6 +29,14 @@ public class ModsListManager : MonoBehaviour
   internal void Init(CanvasManager canvasManager)
   {
     _canvasManager = canvasManager;
+    
+    var background = transform.Find("Background");
+    if (background is not null) 
+    {
+      var img = background.gameObject.AddComponent<ProceduralImage>();
+      img.color = new Color(0, 0, 0, 0.25f);
+      img.borderWidth = 0;
+    }
 
     transform.Find("Close")
       ?.GetComponent<Button>()
@@ -79,7 +88,7 @@ public class ModsListManager : MonoBehaviour
   {
     
     private Image _image = null!;
-    private TextMeshProUGUI _text = null!;
+    private MiniLocalizedText _text = null!;
     private TextMeshProUGUI _description = null!;
     private readonly Dictionary<string, IRefResource<Sprite>> _sprites = new();
 
@@ -101,7 +110,7 @@ public class ModsListManager : MonoBehaviour
       else _image = imageObj.GetComponent<Image>();
       var textObj = transform.Find("ColumnTop/TextContainer/Text");
       if (textObj is null) Logger.LogError("[LeftManager] Text not found");
-      else _text = textObj.GetComponent<TextMeshProUGUI>();
+      else _text = MiniLocalizedText.AddToGameObject(textObj.gameObject)!;
       var descriptionObj = transform.Find("ColumnCenter/Description");
       if (descriptionObj is null) Logger.LogError("[LeftManager] Description not found");
       else _description = transform.Find("ColumnCenter/Description").GetComponent<TextMeshProUGUI>();
@@ -139,7 +148,7 @@ public class ModsListManager : MonoBehaviour
       {
         _image.color = _image.color with { a = 0.1f };
       }
-      _text.text = entry.CreateText();
+      _text.Template = entry.CreateText();
       _description.text = entry.Info.Description;
       gameObject.SetActive(true);
     }
