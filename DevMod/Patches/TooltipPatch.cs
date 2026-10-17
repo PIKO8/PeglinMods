@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using Battle.Attacks;
+using Battle.StatusEffects;
 using HarmonyLib;
 using I2.Loc;
 using PeglinUI;
@@ -33,6 +34,19 @@ public static class TooltipPatch
     if (DevModMono.IsTooltipDebug)
     {
       DevMod.Logger.LogInfo($"Attack: '{attack.locNameString}, Translation: '{attack.Description}'");
+    }
+  }
+
+  [HarmonyPostfix]
+  [HarmonyPatch(nameof(Tooltip.Initialize), typeof(StatusEffectType), typeof(bool))]
+  private static void InitializeStatusEffectPostfix(Tooltip __instance, StatusEffectType type,
+    bool isOnPlayer)
+  {
+    if (DevModMono.IsTooltipDebug)
+    {
+      DevMod.Logger.LogInfo($"StatusEffect: '{type}', IsPlayer: '{isOnPlayer}'");
+      var key = "Statuses/" + __instance.EffectData.GetStatusEffectDesc(type, isOnPlayer);
+      DevMod.Logger.LogInfo($"Key: '{key}', Translation: '{LocalizationManager.GetTranslation(key)}'");
     }
   }
 

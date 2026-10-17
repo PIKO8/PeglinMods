@@ -11,7 +11,7 @@ public class CustomRelic
 {
   public string Id;
   public string ModId;
-  [CanBeNull] public AbstractRelicEffect Effect;
+  public AbstractRelicEffect? Effect;
   public Sprite Icon;
   // public AudioClip UseSfx; // Does not want to install
 
@@ -27,7 +27,7 @@ public class CustomRelic
 
   public string DescriptionModifier;
 
-  [CanBeNull] private Relic _relic;
+  private Relic? _relic;
 
   public string LocKey => $"Mod:{ModId}/{Id}";
   public string NameKey => GetRelic().nameKey;
@@ -36,7 +36,7 @@ public class CustomRelic
 
   public Relic GetRelic()
   {
-    if (_relic != null) return _relic;
+    if (_relic) return _relic!;
     var relic = ScriptableObject.CreateInstance<Relic>();
     relic.locKey = LocKey;
     relic.name = EnglishName;
@@ -63,9 +63,9 @@ public class CustomRelic
   public class Builder(string id)
   {
     private readonly string _id = id;
-    [CanBeNull] private AbstractRelicEffect _effect;
+    private AbstractRelicEffect? _effect;
     private RelicRarity _globalRarity = RelicRarity.COMMON;
-    [CanBeNull] private Sprite _icon;
+    private Sprite? _icon;
     private readonly Dictionary<Class, RelicRarity> _classRarities = new();
     private RelicModifier _modifier = RelicModifier.None;
     private string _englishName = id;

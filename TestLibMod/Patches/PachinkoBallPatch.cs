@@ -7,7 +7,7 @@ using JetBrains.Annotations;
 using TestLibMod.Relic;
 using UnityEngine;
 
-namespace TestLibMod.Pathes;
+namespace TestLibMod.Patches;
 
 [HarmonyPatch(typeof(PachinkoBall))]
 public static class PachinkoBallPatch

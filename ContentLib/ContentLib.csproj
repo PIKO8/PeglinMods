@@ -15,6 +15,7 @@
       https://nuget.samboy.dev/v3/index.json
     </RestoreAdditionalProjectSources>
     <RootNamespace>ContentLib</RootNamespace>
+    <Nullable>enable</Nullable>
     <DeterministicSourcePaths>true</DeterministicSourcePaths>
   </PropertyGroup>
 
@@ -51,9 +52,25 @@
       <HintPath>$(PeglinManaged)\UnityEngine.ImageConversionModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(PeglinManaged)\UnityEngine.TextCoreFontEngineModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(PeglinManaged)\UnityEngine.UIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(PeglinManaged)\MoreMountains.Tools.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
   
   <ItemGroup>
     <ProjectReference Include="..\ProfileMod\ProfileMod.csproj"/>
+  </ItemGroup>
+  
+  <ItemGroup>
+    <Folder Include="Custom\Relic\" />
   </ItemGroup>
 </Project>

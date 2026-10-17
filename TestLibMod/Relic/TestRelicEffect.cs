@@ -32,6 +32,9 @@ public static class TestRelicEffect
       }
     ));
 
+  public static EffectObject<(float goldMultiplier, int weakTimer)> WeakeningGreed { get; } = new((2f, 32));
+  public static EffectObject<int> WeakeningGold { get; } = new(1);
+  
   private static int _nextIndex = 0;
 
   public class EffectObject : AbstractRelicEffect

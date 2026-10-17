@@ -7,12 +7,13 @@ using System.Runtime.CompilerServices;
 using Battle;
 using Battle.PegBehaviour;
 using ContentLib.Api;
+using Currency;
 using DevMod;
 using DG.Tweening;
 using DG.Tweening.Core;
 using DG.Tweening.Plugins.Options;
 using JetBrains.Annotations;
-using TestLibMod.Pathes;
+using TestLibMod.Patches;
 using UnityEngine;
 
 namespace TestLibMod.Relic;
@@ -31,11 +32,12 @@ public class TestRelicManager : MonoBehaviour
   }
 
 
-  public void Start()
+  public void OnEnable()
   {
     ContentApi.OnGameEnable += GameStart;
     ContentApi.OnMainEnable += GameEnd;
     ContentApi.OnBattleControllerEnable += InitBattleController;
+    // CurrencyManager.OnGoldAdded += OnGoldAdded;
     // LightingReflectionInit();
   }
 
@@ -44,8 +46,20 @@ public class TestRelicManager : MonoBehaviour
     ContentApi.OnGameEnable -= GameStart;
     ContentApi.OnMainEnable -= GameEnd;
     ContentApi.OnBattleControllerEnable -= InitBattleController;
+    // CurrencyManager.OnGoldAdded -= OnGoldAdded;
   }
 
+  // public void OnGoldAdded(int originalAmount, int currencyChange, bool silent)
+  // {
+  //   if (silent) return;
+  //   if (!ContentApi.RelicManager.RelicEffectActive(TestRelicEffect.WeakeningGreed)) return;
+  //   var multed = Mathf.RoundToInt(TestRelicEffect.WeakeningGreed.Data.goldMultiplier * currencyChange);
+  //   var adding = multed - currencyChange;
+  //   if (adding < 0) return;
+  //   CurrencyManager.Instance.AddGold(adding, true);
+  //   
+  // }
+  
   public void GameStart()
   {
     Peg.OnPegActivated += OnPegActivated;

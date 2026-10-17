@@ -1,10 +1,7 @@
 ﻿namespace ContentLib.Custom;
 
-public class Lang(string name, string code)
+public readonly record struct Lang(string Name, string Code)
 {
-  public string Name = name;
-  public string Code = code;
-
   // English
   public static readonly Lang English = new("English", "English");
 

@@ -11,7 +11,7 @@ using TestLibMod.Relic;
 using UnityEngine;
 using Worldmap;
 
-namespace TestLibMod.Pathes;
+namespace TestLibMod.Patches;
 /*
 [HarmonyPatch(typeof(MapController))]
 public static class MapControllerPatch

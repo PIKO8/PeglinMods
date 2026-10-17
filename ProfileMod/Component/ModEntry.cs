@@ -62,7 +62,7 @@ public class ModEntry : MonoBehaviour
         case 1: sb.AppendLine($"<noparse id=profilemod.modlist.entry.content_marker>Content Marker</noparse>: {contentInfo[0]}"); break;
         default: sb.AppendLine($"<noparse id=profilemod.modlist.entry.content_markers>Content Markers</noparse>: {string.Join(", ", contentInfo)}"); break;
       }
-      var cheat = content.ContentInfo.Cheat.ToDisplayLocalizedName();
+      var cheat = content.ContentInfo.Balance.ToDisplayLocalizedName();
       sb.AppendLine($"<noparse id=profilemod.modinfo.cheat.label>Cheat</noparse>: {cheat}");
     }
     return sb.ToString();

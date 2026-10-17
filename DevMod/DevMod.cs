@@ -17,7 +17,7 @@ public class DevMod : BaseUnityPlugin, IModInfoHolder
   internal new static ManualLogSource Logger;
   
   public ModInfo ModInfo { get; } = new ModInfo.Content(
-    new ModContentInfo(dev: true, cheat: BalanceImpact.OnUse),
+    new ModContentInfo(dev: true, balance: BalanceImpact.OnUse),
     description: "Dev Mod allows you to unlock balls/relics, get some textures and information from the game.",
     authors: ["PIKO8"]
   );

@@ -19,6 +19,13 @@ public static class MurmurHash3
         return Hash(data, seed);
     }
 
+    public static int HashOffset(string value, uint offset = 1000, uint seed = 0)
+    {
+        var hash = Hash(value, seed);
+        if (hash > 0 && hash < offset) return hash - ((int)offset + 1);
+        return hash;
+    }
+
     public static int Hash(byte[] data, uint seed)
     {
         if (data is null)

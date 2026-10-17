@@ -4,9 +4,11 @@ using System.Reflection;
 using BepInEx;
 using BepInEx.Logging;
 using ContentLib.Api;
+using ContentLib.Custom;
 using HarmonyLib;
 using ProfileMod.Api;
 using ProfileMod.Api.Info;
+using TestLibMod.Index;
 using TestLibMod.Relic;
 using UnityEngine;
 
@@ -21,9 +23,11 @@ public class TestLibMod : BaseUnityPlugin, IContentPlugin<TestContentObj>
   public const string PLUGIN_NAME = "TestLibMod";
 
   internal new static ManualLogSource Logger;
-  
+  internal static Registration Reg => Instance.Registration;
+  public Registration Registration { get; private set; }
+
   public ModInfo ModInfo { get; } = new ModInfo.Content(
-    new ModContentInfo(content: true, cheat: BalanceImpact.OnUse),
+    new ModContentInfo(content: true, balance: BalanceImpact.OnUse),
     description: "A Test Mod that adds relics to test the capabilities of ContentLib",
     authors: ["PIKO8"]
   );
@@ -36,7 +40,7 @@ public class TestLibMod : BaseUnityPlugin, IContentPlugin<TestContentObj>
 
   internal static TestLibMod Instance { get; private set; }
 
-  private Harmony _harmony = new Harmony(TestLibMod.PLUGIN_GUID);
+  private readonly Harmony _harmony = new Harmony(TestLibMod.PLUGIN_GUID);
 
   private void Awake()
   {
@@ -44,6 +48,8 @@ public class TestLibMod : BaseUnityPlugin, IContentPlugin<TestContentObj>
     FolderPath = Path.GetDirectoryName(base.Info.Location);
     AssetsFolder = Path.Combine(FolderPath, "Assets");
     AssetsLoader = new AssetsLoader(AssetsFolder);
+    
+    Registration = new Registration("testlibmod", AssetsLoader);
 
     Content = new TestContentObj();
     
@@ -55,6 +61,12 @@ public class TestLibMod : BaseUnityPlugin, IContentPlugin<TestContentObj>
     var obj = new GameObject("TestModMono");
     obj.transform.SetParent(this.transform);
     obj.AddComponent<TestRelicManager>();
-    DontDestroyOnLoad(obj);
+    // DontDestroyOnLoad(obj);
+  }
+
+  public void ContentRegister()
+  {
+    ModStatusEffects.Register();
+    ModRelics.Register();
   }
 }

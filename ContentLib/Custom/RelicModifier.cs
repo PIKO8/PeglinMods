@@ -10,11 +10,11 @@ public abstract class RelicModifier
 
   public static readonly Inner<object> None = new("none", null);
 
-  public class Cooldown([NotNull] int cooldown) : Inner<int>("cooldown", cooldown);
+  public class Cooldown(int cooldown) : Inner<int>("cooldown", cooldown);
 
-  public class UsesPerBattle([NotNull] int usesPerBattle) : Inner<int>("usesPerBattle", usesPerBattle);
+  public class UsesPerBattle(int usesPerBattle) : Inner<int>("usesPerBattle", usesPerBattle);
 
-  public class UsesPerRun([NotNull] int usesPerRun) : Inner<int>("usesPerRun", usesPerRun);
+  public class UsesPerRun(int usesPerRun) : Inner<int>("usesPerRun", usesPerRun);
 
   public class Inner<TData>(string modifier, TData data) : RelicModifier
   {

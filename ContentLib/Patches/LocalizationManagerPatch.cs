@@ -9,7 +9,7 @@ namespace ContentLib.Patches;
 [HarmonyPatch(typeof(LocalizationManager))]
 public static class LocalizationManagerPatch
 {
-  private static LanguageSourceData LanguageSource { get; }
+  public static LanguageSourceData LanguageSource { get; }
 
   private static bool _isInitialized = false;
 
@@ -52,7 +52,7 @@ public static class LocalizationManagerPatch
     }
   }
 
-  internal static void AddTerm(string key, Dictionary<Lang, string> terms)
+  public static void AddTerm(string key, Dictionary<Lang, string> terms)
   {
     var term = LanguageSource.AddTerm(key, eTermType.Text);
     foreach (var entry in terms)

@@ -5,11 +5,11 @@ namespace ProfileMod.Api.Info;
 
 public readonly struct ModContentInfo(
   bool content = false,
-  bool util = false,
-  bool lib = false,
-  bool dev = false,
+  bool util = false, // utility
+  bool lib = false, // library
+  bool dev = false, // development
   bool qol = false, // QoL = Quality of Life
-  BalanceImpact cheat = BalanceImpact.None
+  BalanceImpact balance = BalanceImpact.None
 ) 
 {
   public bool Content { get; } = content;
@@ -17,7 +17,7 @@ public readonly struct ModContentInfo(
   public bool Lib { get; } = lib;
   public bool Dev { get; } = dev;
   public bool QoL { get; } = qol;
-  public BalanceImpact Cheat { get; } = cheat;
+  public BalanceImpact Balance { get; } = balance;
 
   public string[] ToStringArray()
   {
@@ -51,7 +51,7 @@ public readonly struct ModContentInfo(
       Lib || other.Lib, 
       Dev || other.Dev, 
       QoL || other.QoL, 
-      (BalanceImpact) Math.Max((int) Cheat, (int) other.Cheat)
+      (BalanceImpact) Math.Max((int) Balance, (int) other.Balance)
     );
   }
 }

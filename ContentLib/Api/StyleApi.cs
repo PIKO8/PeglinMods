@@ -38,6 +38,7 @@ public static class StyleApi
   public const string RiggedBomb = "<sprite name=\"RIGGED_BOMB\">";
   public const string Bomb = "<sprite name=\"BOMB\">";
 
+  public const string Gold = "<sprite name=\"GOLD\">";
   public const string CoinOnly = "<sprite name=\"COIN_ONLY\">";
   public const string Coin = "<sprite name=\"COIN\">";
   public const string PegCoin = "<sprite name=\"PEG_COIN\">";
@@ -50,6 +51,7 @@ public static class StyleApi
 
   #region Sprite Player/Enemy Effects
 
+  public const string StunnedIcon = "<sprite name=\"STUNNED\">";
   public const string ReflectIcon = "<sprite name=\"REFLECT\">";
   public const string ShieldIcon = "<style=shield><sprite name=\"BALLWARK\"></style>";
   public const string ExploitaballIcon = "<style=exploitaball><sprite name=\"EXPLOITABALL\"></style>";
@@ -145,7 +147,7 @@ public static class StyleApi
   /// En: Spinfection<br/>
   /// Ru: Заражарий
   /// </summary>
-  public static string Poison(string text) => Style("poison", text);
+  public static string Poison(string text, bool isOnPlayer = false) => Style(isOnPlayer ? "poison_player" : "poison", text);
 
   /// <summary>
   /// En: Blind<br/>

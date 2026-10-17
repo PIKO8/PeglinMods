@@ -2,6 +2,7 @@
 using ContentLib.Custom;
 using ProfileMod.Utils;
 using Relics;
+using TestLibMod.Index;
 using TestLibMod.Relic;
 
 namespace TestLibMod;
@@ -84,6 +85,31 @@ public class TestContentObj : ACustomContentObj
       .SetGlobalRarity(RelicRarity.UNAVAILABLE) // Not working
       .SetEnglishDescription($"{StyleApi.ReflectIcon}Reflection 10 at the start of the battle")
       .SetLocalization(Lang.Russian, "Зеркальный щит", $"В начале боя даёт {StyleApi.ReflectIcon}Отражение 10")
+      .Build(),
+    
+    // Weakening  Greed / Ослабляющая жадность
+    new CustomRelic.Builder("Weakening Greed")
+      .SetGlobalRarity(RelicRarity.COMMON)
+      .SetEnglishDescription($"Gives {ModStatusEffects.DebuffStrength.StyleDesc($"Cubiceps 1")} for every {TestRelicEffect.WeakeningGreed.Data.weakTimer} collected {StyleApi.CoinOnly}. {StyleApi.Gold} received x{TestRelicEffect.WeakeningGreed.Data.goldMultiplier}")
+      .SetLocalization(Lang.Russian, "Ослабляющая жадность", 
+        $"Даёт {ModStatusEffects.DebuffStrength.StyleDesc($"Кубицепс 1")} за каждое {TestRelicEffect.WeakeningGreed.Data.weakTimer} собранное {StyleApi.CoinOnly}. Получаемое {StyleApi.Gold} x{TestRelicEffect.WeakeningGreed.Data.goldMultiplier}")
+      .SetEffect(TestRelicEffect.WeakeningGreed)
+      .SetModifier(new RelicModifier.Cooldown(TestRelicEffect.WeakeningGreed.Data.weakTimer))
+      .Build(),
+    
+    // Weakening Gold / Ослабляющее золото
+    new CustomRelic.Builder("Weakening Gold")
+      .SetGlobalRarity(RelicRarity.COMMON)
+      .SetEnglishDescription(
+        $"Gives the targeted enemy {StyleApi.Strength($"Muscircle {TestRelicEffect.WeakeningGold.Data}")}" +
+        $" or {ModStatusEffects.DebuffStrength.TextIcon} {ModStatusEffects.DebuffStrength.StyleDesc($"Cubiceps {TestRelicEffect.WeakeningGold.Data}", false)}" +
+        $" for every collected {StyleApi.CoinOnly}"
+        )
+      .SetLocalization(Lang.Russian, "Ослабляющее золото", 
+        $"Даёт выбранному врагу {StyleApi.Strength($"Круглипцис {TestRelicEffect.WeakeningGold.Data}")}" +
+        $" или {ModStatusEffects.DebuffStrength.TextIcon} {ModStatusEffects.DebuffStrength.StyleDesc($"Кубицепс {TestRelicEffect.WeakeningGold.Data}", false)}" +
+        $" за каждое собранное {StyleApi.CoinOnly}")
+      .SetEffect(TestRelicEffect.WeakeningGold)
       .Build(),
   ];
   public override int MaxRelics => 100;
