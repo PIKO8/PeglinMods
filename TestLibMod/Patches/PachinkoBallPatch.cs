@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using ContentLib.Api;
 using HarmonyLib;
 using JetBrains.Annotations;
+using TestLibMod.Index;
 using TestLibMod.Relic;
 using UnityEngine;
 
@@ -35,10 +36,10 @@ public static class PachinkoBallPatch
   [HarmonyPatch(nameof(PachinkoBall.InitPredictionAffectingRelicsThatAddComponents))]
   public static void InitPostfix(PachinkoBall __instance)
   {
-    if (ContentApi.RelicManager.RelicEffectActive(TestRelicEffect.GravityReduction))
+    if (ContentApi.CustomRelicManager.RelicEffectActive(ModRelics.Euphoria))
     {
       var oldGravity = __instance.GravityScale;
-      var newGravity = oldGravity - TestRelicEffect.GravityReduction.Data;
+      var newGravity = oldGravity - ModRelics.Euphoria.Relic.Data;
       __instance.GravityScale = newGravity < 0 && oldGravity > 0 ? oldGravity : newGravity;
     }
   }

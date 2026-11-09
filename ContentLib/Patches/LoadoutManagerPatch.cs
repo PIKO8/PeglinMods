@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ContentLib.Api;
 using ContentLib.Custom;
+using ContentLib.Custom.Relic;
 using HarmonyLib;
 using PeglinUI.LoadoutManager;
 using Relics;
@@ -13,7 +14,7 @@ namespace ContentLib.Patches;
 internal static class LoadoutManagerPatch
 {
   private static bool _isInitialized = false;
-  private static readonly List<CustomRelic> CustomRelics = new List<CustomRelic>();
+  private static CustomRelic[]? CustomRelics = null;
 
   [HarmonyPrefix]
   [HarmonyPatch("Awake")]
@@ -25,34 +26,36 @@ internal static class LoadoutManagerPatch
 
       _isInitialized = true;
 
-      ____globalRelics.relics.AddRange(CustomRelics.Select(x => x.GetRelic()));
+      if (CustomRelics == null) return true;
+      ____globalRelics.relics.AddRange(CustomRelics.Select(x => x.ModRelic));
       ContentLib.Logger.LogInfo("CustomRelics added");
 
-      if (StaticData._modifiers.Count > 0)
-      {
-        foreach (var modifier in StaticData._modifiers)
-        {
-          RelicModifier value = modifier.Value;
-          if (value.Modifier == "none") continue;
-          switch (value)
-          {
-            case RelicModifier.Cooldown cooldown:
-              RelicManager.relicCountdownValues[modifier.Key] = cooldown.InnerData;
-              break;
-            default:
-              continue;
-          }
-        }
-      }
+      // if (StaticData._modifiers.Count > 0)
+      // {
+      //   foreach (var modifier in StaticData._modifiers)
+      //   {
+      //     RelicModifier value = modifier.Value;
+      //     if (value.Modifier == "none") continue;
+      //     switch (value)
+      //     {
+      //       case RelicModifier.Cooldown cooldown:
+      //         RelicManager.relicCountdownValues[modifier.Key] = cooldown.InnerData;
+      //         break;
+      //       default:
+      //         continue;
+      //     }
+      //   }
+      // }
     }
 
     return true;
   }
 
-  public static void AddCustomRelics(CustomRelic[] customRelics)
+  internal static void SetCustomRelics(List<CustomRelic> relics)
   {
     if (_isInitialized) throw new System.Exception("Cannot add custom relics after the game has started.");
-    CustomRelics.AddRange(customRelics);
-    Array.ForEach(customRelics, x => ContentLib.Logger.LogInfo("Added custom relic: " + x.Id));
+    if (CustomRelics != null) throw new System.Exception("Cannot add custom relics twice.");
+    CustomRelics = relics.ToArray();
+    relics.ForEach(x => ContentLib.Logger.LogInfo("Added custom relic: " + x.Id));
   }
 }

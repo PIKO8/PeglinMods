@@ -5,12 +5,14 @@ using System.Runtime.CompilerServices;
 
 namespace ContentLib.Api;
 
+[Obsolete]
 public interface IEventController<in TData>
 {
   public void AddListener(Action listener, TData data);
   public void RemoveListener(Action listener);
   public void Call();
 }
+[Obsolete]
 public interface IEventController<TEvent, in TData>
 {
   public void AddListener(Action<TEvent> listener, TData data);
@@ -18,6 +20,7 @@ public interface IEventController<TEvent, in TData>
   public void Call(TEvent @event);
 }
 
+[Obsolete]
 public static class EventControllerExtensions
 {
   public static void Add<TEvent, TData>(
@@ -31,6 +34,7 @@ public static class EventControllerExtensions
   
 }
 
+[Obsolete]
 public readonly record struct EventPriority(int Value)
 {
   
@@ -40,6 +44,7 @@ public readonly record struct EventPriority(int Value)
   public static implicit operator int(EventPriority priority) => priority.Value;
 }
 
+[Obsolete]
 public class PriorityEventController : IEventController<EventPriority>
 {
   private readonly Dictionary<EventPriority, List<Action>> _priorityToAction = new();
@@ -91,6 +96,7 @@ public class PriorityEventController : IEventController<EventPriority>
   }
 }
 
+[Obsolete]
 public class PriorityEventController<T> : IEventController<T, EventPriority>
 {
   private readonly Dictionary<EventPriority, List<Action<T>>> _priorityToAction = new();

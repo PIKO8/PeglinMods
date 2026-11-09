@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using ProfileMod.Api.Files.Type;
+using ProfileMod.Patches;
 using ProfileMod.Systems;
 using ToolBox.Serializer.Platforms;
 
@@ -73,10 +74,16 @@ public class FileSystemInterfaceFromCustom(ICustomFileSystemInterface custom) : 
 
   private static CustomSaveType InferSaveType(string originalPath)
   {
-    ReadOnlySpan<char> name = Path.GetFileName(originalPath.AsSpan());
-    if (name.EndsWith("r.data")) return CustomSaveTypes.Run;
-    if (name.EndsWith(".bak")) return CustomSaveTypes.Backup;
-    if (name.StartsWith("Stats_")) return CustomSaveTypes.Stats;
-    return CustomSaveTypes.Base;
+    var type = DataSerializerPatch.GetTypeFromPath(originalPath);
+    if (type != null) return type;
+//     ReadOnlySpan<char> name = Path.GetFileName(originalPath.AsSpan());
+// #pragma warning disable CS0612 // Type or member is obsolete
+//     if (name.EndsWith(".bak.base")) return CustomSaveTypes.OldBase;
+// #pragma warning restore CS0612 // Type or member is obsolete
+//     if (name.EndsWith("r.data")) return CustomSaveTypes.Run;
+//     if (name.EndsWith(".bak")) return CustomSaveTypes.Backup;
+//     if (name.StartsWith("Stats_")) return CustomSaveTypes.Stats;
+//     if (name.EndsWith(".data")) return CustomSaveTypes.Base;
+    throw new ArgumentException($"Could not infer save type for file '{originalPath}'");
   }
 }

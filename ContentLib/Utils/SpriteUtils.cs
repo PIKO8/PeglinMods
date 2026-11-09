@@ -4,57 +4,57 @@ using System.Text;
 using BepInEx.Logging;
 using UnityEngine;
 
-namespace ContentLib.Api;
+namespace ContentLib.Utils;
 
 [SuppressMessage("ReSharper", "MemberCanBePrivate.Global")]
 public static class SpriteUtils
 {
-  public static Texture2D LoadTexture(string filePath)
+  public static Texture2D? LoadTexture(string filePath)
   {
     if (!File.Exists(filePath))
     {
-      Debug.LogError($"Файл не найден: {filePath}");
+      Debug.LogError($"File not found: {filePath}");
       return null;
     }
 
-    // Загружаем байты и создаем текстуру без мипмапов
+    // Load bytes and create texture without mipmaps
     byte[] fileData = File.ReadAllBytes(filePath);
     Texture2D texture = new Texture2D(2, 2, TextureFormat.ARGB32, false);
 
     if (!texture.LoadImage(fileData))
     {
-      Debug.LogError("Не удалось загрузить текстуру!");
+      Debug.LogError($"Failed to load texture: {filePath}");
       return null;
     }
 
-    // Применяем пиксельные настройки
+    // Apply pixel settings
     texture.filterMode = FilterMode.Point;
     texture.wrapMode = TextureWrapMode.Clamp;
     texture.anisoLevel = 0;
 
-    // Автоматическая проверка размера
-    Debug.Log($"Загружена текстура: '{filePath}', {texture.width}x{texture.height} | Формат: {texture.format}");
+    // Auto check size
+    Debug.Log($"Load texture: '{filePath}', {texture.width}x{texture.height} | Format: {texture.format}");
     return texture;
   }
 
-  public static Sprite CreateSprite(Texture2D texture, float pixelsPerUnit = 16f, Vector2? customPivot = null)
+  public static Sprite? CreateSprite(Texture2D texture, float pixelsPerUnit = 16f, Vector2? customPivot = null)
   {
     if (texture == null) return null;
 
-    // Автоматический расчет пивота
+    // Auto calculate pivot
     Vector2 pivot;
     if (customPivot.HasValue)
-    {
-      // Пользовательский пивот
+    { 
+      // Custom pivot
       pivot = customPivot.Value;
     }
     else
     {
-      // Авто-пивот по центру (подходит для большинства случаев)
+      // Auto pivot by center
       pivot = new Vector2(0.5f, 0.5f);
     }
 
-    // Создание спрайта с универсальными параметрами
+    // Create sprite with universal parameters
     return Sprite.Create(
       texture,
       new Rect(0, 0, texture.width, texture.height),
@@ -66,19 +66,19 @@ public static class SpriteUtils
     );
   }
 
-  public static Sprite LoadSpriteFromFile(string filePath, float pixelsPerUnit = 16f, Vector2? pivot = null)
+  public static Sprite? LoadSpriteFromFile(string filePath, float pixelsPerUnit = 16f, Vector2? pivot = null)
   {
-    Texture2D texture = LoadTexture(filePath);
+    Texture2D? texture = LoadTexture(filePath);
     return texture != null ? CreateSprite(texture, pixelsPerUnit, pivot) : null;
   }
 
-  // Перегрузка для удобства (если нужно указать пивот в пикселях)
-  public static Sprite LoadSpriteFromFile(string filePath, float pixelsPerUnit, Vector2 pixelPivot)
+  // Overload for convenience (if you need to specify the pivot in pixels)
+  public static Sprite? LoadSpriteFromFile(string filePath, float pixelsPerUnit, Vector2 pixelPivot)
   {
-    Texture2D texture = LoadTexture(filePath);
+    Texture2D? texture = LoadTexture(filePath);
     if (texture == null) return null;
 
-    // Конвертация пиксельного пивота в относительные координаты
+    // Convert pixel pivot to relative coordinates
     Vector2 relativePivot = new Vector2(
       pixelPivot.x / texture.width,
       pixelPivot.y / texture.height
@@ -87,19 +87,19 @@ public static class SpriteUtils
     return CreateSprite(texture, pixelsPerUnit, relativePivot);
   }
 
-  public static string SaveSpriteAsPng(Sprite sprite, string saveDirectory, string fileName, bool log = true,
-    ManualLogSource logger = null)
+  public static string? SaveSpriteAsPng(Sprite sprite, string saveDirectory, string fileName, bool log = true,
+    ManualLogSource? logger = null)
   {
     logger ??= ContentLib.Logger;
     if (sprite == null)
     {
-      Debug.LogError("Sprite is null!");
+      logger.LogError($"Sprite is null! For {saveDirectory}/{fileName}");
       return null;
     }
 
     try
     {
-      // Создаём временную текстуру с Readable = true
+      // Create a temporary texture with Readable = true
       Texture2D originalTexture = sprite.texture;
       RenderTexture renderTex = RenderTexture.GetTemporary(
         originalTexture.width,
@@ -120,7 +120,7 @@ public static class SpriteUtils
       RenderTexture.active = previous;
       RenderTexture.ReleaseTemporary(renderTex);
 
-      // Обрезаем по спрайту
+      // Crop by sprite
       Rect rect = sprite.rect;
       Texture2D croppedTexture = new Texture2D((int)rect.width, (int)rect.height);
       Color[] pixels = readableTexture.GetPixels(
@@ -132,7 +132,7 @@ public static class SpriteUtils
       croppedTexture.SetPixels(pixels);
       croppedTexture.Apply();
 
-      // Сохраняем
+      // Save
       byte[] pngBytes = croppedTexture.EncodeToPNG();
       Object.Destroy(readableTexture);
       Object.Destroy(croppedTexture);
@@ -155,19 +155,19 @@ public static class SpriteUtils
 
   public static Texture2D ExtractSpriteTexture(Texture2D source, float x, float y, float width, float height)
   {
-    // Приводим координаты к целочисленным
+    // Rounding to the nearest integer
     int startX = Mathf.FloorToInt(x);
     int startY = Mathf.FloorToInt(y);
     int spriteWidth = Mathf.CeilToInt(width);
     int spriteHeight = Mathf.CeilToInt(height);
 
-    // Убеждаемся, что координаты не выходят за границы
+    // Ensure coordinates are within bounds
     startX = Mathf.Clamp(startX, 0, source.width - 1);
     startY = Mathf.Clamp(startY, 0, source.height - 1);
     spriteWidth = Mathf.Clamp(spriteWidth, 1, source.width - startX);
     spriteHeight = Mathf.Clamp(spriteHeight, 1, source.height - startY);
-
-    // Создаем новую текстуру
+    
+    // Create new texture
     Color[] pixels = source.GetPixels(startX, startY, spriteWidth, spriteHeight);
     Texture2D result = new Texture2D(spriteWidth, spriteHeight, TextureFormat.ARGB32, false);
     result.SetPixels(pixels);
@@ -179,8 +179,8 @@ public static class SpriteUtils
     if (sprite == null) return "Sprite is null!";
 
     var sb = new StringBuilder();
-
-    // Основные параметры спрайта
+    
+    // Basic sprite parameters
     sb.AppendLine($"=== SPRITE SETTINGS ===");
     sb.AppendLine($"Name: {sprite.name}");
     sb.AppendLine($"Pixels Per Unit: {sprite.pixelsPerUnit}");
@@ -190,7 +190,7 @@ public static class SpriteUtils
     sb.AppendLine($"TextureRect: {sprite.textureRect}");
     sb.AppendLine($"UV: {GetArrayString(sprite.uv)}");
 
-    // Параметры текстуры
+    // Texture settings
     if (sprite.texture != null)
     {
       sb.AppendLine("\n=== TEXTURE SETTINGS ===");
@@ -210,7 +210,7 @@ public static class SpriteUtils
     return sb.ToString();
   }
 
-  private static string GetArrayString(Vector2[] array)
+  private static string GetArrayString(Vector2[]? array)
   {
     return array == null 
       ? "null" 

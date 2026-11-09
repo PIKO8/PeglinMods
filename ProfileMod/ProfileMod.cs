@@ -12,6 +12,7 @@ using ProfileMod.Internal;
 using ProfileMod.Systems;
 using ProfileMod.Utils;
 using TMPro;
+using ToolBox.Serialization;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -108,7 +109,7 @@ public class ProfileMod : BaseUnityPlugin, IModInfoHolder
     yield return null; // Wait for the scene to load
 
     if (!Api.IsLoadingProfile || Api.CurrentProfile == null) yield break; // Ну мало ли? Хотя это конечно ошибка.
-
+    
     var mainCanvas = GameObject.Find("MainCanvas");
     var refMyDisplayPrefab = Bundle.LoadAsset<GameObject>("Assets/ProfileMod/Prefabs/MainProfileDisplay.prefab");
     var isClear = false;

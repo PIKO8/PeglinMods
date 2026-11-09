@@ -10,6 +10,7 @@ using ContentLib.Utils;
 using Data;
 using Data.Scenarios;
 using DevMod.Extract;
+using DevMod.Helpers;
 using DevMod.Patches;
 using DevMod.Utils;
 using I2.Loc;
@@ -81,7 +82,7 @@ public class DevModMono : MonoBehaviour
 
     if (Input.GetKeyDown(KeyCode.U))
     {
-      DecodeSaveFiles();
+      SaveHelper.DecodeSaveFiles();
     }
 
     // if (Input.GetKeyDown(KeyCode.N))
@@ -355,123 +356,6 @@ public class DevModMono : MonoBehaviour
       }
     }
   }
-
-  private void DecodeSaveFiles()
-  {
-    try
-    {
-      string saveDir = Path.Combine(DevMod.ExtractFolder, "SaveDecodes", DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss"));
-      Directory.CreateDirectory(saveDir);
-
-      DevMod.Logger.LogInfo($"Decoding saves to: {saveDir}");
-
-      // Пути к файлам (копируем логику DataSerializer.GetFilePath)
-      string persistentPath = Application.persistentDataPath;
-
-
-      string className = "ProfileMod.ProfileModApi";
-      Type foundType = AppDomain.CurrentDomain.GetAssemblies()
-        .Select(a => a.GetType(className))
-        .FirstOrDefault(t => t != null);
-
-      (string, string)[] saveTypes;
-      if (foundType == null)
-      {
-        int profileIndex = 0; // Можно расширить для переключения профилей
-        saveTypes =
-        [
-          ("BASE", $"Save_{profileIndex}.data"),
-          ("RUN", $"Save_{profileIndex}r.data"),
-          ("BACKUP", $"Save_{profileIndex}.data.bak"),
-          ("STATS", $"Stats_{profileIndex}.data")
-        ];
-      }
-      else
-      {
-        var profile = ProfileModApi.Instance.CurrentProfile?.Id;
-        if (profile == null)
-        {
-          DevMod.Logger.LogError("Profile is null");
-          return;
-        }
-
-        var startPath = Path.Combine("Profiles", profile);
-        saveTypes =
-        [
-          ("BASE", Path.Combine(startPath, "Base.data")),
-          ("RUN", Path.Combine(startPath, "Run.data")),
-          ("BACKUP", Path.Combine(startPath, "Base.data.bak")),
-          ("STATS", Path.Combine(startPath, "Stats.data"))
-        ];
-      }
-
-      foreach (var (typeName, fileName) in saveTypes)
-      {
-        string filePath = Path.Combine(persistentPath, fileName);
-        if (!File.Exists(filePath))
-        {
-          DevMod.Logger.LogInfo($"[{typeName}] Not found: {fileName}");
-          continue;
-        }
-
-        try
-        {
-          byte[] bytes = File.ReadAllBytes(filePath);
-          DevMod.Logger.LogInfo($"[{typeName}] Read {bytes.Length} bytes");
-
-          // Десериализуем через OdinSerializer
-          var data = SerializationUtility.DeserializeValue<
-            Dictionary<string, ISerializable>
-          >(bytes, DataFormat.Binary, null);
-
-          if (data == null)
-          {
-            DevMod.Logger.LogWarning($"[{typeName}] Deserialized data is null");
-            continue;
-          }
-
-          // Выводим ключи в лог
-          DevMod.Logger.LogInfo($"[{typeName}] Keys ({data.Count}):");
-          foreach (var key in data.Keys)
-          {
-            var value = data[key];
-            DevMod.Logger.LogInfo($"  - {key}: {value?.GetType().FullName ?? "null"}");
-          }
-
-          // Конвертируем в JSON с полной информацией о типах
-          string json = JsonConvert.SerializeObject(
-            data,
-            Formatting.Indented,
-            new JsonSerializerSettings
-            {
-              TypeNameHandling = TypeNameHandling.All,
-              ReferenceLoopHandling = ReferenceLoopHandling.Ignore
-            }
-          );
-
-          // Сохраняем JSON
-          string jsonPath = Path.Combine(saveDir, $"{typeName}.json");
-          File.WriteAllText(jsonPath, json);
-          DevMod.Logger.LogInfo($"[{typeName}] Saved to: {jsonPath}");
-
-          // Дополнительно: сохраняем raw binary копию на всякий случай
-          string rawPath = Path.Combine(saveDir, fileName + ".raw");
-          File.WriteAllBytes(rawPath, bytes);
-        }
-        catch (Exception ex)
-        {
-          DevMod.Logger.LogError($"[{typeName}] Error decoding {fileName}: {ex.Message}\n{ex.StackTrace}");
-        }
-      }
-
-      DevMod.Logger.LogInfo($"Decode complete. Folder: {saveDir}");
-    }
-    catch (Exception ex)
-    {
-      DevMod.Logger.LogError($"DecodeSaveFiles fatal error: {ex}");
-    }
-  }
-
 
   private void RelicsSaves(bool log = false)
   {

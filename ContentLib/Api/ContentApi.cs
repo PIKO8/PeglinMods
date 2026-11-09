@@ -14,20 +14,10 @@ public static class ContentApi
   public static event Action<BattleController> OnBattleControllerDisable;
   public static event Action<DeckManager> OnDeckManagerInit;
 
-  public static RelicManager RelicManager { get; private set; }
-  public static BattleController BattleController { get; private set; }
-  public static DeckManager DeckManager { get; private set; }
-
-  // public static void RegisterContent(this IContentPlugin plugin)
-  // {
-  //   StaticData.Register(plugin);
-  // }
-
-
-  public static RelicEffect RelicEffectFromInt(int relicEffect, IContentPlugin<ACustomContentObj> plugin)
-  {
-    return StaticData.RelicEffectFromInt(relicEffect, plugin.ModInfo.Id);
-  }
+  public static RelicManager RelicManager { get; private set; } = null!;
+  public static CustomRelicManager CustomRelicManager => CustomRelicManager.Instance;
+  public static BattleController BattleController { get; private set; } = null!;
+  public static DeckManager DeckManager { get; private set; } = null!;
 
   #region Internal
 

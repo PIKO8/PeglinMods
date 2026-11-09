@@ -1,9 +1,11 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Battle;
 using Battle.Enemies;
 
 namespace ContentLib.Api;
 
+[Obsolete]
 public class Events
 {
   public static readonly Events Instance = new();

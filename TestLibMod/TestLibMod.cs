@@ -17,7 +17,7 @@ namespace TestLibMod;
 [BepInPlugin(TestLibMod.PLUGIN_GUID, TestLibMod.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
 [BepInDependency("ru.piko.peglin.contentlib")]
 [BepInDependency("ru.piko.peglin.gameprofile")]
-public class TestLibMod : BaseUnityPlugin, IContentPlugin<TestContentObj>
+public class TestLibMod : BaseUnityPlugin, IContentPlugin
 {
   public const string PLUGIN_GUID = "ru.piko.peglin.testlibmod";
   public const string PLUGIN_NAME = "TestLibMod";
@@ -32,8 +32,6 @@ public class TestLibMod : BaseUnityPlugin, IContentPlugin<TestContentObj>
     authors: ["PIKO8"]
   );
 
-  public TestContentObj Content { get; private set; }
-
   public string FolderPath { get; private set; }
   public string AssetsFolder { get; private set; }
   public AssetsLoader AssetsLoader { get; private set; }
@@ -47,11 +45,9 @@ public class TestLibMod : BaseUnityPlugin, IContentPlugin<TestContentObj>
     Instance = this;
     FolderPath = Path.GetDirectoryName(base.Info.Location);
     AssetsFolder = Path.Combine(FolderPath, "Assets");
-    AssetsLoader = new AssetsLoader(AssetsFolder);
+    AssetsLoader = new AssetsLoader(AssetsFolder, "TestLibMod");
     
     Registration = new Registration("testlibmod", AssetsLoader);
-
-    Content = new TestContentObj();
     
     Logger = base.Logger;
     Logger.LogInfo($"Plugin {TestLibMod.PLUGIN_GUID} is loaded!");

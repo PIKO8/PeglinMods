@@ -1,4 +1,5 @@
-﻿using System.Collections.Concurrent;
+﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using ToolBox.Serialization;
@@ -21,16 +22,16 @@ public static class CustomSaveTypes
     });
   }
   
-  [return: NotNull]
   public static CustomSaveType GetOrCreate(string name, string file, CustomSaveType? backup = null) => GetOrCreate(name, file, null, backup);
-  
-  [return: NotNull]
-  public static CustomSaveType Get(string name) => All[name];
+  public static CustomSaveType? Get(string name) => All!.GetValueOrDefault(name, null);
   
   public static readonly CustomSaveType Backup = GetOrCreate("backup", "Base.data.bak", DataSerializer.SaveType.BACKUP);
   public static readonly CustomSaveType Base = GetOrCreate("base", "Base.data", DataSerializer.SaveType.BASE, Backup);
   public static readonly CustomSaveType Run = GetOrCreate("run", "Run.data", DataSerializer.SaveType.RUN);
   public static readonly CustomSaveType Stats = GetOrCreate("stats", "Stats.data", DataSerializer.SaveType.STATS);
+  
+  [Obsolete]
+  public static readonly CustomSaveType OldBase = GetOrCreate("old_base", "Base.data.bak.base", DataSerializer.SaveType.OLD_BASE);
 
   public static readonly CustomSaveType CustomBackup = GetOrCreate("custom_backup", "Custom.data.bak");
   public static readonly CustomSaveType Custom = GetOrCreate("custom", "Custom.data", CustomBackup);

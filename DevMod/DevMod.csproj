@@ -16,6 +16,7 @@
     </RestoreAdditionalProjectSources>
     <RootNamespace>DevMod</RootNamespace>
     <DeterministicSourcePaths>true</DeterministicSourcePaths>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>

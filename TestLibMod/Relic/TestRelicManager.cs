@@ -7,12 +7,14 @@ using System.Runtime.CompilerServices;
 using Battle;
 using Battle.PegBehaviour;
 using ContentLib.Api;
+using ContentLib.Custom.Relic;
 using Currency;
 using DevMod;
 using DG.Tweening;
 using DG.Tweening.Core;
 using DG.Tweening.Plugins.Options;
 using JetBrains.Annotations;
+using TestLibMod.Index;
 using TestLibMod.Patches;
 using UnityEngine;
 
@@ -94,7 +96,7 @@ public class TestRelicManager : MonoBehaviour
   {
     bool isEnable = !peg.IsDisabled();
     
-    if (isEnable && ContentApi.RelicManager.AttemptUseRelic(TestRelicEffect.LightningOnHit))
+    if (isEnable && ContentApi.CustomRelicManager.AttemptUseRelic(ModRelics.FeatherLightningBird.Type))
     {
       if (DevModMono.IsTooltipDebug) TestLibMod.Logger.LogInfo("TestRelicEffect.LightningOnHit");
       LightningOnHit(peg);
@@ -108,17 +110,17 @@ public class TestRelicManager : MonoBehaviour
 
   private delegate IEnumerator MultihitRoutineDelegate(Peg.PegType pegType, Peg peg, int multihitLevel);
 
-  private static MultihitRoutineDelegate _multihitRoutine;
+  private static MultihitRoutineDelegate? _multihitRoutine;
 
   private static void InitBattleController(BattleController battleController)
   {
     Type battleControllerType = typeof(BattleController);
 
-    MethodInfo method = battleControllerType.GetMethod(
+    MethodInfo? method = battleControllerType.GetMethod(
       "MultihitRoutine",
       BindingFlags.NonPublic | BindingFlags.Instance,
       null,
-      new[] { typeof(Peg.PegType), typeof(Peg), typeof(int) },
+      [typeof(Peg.PegType), typeof(Peg), typeof(int)],
       null
     );
 
@@ -139,17 +141,17 @@ public class TestRelicManager : MonoBehaviour
 
   private void ExecuteSlimeUpDamage(Peg.PegType pegType, Peg peg)
   {
-    if (ContentApi.RelicManager.RelicEffectActive(TestRelicEffect.SlimeUpDamage) &&
+    if (ContentApi.CustomRelicManager.RelicEffectActive(ModRelics.SlimeKing.Type) &&
         !_lockedPegs.Contains(peg) &&
-        (TestRelicEffect.SlimeUpDamage.Data.SlimeTypes.Contains(peg.slimeType) || pegType == Peg.PegType.SLIME_ONLY))
+        (ModRelics.SlimeKing.Data().SlimeTypes.Contains(peg.slimeType) || pegType == Peg.PegType.SLIME_ONLY))
     {
-      ContentApi.RelicManager.AttemptUseRelic(TestRelicEffect.SlimeUpDamage); // Used highlight
+      ContentApi.CustomRelicManager.AttemptUseRelic(ModRelics.SlimeKing.Type); // Used highlight
 
       _lockedPegs.Add(peg);
 
       if (_multihitRoutine != null)
       {
-        StartCoroutine(WrapMultihitRoutine(pegType, peg, TestRelicEffect.SlimeUpDamage.Data.Mult - 1));
+        StartCoroutine(WrapMultihitRoutine(pegType, peg, ModRelics.SlimeKing.Data().Mult - 1));
       }
       else
       {
@@ -334,9 +336,9 @@ public class TestRelicManager : MonoBehaviour
     
     _hitPegs.Add(peg);
     List<Vector3> vector3List = [];
-    for (int index = 0; index < TestRelicEffect.LightningOnHit.Data.CountZip; ++index)
+    for (int index = 0; index < ModRelics.FeatherLightningBird.Data().CountZip; ++index)
     {
-      Collider2D[] collider2DArray = Physics2D.OverlapCircleAll(peg.GetCenterOfPeg(), TestRelicEffect.LightningOnHit.Data.Distance);
+      Collider2D[] collider2DArray = Physics2D.OverlapCircleAll(peg.GetCenterOfPeg(), ModRelics.FeatherLightningBird.Data().Distance);
       float num1 = float.PositiveInfinity;
       Peg? peg2 = null;
       foreach (Collider2D colliderPeg in collider2DArray)
@@ -386,7 +388,7 @@ public class TestRelicManager : MonoBehaviour
         _lightningLine.SetPositions(vector3List.ToArray());
         _lightningLine.material.DOKill();
         TweenerCore<Color, Color, ColorOptions> tweenerCore =
-          _lightningLine.material.DOFade(0.0f, TestRelicEffect.LightningOnHit.Data.Duration).From(1f);
+          _lightningLine.material.DOFade(0.0f, ModRelics.FeatherLightningBird.Data().Duration).From(1f);
         tweenerCore.onComplete += DisableRenderer;
       }
       else

@@ -1,6 +1,7 @@
 ﻿using Battle;
 using Battle.Enemies;
 using Battle.StatusEffects;
+using ContentLib.Api;
 using HarmonyLib;
 using Relics;
 using TestLibMod.Index;
@@ -15,7 +16,7 @@ public class BattleControllerPatch
   [HarmonyPatch("HandleCoinCollected")]
   public static void HandleCoinCollectedPostfix(
     BattleController __instance,
-    RelicManager ____relicManager,
+    // RelicManager ____relicManager,
     TargetingManager ____targetingManager,
     PlayerStatusEffectController ____playerStatusEffectController
   )
@@ -23,25 +24,25 @@ public class BattleControllerPatch
     if (BattleController.CurrentBattleState != BattleController.BattleState.NAVIGATION)
     {
       // TestLibMod.Logger.LogInfo("CoinCollected");
-      if (____relicManager.AttemptUseRelic(TestRelicEffect.CollectingGoldCausesDamage))
+      if (CustomRelicManager.Instance.AttemptUseRelic(ModRelics.SharpCoin))
       {
         // TestLibMod.Logger.LogInfo("CoinCollected - Relic used");
-        Enemy.OnAllEnemiesDamaged?.Invoke(TestRelicEffect.CollectingGoldCausesDamage.Data,
+        Enemy.OnAllEnemiesDamaged?.Invoke(ModRelics.SharpCoin.Relic.Data,
           Enemy.EnemyDamageSource.Unspecified);
       }
 
-      if (____relicManager.AttemptUseRelic(TestRelicEffect.WeakeningGold) && ____targetingManager.currentTarget)
+      if (CustomRelicManager.Instance.AttemptUseRelic(ModRelics.WeakeningGold) && ____targetingManager.currentTarget != null)
       {
         ____targetingManager.currentTarget.ApplyStatusEffect(
           new StatusEffect(
             UnityEngine.Random.Range(0f, 1f) > 0.5f ? ModStatusEffects.DebuffStrength.Type : StatusEffectType.Strength,
-            TestRelicEffect.WeakeningGold.Data
+            ModRelics.WeakeningGold.Relic.Data
           ),
           StatusEffectSource.PLAYER
         );
       }
 
-      if (____relicManager.AttemptUseRelic(TestRelicEffect.WeakeningGreed))
+      if (CustomRelicManager.Instance.AttemptUseRelic(ModRelics.WeakeningGreed))
       {
         ____playerStatusEffectController.ApplyStatusEffect(
           new StatusEffect(ModStatusEffects.DebuffStrength.Type, 1), 

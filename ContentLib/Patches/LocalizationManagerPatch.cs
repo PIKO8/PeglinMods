@@ -36,22 +36,6 @@ public static class LocalizationManagerPatch
     LanguageSource.AddLanguage("Українська", "ua");
   }
 
-  internal static void AddCustomRelics(CustomRelic[] relics)
-  {
-    foreach (var relic in relics)
-    {
-      if (relic.LocalizedDescriptions.Count > 0)
-      {
-        AddTerm(relic.DescKey, relic.LocalizedDescriptions);
-      }
-
-      if (relic.LocalizedNames.Count > 0)
-      {
-        AddTerm(relic.NameKey, relic.LocalizedNames);
-      }
-    }
-  }
-
   public static void AddTerm(string key, Dictionary<Lang, string> terms)
   {
     var term = LanguageSource.AddTerm(key, eTermType.Text);

@@ -36,6 +36,13 @@
       <HintPath>$(PeglinManaged)\Assembly-CSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="Peglin.OdinSerializer">
+      <HintPath>$(PeglinManaged)\Peglin.OdinSerializer.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Peglin\Peglin_Data\Managed\Newtonsoft.Json.dll</HintPath>
+    </Reference>
     <Reference Include="Unity.TextMeshPro">
       <HintPath>$(PeglinManaged)\Unity.TextMeshPro.dll</HintPath>
       <Private>false</Private>
@@ -68,9 +75,5 @@
   
   <ItemGroup>
     <ProjectReference Include="..\ProfileMod\ProfileMod.csproj"/>
-  </ItemGroup>
-  
-  <ItemGroup>
-    <Folder Include="Custom\Relic\" />
   </ItemGroup>
 </Project>

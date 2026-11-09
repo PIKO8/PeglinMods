@@ -1,6 +1,7 @@
 ﻿using ContentLib.Api;
 using Currency;
 using HarmonyLib;
+using TestLibMod.Index;
 using TestLibMod.Relic;
 using UnityEngine;
 
@@ -14,8 +15,8 @@ public class CurrencyManagerPatch
   [HarmonyPatch(nameof(CurrencyManager.AddGold))]
   public static void AddGoldPrefix(ref int amount)
   {
-    if (!ContentApi.RelicManager.RelicEffectActive(TestRelicEffect.WeakeningGreed)) return;
-    amount = Mathf.RoundToInt(TestRelicEffect.WeakeningGreed.Data.goldMultiplier * amount);
+    if (!ContentApi.CustomRelicManager.RelicEffectActive(ModRelics.WeakeningGreed)) return;
+    amount = Mathf.RoundToInt(ModRelics.WeakeningGreed.Relic.Data.goldMultiplier * amount);
   }
   
 }

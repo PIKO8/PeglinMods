@@ -38,6 +38,7 @@
     </Reference>
     <Reference Include="Peglin.OdinSerializer">
       <HintPath>$(PeglinManaged)\Peglin.OdinSerializer.dll</HintPath>
+      <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
       <HintPath>$(PeglinManaged)\UnityEngine.CoreModule.dll</HintPath>

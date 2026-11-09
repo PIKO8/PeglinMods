@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Battle.StatusEffects;
 using ContentLib.Api;
+using ContentLib.Custom.Relic;
 using ContentLib.Custom.Status;
 using ContentLib.Utils;
 using Relics;
@@ -37,20 +38,29 @@ public class Registration
     where T : CustomStatusEffect 
     => new StatusEffectBuilder<T>(view, constructor).WithId(id);
 
+  public RelicBuilder<CustomRelic> Relic(string id)
+    => new RelicBuilder<CustomRelic>(view, CustomRelic.New).WithId(id);
 
+  public RelicBuilder<T> Relic<T>(string id, Func<CustomRelic.Properties, T> constructor)
+    where T : CustomRelic
+    => new RelicBuilder<T>(view, constructor).WithId(id);
+
+  public RelicBuilder<CustomRelic<TData>> Relic<TData>(string id, TData data)
+    => new RelicBuilder<CustomRelic<TData>>(view, props => new CustomRelic<TData>(props, data)).WithId(id);
+  
   public class Registries
   {
     public readonly Registry<Dictionary<Lang, string>> Localization = new();
     public readonly Registry<string> Style = new();
     public readonly EnumRegistry<StatusEffectEntry, StatusEffectType> StatusEffects = new();
-    public readonly EnumRegistry<CustomRelic, RelicEffect> RelicEffects = new();
+    public readonly EnumRegistry<RelicEntry, RelicEffect> Relic = new();
 
     internal void Frozen()
     {
       Localization.Frozen();
       Style.Frozen();
       StatusEffects.Frozen();
-      RelicEffects.Frozen();
+      Relic.Frozen();
     }
   }
   public readonly struct View(Registration registration)

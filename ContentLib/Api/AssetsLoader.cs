@@ -2,20 +2,23 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using ContentLib.Utils;
 using UnityEngine;
 
 namespace ContentLib.Api;
 
 public class AssetsLoader
 {
-  private string basePath;
+  private readonly string _basePath;
+  private readonly string _modName;
   private readonly Dictionary<string, Sprite> _sprites = new();
 
-  public AssetsLoader(string path)
+  public AssetsLoader(string path, string modName)
   {
-    this.basePath = Path.GetFullPath(path); // Получаем абсолютный путь
+    this._modName = modName;
+    this._basePath = Path.GetFullPath(path); // Получаем абсолютный путь
     // Загружаем все спрайты из папки и подпапок
-    LoadAllSpritesFromDirectory(basePath);
+    LoadAllSpritesFromDirectory(_basePath);
 
     // ContentLib.Logger.LogInfo($"Sprites:");
     // Array.ForEach(_sprites.Keys.ToArray(), x => ContentLib.Logger.LogInfo($"- {x}"));
@@ -24,7 +27,7 @@ public class AssetsLoader
   public Sprite GetSprite(string key)
   {
     if (_sprites.TryGetValue(key, out var sprite)) return sprite;
-    Debug.LogError($"Sprite not found: {key}");
+    Debug.LogError($"[{_modName}] Sprite not found: {key}");
     return null;
   }
 
@@ -40,7 +43,7 @@ public class AssetsLoader
   public void LoadSpriteFromFile(string filePath)
   {
     // Создаем относительный путь вручную
-    string relativePath = filePath.Substring(basePath.Length)
+    string relativePath = filePath.Substring(_basePath.Length)
       .TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
     // Убираем расширение файла
@@ -57,11 +60,11 @@ public class AssetsLoader
   {
     // Заменяем прямые слеши на системные разделители
     string systemPath = relativePath.Replace('/', Path.DirectorySeparatorChar);
-    string fullPath = Path.Combine(basePath, systemPath + ".png");
+    string fullPath = Path.Combine(_basePath, systemPath + ".png");
 
     if (!File.Exists(fullPath))
     {
-      throw new FileNotFoundException($"Sprite file not found: {fullPath}");
+      throw new FileNotFoundException($"[{_modName}] Sprite file not found: {fullPath}");
     }
 
     Sprite sprite = SpriteUtils.LoadSpriteFromFile(fullPath);
