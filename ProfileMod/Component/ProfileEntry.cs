@@ -46,10 +46,10 @@ public class ProfileEntry : MonoBehaviour
     Profile = profile;
     infoButton?.onClick.AddListener(() => OnInfo?.Invoke(Profile));
     playButton?.onClick.AddListener(() => OnPlay?.Invoke(Profile));
-    if (textName is null) ProfileMod.Logger.LogError($"[ProfileEntry] textName is null");
+    if (textName is null) ProfileModPlugin.Logger.LogError($"[ProfileEntry] textName is null");
     else textName.text = profile.Name;
 
-    if (icon is null) ProfileMod.Logger.LogError($"[ProfileEntry] icon is null");
+    if (icon is null) ProfileModPlugin.Logger.LogError($"[ProfileEntry] icon is null");
     else
     {
       var icon1 = profile.RefIcon?.Acquire();

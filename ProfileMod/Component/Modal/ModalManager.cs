@@ -44,14 +44,14 @@ public class ModalManager : MonoBehaviour
         var shellTransform = transform.Find("Shell");
         if (shellTransform == null)
         {
-            ProfileMod.Logger.LogError("ModalManager: Shell not found.");
+            ProfileModPlugin.Logger.LogError("ModalManager: Shell not found.");
             return;
         }
 
         _shell = shellTransform.GetComponent<RectTransform>();
         if (_shell == null)
         {
-            ProfileMod.Logger.LogError("ModalManager: Shell RectTransform not found.");
+            ProfileModPlugin.Logger.LogError("ModalManager: Shell RectTransform not found.");
             return;
         }
         
@@ -69,14 +69,14 @@ public class ModalManager : MonoBehaviour
         var contentTransform = shellTransform.Find("Content");
         if (contentTransform == null)
         {
-            ProfileMod.Logger.LogError("ModalManager: Shell/Content not found.");
+            ProfileModPlugin.Logger.LogError("ModalManager: Shell/Content not found.");
             return;
         }
 
         _content = contentTransform.GetComponent<RectTransform>();
         if (_content == null)
         {
-            ProfileMod.Logger.LogError("ModalManager: Shell/Content RectTransform not found.");
+            ProfileModPlugin.Logger.LogError("ModalManager: Shell/Content RectTransform not found.");
             return;
         }
 
@@ -93,7 +93,7 @@ public class ModalManager : MonoBehaviour
     {
         if (prefab == null)
         {
-            ProfileMod.Logger.LogError($"ModalManager.Register: Prefab for {id} is null.");
+            ProfileModPlugin.Logger.LogError($"ModalManager.Register: Prefab for {id} is null.");
             return;
         }
 
@@ -104,19 +104,19 @@ public class ModalManager : MonoBehaviour
     {
         if (string.IsNullOrEmpty(id))
         {
-            ProfileMod.Logger.LogError("ModalManager.Register: id is empty.");
+            ProfileModPlugin.Logger.LogError("ModalManager.Register: id is empty.");
             return;
         }
 
         if (variant == null)
         {
-            ProfileMod.Logger.LogError($"ModalManager.Register: variant for {id} is null.");
+            ProfileModPlugin.Logger.LogError($"ModalManager.Register: variant for {id} is null.");
             return;
         }
 
         if (_registrations.ContainsKey(id))
         {
-            ProfileMod.Logger.LogError($"ModalManager.Register: Modal variant {id} already registered.");
+            ProfileModPlugin.Logger.LogError($"ModalManager.Register: Modal variant {id} already registered.");
             return;
         }
 
@@ -140,13 +140,13 @@ public class ModalManager : MonoBehaviour
         
         if (!_registrations.TryGetValue(id, out var registration))
         {
-            ProfileMod.Logger.LogError($"ModalManager.Show: Modal variant {id} not registered.");
+            ProfileModPlugin.Logger.LogError($"ModalManager.Show: Modal variant {id} not registered.");
             return null;
         }
 
         if (registration.Variant is not TVariant variant)
         {
-            ProfileMod.Logger.LogError($"ModalManager.Show: Modal variant {id} has incompatible type.");
+            ProfileModPlugin.Logger.LogError($"ModalManager.Show: Modal variant {id} has incompatible type.");
             return null;
         }
 
@@ -200,7 +200,7 @@ public class ModalManager : MonoBehaviour
             var prefab = guard.Asset;
             if (prefab == null)
             {
-                ProfileMod.Logger.LogError($"ModalManager.Bind: Prefab for {id} is null.");
+                ProfileModPlugin.Logger.LogError($"ModalManager.Bind: Prefab for {id} is null.");
                 return;
             }
 
@@ -212,7 +212,7 @@ public class ModalManager : MonoBehaviour
             var child = _content.Find(id);
             if (child == null)
             {
-                ProfileMod.Logger.LogError($"ModalManager.Bind: Modal variant {id} not found in Content.");
+                ProfileModPlugin.Logger.LogError($"ModalManager.Bind: Modal variant {id} not found in Content.");
                 return;
             }
 

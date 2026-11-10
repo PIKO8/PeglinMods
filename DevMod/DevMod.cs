@@ -16,11 +16,18 @@ public class DevMod : BaseUnityPlugin, IModInfoHolder
 
   internal new static ManualLogSource Logger;
   
-  public ModInfo ModInfo { get; } = new ModInfo.Content(
-    new ModContentInfo(dev: true, balance: BalanceImpact.OnUse),
-    description: "Dev Mod allows you to unlock balls/relics, get some textures and information from the game.",
-    authors: ["PIKO8"]
-  );
+  public void BuildModInfo(ModInfoBuilder builder)
+  {
+    builder
+      .Authors("PIKO8")
+      .LocalizedDescription(b => b
+        .English("Dev Mod allows you to unlock balls/relics, get some textures and information from the game.")
+        .Russian("Dev Mod позволяет разблокировать шары/реликвии, получать текстуры и информацию из игры.")
+        .Build())
+      .Tag(ModTag.Development)
+      .ProgressionImpact(ProgressionImpact.OnUse)
+      ;
+  }
   
   public static DevMod Instance { get; private set; }
   public static DevModMono Mono { get; private set; }

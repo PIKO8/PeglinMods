@@ -18,7 +18,7 @@ public class ModsListManager : MonoBehaviour
   private CanvasManager _canvasManager = null!;
   private Transform? _content;
 
-  private static readonly ManualLogSource Logger = ProfileMod.Logger;
+  private static readonly ManualLogSource Logger = ProfileModPlugin.Logger;
   
   private ModEntry? _selectedEntry;
   private LeftManager? _leftManager;
@@ -53,7 +53,7 @@ public class ModsListManager : MonoBehaviour
       return;
     }
     
-    var refPrefab = ProfileMod.Instance.Bundle.LoadAsset<GameObject>("Assets/ProfileMod/Prefabs/ModEntry.prefab");
+    var refPrefab = ProfileModPlugin.Instance.Bundle.LoadAsset<GameObject>("Assets/ProfileMod/Prefabs/ModEntry.prefab");
     var isClean = false;
 
     void CleanPrefab()
@@ -89,7 +89,7 @@ public class ModsListManager : MonoBehaviour
     
     private Image _image = null!;
     private MiniLocalizedText _text = null!;
-    private TextMeshProUGUI _description = null!;
+    private MiniLocalizedText _description = null!;
     private readonly Dictionary<string, IRefResource<Sprite>> _sprites = new();
 
 
@@ -113,13 +113,14 @@ public class ModsListManager : MonoBehaviour
       else _text = MiniLocalizedText.AddToGameObject(textObj.gameObject)!;
       var descriptionObj = transform.Find("ColumnCenter/Description");
       if (descriptionObj is null) Logger.LogError("[LeftManager] Description not found");
-      else _description = transform.Find("ColumnCenter/Description").GetComponent<TextMeshProUGUI>();
+      // else _description = transform.Find("ColumnCenter/Description").GetComponent<TextMeshProUGUI>();
+      else _description = MiniLocalizedText.AddToGameObject(descriptionObj.gameObject)!;
     }
 
     public void Active(ModEntry entry)
     {
       var info = entry.Info;
-      if (info.RefIcon is not null)
+      if (info.Icon is not null)
       {
         if (_sprites.TryGetValue(info.Id, out var refResource))
         {
@@ -130,8 +131,8 @@ public class ModsListManager : MonoBehaviour
           Sprite? icon = null;
           try
           {
-            icon = info.RefIcon.Acquire();
-            _sprites.Add(info.Id, info.RefIcon);
+            icon = info.Icon.Acquire();
+            _sprites.Add(info.Id, info.Icon);
             _image.sprite = icon;
           }
           catch (Exception e)
@@ -139,7 +140,7 @@ public class ModsListManager : MonoBehaviour
             Debug.LogException(e);
             _image.sprite = null;
             _image.color = _image.color with { a = 0.1f };
-            if (icon is not null) info.RefIcon.Release();
+            if (icon is not null) info.Icon.Release();
             _sprites.Remove(info.Id);
           }
         }
@@ -149,7 +150,7 @@ public class ModsListManager : MonoBehaviour
         _image.color = _image.color with { a = 0.1f };
       }
       _text.Template = entry.CreateText();
-      _description.text = entry.Info.Description;
+      _description.Template = entry.Info.Description;
       gameObject.SetActive(true);
     }
 

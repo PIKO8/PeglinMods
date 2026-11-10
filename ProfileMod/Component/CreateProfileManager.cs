@@ -26,7 +26,7 @@ public class CreateProfileManager : MonoBehaviour
     var background = transform.Find("Background");
     if (background is null)
     {
-      ProfileMod.Logger.LogError("Can't find background");
+      ProfileModPlugin.Logger.LogError("Can't find background");
       return;
     }
 
@@ -79,7 +79,7 @@ public class CreateProfileManager : MonoBehaviour
         }
         if (createType is null)
         {
-          ProfileMod.Logger.LogError($"Can't add or find component {typeName}");
+          ProfileModPlugin.Logger.LogError($"Can't add or find component {typeName}");
           continue;
         }
         createType.Init();

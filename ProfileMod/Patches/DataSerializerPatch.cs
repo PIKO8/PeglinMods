@@ -22,7 +22,7 @@ public static class DataSerializerPatch
     {
       if (CustomSavePaths.TryGetValue(saveType, out __result))
       {
-        ProfileMod.Logger.LogDebug($"[DataSerializerPatch] GetFilePathPrefix({profileIndex}, {saveType}) -> [{__result}] from cache");
+        ProfileModPlugin.Logger.LogDebug($"[DataSerializerPatch] GetFilePathPrefix({profileIndex}, {saveType}) -> [{__result}] from cache");
         return false;
       }
       var customType = CustomSaveTypes.FromOriginal(saveType);
@@ -31,11 +31,11 @@ public static class DataSerializerPatch
         __result = ProfileFileSystem.GetProfileSavePath(customType, ProfileModApi.Instance.CurrentProfile.Id);
         CustomSavePaths[saveType] = __result;
         CustomSaveTypesFromPath[__result] = customType;
-        ProfileMod.Logger.LogDebug($"[DataSerializerPatch] GetFilePathPrefix({profileIndex}, {saveType}) -> [{__result}] from custom type");
+        ProfileModPlugin.Logger.LogDebug($"[DataSerializerPatch] GetFilePathPrefix({profileIndex}, {saveType}) -> [{__result}] from custom type");
         return false;
       }
     }
-    ProfileMod.Logger.LogDebug($"[DataSerializerPatch] GetFilePathPrefix({profileIndex}, {saveType}) -> vanilla");
+    ProfileModPlugin.Logger.LogDebug($"[DataSerializerPatch] GetFilePathPrefix({profileIndex}, {saveType}) -> vanilla");
     return true;
   }
   

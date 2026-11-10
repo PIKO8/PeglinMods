@@ -43,14 +43,14 @@ public class SaveModDataContainer : SaveObjectData
       SaveTypeCache = CustomSaveTypes.Get(SaveType);
       if (SaveTypeCache == null)
       {
-        ProfileMod.Logger.LogError($"No save type for '{SaveType}'.");
+        ProfileModPlugin.Logger.LogError($"No save type for '{SaveType}'.");
         return;
       }
     }
     var serializer = SaveApi.Instance.GetSerializer(SaveTypeCache);
     if (serializer == null)
     {
-      ProfileMod.Logger.LogError($"No serializer for '{SaveTypeCache}'.");
+      ProfileModPlugin.Logger.LogError($"No serializer for '{SaveTypeCache}'.");
       return;
     }
 

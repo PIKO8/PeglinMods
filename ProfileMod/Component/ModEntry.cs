@@ -12,10 +12,11 @@ public class ModEntry : MonoBehaviour
   public TMP_Text Name { get; protected set; } = null!;
   public TMP_Text Version { get; protected set; } = null!;
   public ModEntryStateController Clickable { get; protected set; } = null!;
-  
+
   public ModInfo Info { get; private set; } = null!;
 
   public event System.Action<ModEntry>? OnClick;
+
   internal void Init(ModInfo info)
   {
     Info = info;
@@ -29,7 +30,7 @@ public class ModEntry : MonoBehaviour
     Clickable = transform.Find("Clickable")!.gameObject.AddComponent<ModEntryStateController>();
     Clickable.backgroundImage = transform.Find("Background")!.GetComponent<Image>();
     Clickable.OnTabSelected += () => OnClick?.Invoke(this);
-    
+
     Name.text = info.Name;
     Version.text = info.Version.ToString();
   }
@@ -46,25 +47,33 @@ public class ModEntry : MonoBehaviour
     sb.AppendLine($"<noparse id=profilemod.modlist.entry.id>Id</noparse>: {info.Id}");
     sb.AppendLine($"<noparse id=profilemod.modlist.entry.name>Name</noparse>: {info.Name}");
     sb.AppendLine($"<noparse id=profilemod.modlist.entry.version>Version</noparse>: {info.Version}");
-    if (info is ModInfo.Content content)
+
+    if (info.Kind == ModKind.Content)
     {
-      switch (content.Authors.Length)
+      switch (info.Authors.Count)
       {
         case 0: break;
-        case 1: sb.AppendLine($"<noparse id=profilemod.modlist.entry.author>Author</noparse>: {content.Authors[0]}"); break;
-        default: sb.AppendLine($"<noparse id=profilemod.modlist.entry.authors>Authors</noparse>: {string.Join(", ", content.Authors)}"); break;
+        case 1: sb.AppendLine($"<noparse id=profilemod.modlist.entry.author>Author</noparse>: {info.Authors[0]}"); break;
+        default: sb.AppendLine($"<noparse id=profilemod.modlist.entry.authors>Authors</noparse>: {string.Join(", ", info.Authors)}"); break;
+      }
+      
+      var tags = info.ContentInfo.GetLocalizedTags();
+      switch (tags.Length)
+      {
+        case 0: break;
+        case 1:
+          sb.AppendLine($"<noparse id=profilemod.modlist.entry.tags>Tag</noparse>: {tags[0]}"); break;
+        default:
+          sb.AppendLine($"<noparse id=profilemod.modlist.entry.tags>Tags</noparse>: {string.Join(", ", tags)}"); break;
       }
 
-      var contentInfo = content.ContentInfo.ToStringArrayLocalized();
-      switch (contentInfo.Length)
-      {
-        case 0: break;
-        case 1: sb.AppendLine($"<noparse id=profilemod.modlist.entry.content_marker>Content Marker</noparse>: {contentInfo[0]}"); break;
-        default: sb.AppendLine($"<noparse id=profilemod.modlist.entry.content_markers>Content Markers</noparse>: {string.Join(", ", contentInfo)}"); break;
-      }
-      var cheat = content.ContentInfo.Balance.ToDisplayLocalizedName();
-      sb.AppendLine($"<noparse id=profilemod.modinfo.cheat.label>Cheat</noparse>: {cheat}");
+      var progression = info.ContentInfo.Progression.ToDisplayLocalizedName();
+      sb.AppendLine($"<noparse id=profilemod.modinfo.progression.label>Progression</noparse>: {progression}");
+
+      var difficulty = info.ContentInfo.Difficulty.ToDisplayLocalizedName();
+      sb.AppendLine($"<noparse id=profilemod.modinfo.difficulty.label>Difficulty</noparse>: {difficulty}");
     }
+
     return sb.ToString();
   }
 }

@@ -2,9 +2,11 @@
 using System.Collections.Generic;
 using System.IO;
 using JetBrains.Annotations;
+using ProfileMod.Api.Info;
 using ProfileMod.Api.Profile;
 using ProfileMod.Component;
 using ProfileMod.Component.Entry;
+using ProfileMod.Internal;
 using ProfileMod.Systems;
 using ProfileMod.Systems.SaveProfile;
 using UnityEngine.Device;
@@ -23,6 +25,40 @@ public static class ProfileModApi
     remove => Instance.OnProfileLoaded -= value;
   }
   public static IReadOnlyDictionary<string, IReadOnlyProfile>? Profiles => Instance.Profiles;
+
+  public static bool IsBeta => true;
+  
+  /// <summary>
+  /// Registers a mod info provider factory for the specified plugin GUID.
+  /// The factory may return either <see cref="ProfileMod.Api.Info.ModInfo"/>
+  /// or <see cref="ProfileMod.Api.Info.IModInfoHolder"/> as <see cref="object"/>.
+  /// </summary>
+  /// <param name="pluginGuid">GUID of the BepInEx plugin.</param>
+  /// <param name="infoProviderFactory">Factory that creates the mod info provider.</param>
+  public static void RegisterModInfo(string pluginGuid, Func<object> infoProviderFactory)
+  {
+    if (string.IsNullOrWhiteSpace(pluginGuid))
+      return;
+
+    object? infoProvider = null;
+    try
+    {
+      infoProvider = infoProviderFactory();
+    }
+    catch (Exception e)
+    {
+      ProfileModPlugin.Logger.LogError(e);
+    }
+
+    Func<ModMetadata, ModInfo>? factory = infoProvider switch
+    {
+      IModInfoHolder holder => holder.BuildModInfo,
+      ModInfo info => _ => info,
+      _ => null
+    };
+    if (factory == null) return;
+    InternalModsApi.RegisteredInfoProviders[pluginGuid] = factory;
+  }
 }
 
 public class ProfileModApiImpl
@@ -38,7 +74,7 @@ public class ProfileModApiImpl
     get
     {
       if (_profiles != null) return _profiles;
-      ProfileMod.Logger.LogError("ProfileModApi.Profiles is not initialized");
+      ProfileModPlugin.Logger.LogError("ProfileModApi.Profiles is not initialized");
       return null;
     }
   }
@@ -77,7 +113,7 @@ public class ProfileModApiImpl
     }
     catch (Exception e)
     {
-      ProfileMod.Logger.LogError(e);
+      ProfileModPlugin.Logger.LogError(e);
     }
   }
   
@@ -85,15 +121,15 @@ public class ProfileModApiImpl
   {
     if (_profiles == null)
     {
-      ProfileMod.Logger.LogError("ProfileModApi.Profiles is not initialized");
+      ProfileModPlugin.Logger.LogError("ProfileModApi.Profiles is not initialized");
       return;
     }
     if (!_profiles.TryAdd(profile.Id, profile))
     {
-      ProfileMod.Logger.LogError($"Profile '{profile.Id}' already exists");
+      ProfileModPlugin.Logger.LogError($"Profile '{profile.Id}' already exists");
       return;
     }
-    ProfileMod.Logger.LogInfo($"New profile '{profile.Id}' created");
+    ProfileModPlugin.Logger.LogInfo($"New profile '{profile.Id}' created");
   }
   #endregion
 

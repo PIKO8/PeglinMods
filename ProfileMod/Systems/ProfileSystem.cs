@@ -73,7 +73,7 @@ public static class ProfileSystem
     {
       var old = Path.Combine(profileFolder, "profile.json.old");
       File.Move(path, old);
-      ProfileMod.Logger.LogWarning($"Profile '{profileFolder}' already exists. Old profile saved to '{old}'");
+      ProfileModPlugin.Logger.LogWarning($"Profile '{profileFolder}' already exists. Old profile saved to '{old}'");
     }
     File.WriteAllText(path, json);
   }
@@ -83,7 +83,7 @@ public static class ProfileSystem
     var path = Path.Combine(profileFolder, "profile.json");
     if (!File.Exists(path))
     {
-      ProfileMod.Logger.LogWarning($"Profile '{profileFolder}' does not exist");
+      ProfileModPlugin.Logger.LogWarning($"Profile '{profileFolder}' does not exist");
       return null;
     }
     string json = File.ReadAllText(path);
@@ -93,8 +93,8 @@ public static class ProfileSystem
     }
     catch (JsonSerializationException e)
     {
-      ProfileMod.Logger.LogError($"Failed to deserialize '{path}'. Error:");
-      ProfileMod.Logger.LogError(e);
+      ProfileModPlugin.Logger.LogError($"Failed to deserialize '{path}'. Error:");
+      ProfileModPlugin.Logger.LogError(e);
       return null;
     }
   }
@@ -111,15 +111,15 @@ public static class ProfileSystem
         var profile = save.LoadProfile();
         if (!folder.EndsWith(profile.Id))
         {
-          ProfileMod.Logger.LogWarning($"Profile '{folder}' does not match its id '{profile.Id}'");
+          ProfileModPlugin.Logger.LogWarning($"Profile '{folder}' does not match its id '{profile.Id}'");
           continue;
         }
         profiles.Add(profile.Id, profile);
       }
       catch (Exception e)
       {
-        ProfileMod.Logger.LogError($"Failed to load profile '{folder}'. Error:");
-        ProfileMod.Logger.LogError(e);
+        ProfileModPlugin.Logger.LogError($"Failed to load profile '{folder}'. Error:");
+        ProfileModPlugin.Logger.LogError(e);
       }
     }
     return profiles;

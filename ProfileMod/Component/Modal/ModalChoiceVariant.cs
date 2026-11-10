@@ -98,6 +98,13 @@ public static class ModalChoiceExtensions
 {
   public static ModalBuilder<ModalChoiceVariant> BuilderChoice(this ModalManager manager) => manager.Builder<ModalChoiceVariant>("Choice");
   
+  public static ModalBuilder<ModalChoiceVariant> Localized(this ModalBuilder<ModalChoiceVariant> builder, string locKey)
+    => builder.Configure(variant => 
+      variant
+        .SetHeading(MiniLocalizedText.BuildPlaceholder($"{locKey}.heading", locKey))
+        .SetMessage(MiniLocalizedText.BuildPlaceholder($"{locKey}.message", locKey))
+    );
+  
   public static ModalBuilder<ModalChoiceVariant> Heading(this ModalBuilder<ModalChoiceVariant> builder, string text, string? locKey = null, params object?[] args)
     => builder.Configure(variant => variant.SetHeading(text, locKey, args));
 

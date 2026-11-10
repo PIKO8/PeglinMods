@@ -73,7 +73,7 @@ public static class ModDataSerializerExtensions
     }
     catch (Exception ex)
     {
-      ProfileMod.Logger.LogWarning(
+      ProfileModPlugin.Logger.LogWarning(
         $"Failed to load mod data '{key}' ({container.TypeName} as {ModDataContainer.GetKey<T>()}): {ex.Message}");
 
       return default;
@@ -108,7 +108,7 @@ public static class ModDataSerializerExtensions
     }
     catch (Exception ex)
     {
-      ProfileMod.Logger.LogWarning(
+      ProfileModPlugin.Logger.LogWarning(
         $"Failed to load mod data '{key}' ({container.TypeName}): {ex.Message}");
 
       value = default;

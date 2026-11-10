@@ -65,8 +65,12 @@ public class ModalDoneVariant : ModalVariant<ModalDoneVariant>
 public static class ModalDoneExtensions
 {
   public static ModalBuilder<ModalDoneVariant> BuilderDone(this ModalManager manager) => manager.Builder<ModalDoneVariant>("Done");
-  
-  
+  public static ModalBuilder<ModalDoneVariant> Localized(this ModalBuilder<ModalDoneVariant> builder, string locKey)
+    => builder.Configure(variant => 
+      variant
+        .SetHeading(MiniLocalizedText.BuildPlaceholder($"{locKey}.heading", locKey))
+        .SetMessage(MiniLocalizedText.BuildPlaceholder($"{locKey}.message", locKey))
+    );
   public static ModalBuilder<ModalDoneVariant> Heading(this ModalBuilder<ModalDoneVariant> builder, string text, string? locKey = null, params object?[] args)
     => builder.Configure(variant => variant.SetHeading(text, locKey, args));
 

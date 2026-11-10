@@ -26,11 +26,19 @@ public class TestLibMod : BaseUnityPlugin, IContentPlugin
   internal static Registration Reg => Instance.Registration;
   public Registration Registration { get; private set; }
 
-  public ModInfo ModInfo { get; } = new ModInfo.Content(
-    new ModContentInfo(content: true, balance: BalanceImpact.OnUse),
-    description: "A Test Mod that adds relics to test the capabilities of ContentLib",
-    authors: ["PIKO8"]
-  );
+  public void BuildModInfo(ModInfoBuilder builder)
+  {
+    builder
+      .Authors("PIKO8")
+      .LocalizedDescription(b => b
+        .English("A Test Mod that adds relics to test the capabilities of ContentLib")
+        .Russian("Тестовая модификация, добавляющая реликвии для тестирования возможностей ContentLib")
+        .Build())
+      .Tag(ModTag.Content)
+      .ProgressionImpact(ProgressionImpact.OnUse)
+      .DifficultyImpact(DifficultyImpact.Easier)
+      ;
+  }
 
   public string FolderPath { get; private set; }
   public string AssetsFolder { get; private set; }

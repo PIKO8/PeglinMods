@@ -4,8 +4,8 @@ using System.IO;
 using System.Linq;
 using BepInEx;
 using BepInEx.Bootstrap;
-using JetBrains.Annotations;
 using ProfileMod.Api.Info;
+using ProfileMod.Api.MiniLang;
 using ProfileMod.Utils;
 using UnityEngine;
 
@@ -14,30 +14,80 @@ namespace ProfileMod.Internal;
 internal class InternalModsApi
 {
   public static InternalModsApi Instance { get; } = new();
-  
+
   public IReadOnlyCollection<ModInfo> Mods { get; private set; } = null!;
   public IReadOnlyDictionary<string, ModInfo> ModsById { get; private set; } = null!;
   public ModContentInfo GlobalContent { get; private set; }
+
+  public static readonly Dictionary<string, Func<ModMetadata, ModInfo>> RegisteredInfoProviders = new(StringComparer.Ordinal)
+  {
+    ["com.sinai.unityexplorer"] = metadata => ModInfoBuilder.For(metadata)
+      .LocalizedDescription(
+        builder => builder
+          .English("An in-game developer tool for inspecting, debugging, and manipulating Unity games and environments in real time.")
+          .Russian("Внутриигровой инструмент разработчика для инспектирования, отладки и изменения Unity-игр в режиме реального времени.")
+          .Build()
+      )
+      .Authors("Sinai")
+      .Tags(ModTag.Utility, ModTag.Development)
+      .ProgressionImpact(ProgressionImpact.Potential)
+      .Build(),
+    
+    ["peglin.core.Core"] = metadata => ModInfoBuilder.For(metadata)
+      .LocalizedDescription(
+        builder => builder
+          .English("A core plugin that simply sets a flag to let the base game know that mods are enabled.")
+          .Russian("Базовый плагин, который просто устанавливает флаг, сообщающий игре об активации модов.")
+          .Build()
+      )
+      .Authors("PeglinCore")
+      .Tags(ModTag.Utility)
+      .ProgressionImpact(ProgressionImpact.None)
+      .Build()
+  };
+
+
   internal void Init()
   {
     var plugins = Chainloader.PluginInfos;
     var mods = new List<ModInfo>();
+
     foreach (var (_, plugin) in plugins)
     {
+      var metadata = CreateMetadata(plugin);
       string? unknownDesc = null;
-      // ReSharper disable once SuspiciousTypeConversion.Global
+
       if (plugin.Instance is IModInfoHolder holder)
       {
         try
         {
-          var info = holder.ModInfo;
-          info.Init(plugin);
-          mods.Add(info);
+          var info = holder.BuildModInfo(metadata);
+          mods.Add(ApplyDefaultIcon(info, metadata));
+          continue;
         }
         catch (Exception e)
         {
-          ProfileMod.Logger.LogError(e);
+          ProfileModPlugin.Logger.LogError(e);
           unknownDesc = "Failed to read info.";
+        }
+      }
+      else if (RegisteredInfoProviders.TryGetValue(plugin.Metadata.GUID, out var providerFactory) && providerFactory != null)
+      {
+        try
+        {
+          var provided = providerFactory(metadata);
+          if (provided != null)
+          {
+            mods.Add(provided);
+            continue;
+          }
+          
+          unknownDesc = "Registered info provider returned null.";
+        }
+        catch (Exception e)
+        {
+          ProfileModPlugin.Logger.LogError(e);
+          unknownDesc = "Failed to read registered info.";
         }
       }
       else
@@ -45,32 +95,64 @@ internal class InternalModsApi
         unknownDesc = "Basic BepInEx plugin.";
       }
 
-      if (unknownDesc != null)
-      {
-        var refIcon = RefCountedResource(plugin);
-        var unknownInfo = new ModInfo.Unknown(unknownDesc, refIcon);
-        unknownInfo.Init(plugin);
-        mods.Add(unknownInfo);
-      }
+      var unknownInfo = ModInfo.CreateUnknown(metadata, unknownDesc, null);
+      mods.Add(ApplyDefaultIcon(unknownInfo, metadata));
     }
+
     Mods = mods;
     ModsById = mods.ToDictionary(x => x.Id);
     GlobalContent = mods.Aggregate(new ModContentInfo(), (acc, mod) => acc.Merge(mod.ContentInfo));
-    
-    ProfileMod.Logger.LogInfo("Found mods:");
+
+    ProfileModPlugin.Logger.LogInfo("Found mods:");
+
     foreach (var mod in mods)
     {
-      var message = $"  - {(mod is ModInfo.Unknown unknown ? $"Unknown({unknown.Description})" : "Content")} Id: {mod.Id}, Name: {mod.Name}, v{mod.Version};";
-      ProfileMod.Logger.LogInfo(message);
+      var message =
+        $"  - {mod.Kind} Id: {mod.Id}, Name: {mod.Name}, v{mod.Version}; " +
+        $"Tags: {string.Join(", ", mod.ContentInfo.ToStringArray())}, " +
+        $"Progression: {mod.ContentInfo.Progression}, " +
+        $"Difficulty: {mod.ContentInfo.Difficulty}";
+
+      ProfileModPlugin.Logger.LogInfo(message);
     }
-    ProfileMod.Logger.LogInfo($"Found {mods.Count} mods.");
+
+    ProfileModPlugin.Logger.LogInfo($"Found {mods.Count} mods.");
   }
 
-  public static RefCountedResource<Sprite>? RefCountedResource(PluginInfo plugin)
+  private static ModMetadata CreateMetadata(PluginInfo plugin)
   {
-    string? pluginDir = Path.GetDirectoryName(plugin.Location);
-    if (string.IsNullOrEmpty(pluginDir)) return null;
-    var iconPath = Path.Combine(pluginDir, "icon.png");
-    return File.Exists(iconPath) ? Utils.RefCountedResource.LoadSprite(iconPath).sprite : null;
+    string? directory = null;
+
+    if (!string.IsNullOrEmpty(plugin.Location))
+      directory = Path.GetDirectoryName(plugin.Location);
+
+    return new ModMetadata(
+      plugin.Metadata.GUID,
+      plugin.Metadata.Name,
+      plugin.Metadata.Version,
+      plugin.Location,
+      directory
+    );
+  }
+
+  private static ModInfo ApplyDefaultIcon(ModInfo info, ModMetadata metadata)
+  {
+    if (info.Icon == null)
+      info.Icon = TryLoadIcon(metadata.Directory);
+
+    return info;
+  }
+
+  private static IRefResource<Sprite>? TryLoadIcon(string? directory)
+  {
+    if (string.IsNullOrEmpty(directory))
+      return null;
+
+    var iconPath = Path.Combine(directory, "icon.png");
+
+    if (!File.Exists(iconPath))
+      return null;
+
+    return Utils.RefCountedResource.LoadSprite(iconPath).sprite;
   }
 }

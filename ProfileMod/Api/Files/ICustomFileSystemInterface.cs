@@ -38,7 +38,7 @@ public class StandardCustomFileSystemInterface(string profileId) : ICustomFileSy
   {
     var filepath = Path(type);
     var backupFilepath = type.Backup == null ? filepath + ".bak" : Path(type.Backup);
-    ProfileMod.Logger.LogInfo($"Backup file for '{filepath}' called");
+    ProfileModPlugin.Logger.LogInfo($"Backup file for '{filepath}' called");
     File.Copy(filepath, backupFilepath, true);
   }
 
@@ -52,7 +52,7 @@ public class StandardCustomFileSystemInterface(string profileId) : ICustomFileSy
     }
     else
     {
-      ProfileMod.Logger.LogWarning($"Found no backup for '{filepath}'. We're forced to delete the base file and start over");
+      ProfileModPlugin.Logger.LogWarning($"Found no backup for '{filepath}'. We're forced to delete the base file and start over");
       File.Delete(filepath);
     }
   }

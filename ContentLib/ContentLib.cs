@@ -11,6 +11,7 @@ using ContentLib.Patches;
 using ContentLib.Patches.StatusEffects;
 using HarmonyLib;
 using ProfileMod;
+using ProfileMod.Api;
 using ProfileMod.Api.Info;
 using ProfileMod.Api.Profile;
 using ToolBox.Serialization;
@@ -23,11 +24,19 @@ public class ContentLib : BaseUnityPlugin, IModInfoHolder
 {
   internal new static ManualLogSource Logger { get; private set; }
   
-  public ModInfo ModInfo { get; } = new ModInfo.Content(
-    new ModContentInfo(content: true, lib: true, util: true),
-    description: "Content Lib provides convenient addition of content.",
-    authors: ["PIKO8"]
-  );
+  public void BuildModInfo(ModInfoBuilder builder)
+  {
+    builder
+      .Authors("PIKO8")
+      .LocalizedDescription(b => b
+        .English("Content Lib provides convenient addition of content.")
+        .Russian("Content Lib обеспечивает удобное добавление контента.")
+        .Build())
+      .Tags(ModTag.Library, ModTag.Content, ModTag.Utility) 
+      ;
+  }
+
+
   
   internal static ContentLib Instance { get; private set; }
 
@@ -66,9 +75,9 @@ public class ContentLib : BaseUnityPlugin, IModInfoHolder
     {
       var instance = info.Instance;
       if (instance is not IContentPlugin content) continue;
-      if (content.ModInfo is not ModInfo.Content { ContentInfo: { Content: true } })
+      if (ModsApi.Instance.ModsById.TryGetValue(info.Metadata.GUID, out var mod) && mod.ContentInfo.Has(ModTag.Content))
       {
-        Logger.LogError($"Plugin {info.Metadata.GUID} is not marked as content");
+        Logger.LogError($"Plugin '{info.Metadata.GUID}' is not marked as content");
       }
       Logger.LogInfo($"Registering content from {info.Metadata.GUID}");
       try

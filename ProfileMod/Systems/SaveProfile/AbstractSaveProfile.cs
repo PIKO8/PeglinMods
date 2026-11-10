@@ -30,11 +30,11 @@ public abstract class AbstractSaveProfile(Key typeKey): IJsonWriter<AbstractSave
     if (keyStr != null && Types.TryGetValue(Key.FromString(keyStr), out var factory))
     {
       var profile = factory(jo);
-      if (profile == null) ProfileMod.Logger.LogError($"Failed to parse profile type: {keyStr}");
+      if (profile == null) ProfileModPlugin.Logger.LogError($"Failed to parse profile type: {keyStr}");
       return profile;
     }
     // throw new JsonSerializationException($"Unknown profile type: {keyStr}");
-    ProfileMod.Logger.LogWarning($"Unknown profile type: {keyStr}");
+    ProfileModPlugin.Logger.LogWarning($"Unknown profile type: {keyStr}");
     return null;
   }
 
@@ -62,7 +62,7 @@ public abstract class AbstractSaveProfile(Key typeKey): IJsonWriter<AbstractSave
     {
       if (Types.ContainsKey(key))
       {
-        ProfileMod.Logger.LogWarning($"Overriding profile type {key}");
+        ProfileModPlugin.Logger.LogWarning($"Overriding profile type {key}");
       }
       Types[key] = func;
     });

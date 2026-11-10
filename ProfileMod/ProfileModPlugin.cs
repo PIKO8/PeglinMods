@@ -19,17 +19,26 @@ using UnityEngine.SceneManagement;
 namespace ProfileMod;
 
 [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
-public class ProfileMod : BaseUnityPlugin, IModInfoHolder
+public class ProfileModPlugin : BaseUnityPlugin, IModInfoHolder
 {
-  public ModInfo ModInfo { get; } = new ModInfo.Content(
-    new ModContentInfo(lib: true, util: true),
-    description: "Profile Mode allows you to create different saves with different mods using different profiles.",
-    authors: ["PIKO8"]
-  );
+  // public ModInfo ModInfo { get; } = new ModInfo.Content(
+  //   new ModContentInfo(lib: true, util: true),
+  //   description: "Profile Mode allows you to create different saves with different mods using different profiles.",
+  //   authors: ["PIKO8"]
+  // );
 
-
+  public void BuildModInfo(ModInfoBuilder builder)
+  {
+    builder
+      .Authors("PIKO8")
+      .LocalizedDescription(b => b
+        .English("Profile Mode allows you to create different saves with different mods using different profiles.")
+        .Russian("Profile Mode позволяет создавать различные сохранения с разными модами, используя отдельные профили.")
+        .Build())
+      .Tags(ModTag.Library, ModTag.Utility);
+  }
   internal new static ManualLogSource Logger { get; private set; } = null!;
-  internal static ProfileMod Instance { get; private set; } = null!;
+  internal static ProfileModPlugin Instance { get; private set; } = null!;
 
   public static ProfileModApiImpl Api => ProfileModApi.Instance;
   internal string? FolderPath { get; private set; }

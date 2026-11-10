@@ -25,7 +25,7 @@ public static class ProfileFileSystem
       var customFileSystem = new StandardCustomFileSystemInterface(profile.Id);
       field.SetValue(null, new FileSystemInterfaceFromCustom(customFileSystem));
       SaveApi.Instance.Init(customFileSystem);
-      ProfileMod.Logger.LogInfo($"FileSystem switched to profile: {profile.Id}");
+      ProfileModPlugin.Logger.LogInfo($"FileSystem switched to profile: {profile.Id}");
     }
   }
   
@@ -46,7 +46,7 @@ public static class ProfileFileSystem
     var profileId = ProfileModApi.Instance.CurrentProfile?.Id;
     if (profileId == null)
     {
-      ProfileMod.Logger.LogError("ProfileId is null");
+      ProfileModPlugin.Logger.LogError("ProfileId is null");
       return null;
     }
     return GetProfileSavePath(type, profileId);

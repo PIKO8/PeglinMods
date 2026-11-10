@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using BepInEx.Logging;
+using ProfileMod.Api.Info;
 using ProfileMod.Api.MiniLang;
 using ProfileMod.Api.Profile;
 using ProfileMod.Component.Modal;
@@ -17,7 +18,7 @@ namespace ProfileMod.Component;
 
 public class CanvasManager : MonoBehaviour
 {
-  private static readonly ManualLogSource Logger = ProfileMod.Logger;
+  private static readonly ManualLogSource Logger = ProfileModPlugin.Logger;
   public static CanvasManager Instance { get; private set; } 
   public void Awake()
   {
@@ -238,7 +239,7 @@ public class CanvasManager : MonoBehaviour
       return;
     }
 
-    var refPrefab = ProfileMod.Instance.Bundle.LoadAsset<GameObject>("Assets/ProfileMod/Prefabs/ProfileEntryPrefab.prefab");
+    var refPrefab = ProfileModPlugin.Instance.Bundle.LoadAsset<GameObject>("Assets/ProfileMod/Prefabs/ProfileEntryPrefab.prefab");
     var isClean = false;
     void ClearPrefab()
     {
@@ -252,7 +253,7 @@ public class CanvasManager : MonoBehaviour
     var pe = prefab.AddComponent<ProfileEntry>();
     pe.Init();
 
-    var vanillaSprite = ProfileMod.Instance.Bundle.LoadAsset<Sprite>("Assets/ProfileMod/Sprites/Vanilla.png");
+    var vanillaSprite = ProfileModPlugin.Instance.Bundle.LoadAsset<Sprite>("Assets/ProfileMod/Sprites/Vanilla.png");
 
     _contentList = contentList.transform;
     _prefab = prefab;
@@ -317,8 +318,8 @@ public class CanvasManager : MonoBehaviour
     }
     catch (Exception e)
     {
-      ProfileMod.Logger.LogError("Info error for profile '" + profile.Type + "'.");
-      ProfileMod.Logger.LogError(e);
+      ProfileModPlugin.Logger.LogError("Info error for profile '" + profile.Type + "'.");
+      ProfileModPlugin.Logger.LogError(e);
       ModalManager.Instance
         .BuilderDone()
         .Heading("Info error for profile '" + profile.Type + "'")
@@ -330,19 +331,25 @@ public class CanvasManager : MonoBehaviour
 
   private void VanillaPlayButtonClicked(IReadOnlyProfile profile)
   {
-    if (InternalModsApi.Instance.GlobalContent.Content)
+    if (ProfileModApi.IsBeta)
+    {
+      _modalManager
+        ?.BuilderDone()
+        .Localized("profilemod.vanillaplaybutton.beta")
+        .OnDone(() => ModalManager.Hide())
+        .Show()
+        ;
+    }
+    else if (InternalModsApi.Instance.GlobalContent.Has(ModTag.Content))
     {
       _modalManager
         ?.BuilderChoice()
-        // RU: Вы уверены?
-        .Heading("Are you sure?")
-        // RU: Установлены моды добавляющие контент. Запуск ванильного сохранения может привести к ошибкам при игре без модов. Вы уверены, что хотите продолжить?
-        .Message("Mods that add content are installed. Loading a vanilla save may cause errors when playing without mods. Are you sure you want to continue?")
+        .Localized("profilemod.vanillaplaybutton.content")
         .OnCancel(() => ModalManager.Hide())
         .OnConfirm(() => PlayButtonClicked(profile))
         .Configure(v => v.SetConfirmLabel("Confirm"))
         .Show();
-    }
+    } 
     else
     {
       PlayButtonClicked(profile);

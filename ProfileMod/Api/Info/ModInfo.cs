@@ -1,67 +1,120 @@
 using System;
 using System.Collections.Generic;
-using BepInEx;
-using ProfileMod.Internal;
+using System.Linq;
 using ProfileMod.Utils;
 using UnityEngine;
 
 namespace ProfileMod.Api.Info;
 
-public abstract class ModInfo(ModInfo.TypeInfo type)
+/// <summary>
+/// Represents final information about a loaded mod.
+/// </summary>
+public sealed class ModInfo
 {
-  public TypeInfo Type { get; } = type;
-  public enum TypeInfo : byte
-  {
-    Content, Unknown
-  }
-  
-  public string Id { get; internal set; } = null!;
-  public string Name { get; internal set; } = null!;
-  public Version Version { get; internal set; } = null!;
-  public abstract IRefResource<Sprite>? RefIcon { get; }
-  
-  public abstract ModContentInfo ContentInfo { get; }
-  public abstract string Description { get; }
+  public static readonly ModContentInfo UnknownContentInfo = new(
+    ModTag.Content | ModTag.Utility | ModTag.Library | ModTag.Development | ModTag.QoL,
+    ProgressionImpact.Passive,
+    DifficultyImpact.None
+  );
 
-  
-  internal void Init(PluginInfo pluginInfo)
-  {
-    Id = pluginInfo.Metadata.GUID;
-    Name = pluginInfo.Metadata.Name;
-    Version = pluginInfo.Metadata.Version;
-  }
-  
-  public sealed class Content(
+  internal ModInfo(
+    ModKind kind,
+    ModMetadata metadata,
     ModContentInfo contentInfo,
-    string description = "",
-    string[]? authors = null,
-    // string[]? dependencies = null,
-    // string[]? optionalDependencies = null,
-    // string[]? incompatibleWith = null,
-    IModContentInterface? contentInterface = null,
-    IRefResource<Sprite>? icon = null
-  ) : ModInfo(TypeInfo.Content)
+    string description,
+    IReadOnlyList<string> authors,
+    IModContentInterface? contentInterface,
+    IRefResource<Sprite>? icon)
   {
-    public override ModContentInfo ContentInfo { get; } = contentInfo;
-    public override string Description { get; } = description;
-    public override IRefResource<Sprite>? RefIcon => icon;
-    public string[] Authors { get; } = authors ?? [];
-    // public string[] Dependencies { get; } = dependencies ?? [];
-    // public string[] OptionalDependencies { get; } = optionalDependencies ?? [];
-    // public string[] IncompatibleWith { get; } = incompatibleWith ?? [];
-  
-    public IModContentInterface ContentInterface { get; } = contentInterface ?? EmptyContentInterface.Instance;
+    Kind = kind;
+    Id = metadata.Id;
+    Name = metadata.Name;
+    Version = metadata.Version;
+    ContentInfo = contentInfo;
+    Description = description;
+    Authors = authors;
+    ContentInterface = contentInterface;
+    Icon = icon;
   }
 
-  public sealed class Unknown(
-    string description = "", 
-    IRefResource<Sprite>? icon = null
-  ) : ModInfo(TypeInfo.Unknown)
+  /// <summary>
+  /// Gets the kind of mod info.
+  /// </summary>
+  public ModKind Kind { get; }
+
+  /// <summary>
+  /// Gets the unique plugin GUID.
+  /// </summary>
+  public string Id { get; }
+
+  /// <summary>
+  /// Gets the human-readable plugin name.
+  /// </summary>
+  public string Name { get; }
+
+  /// <summary>
+  /// Gets the plugin version.
+  /// </summary>
+  public Version Version { get; }
+
+  /// <summary>
+  /// Gets content categories and gameplay impact information.
+  /// </summary>
+  public ModContentInfo ContentInfo { get; }
+
+  /// <summary>
+  /// Gets the human-readable description shown in the ProfileMod UI.
+  /// </summary>
+  public string Description { get; }
+
+  /// <summary>
+  /// Gets the list of mod authors.
+  /// </summary>
+  public IReadOnlyList<string> Authors { get; }
+
+  /// <summary>
+  /// Gets the content interface exposed by the mod.
+  /// </summary>
+  public IModContentInterface? ContentInterface { get; }
+
+  /// <summary>
+  /// Gets the mod icon.
+  /// </summary>
+  public IRefResource<Sprite>? Icon { get; internal set; }
+
+
+  public static ModInfo CreateContent(
+    ModMetadata metadata,
+    ModContentInfo contentInfo,
+    string description,
+    IReadOnlyCollection<string> authors,
+    IModContentInterface? contentInterface,
+    IRefResource<Sprite>? icon)
   {
-    public static ModContentInfo UnknownContentInfo = new(true, true, true, true, true, BalanceImpact.Passive);
-    public override ModContentInfo ContentInfo => UnknownContentInfo;
-    public override string Description => description;
-    public override IRefResource<Sprite>? RefIcon => icon;
+    return new ModInfo(
+      ModKind.Content,
+      metadata,
+      contentInfo,
+      description,
+      authors.ToArray(),
+      contentInterface ?? EmptyContentInterface.Instance,
+      icon
+    );
   }
 
+  internal static ModInfo CreateUnknown(
+    ModMetadata metadata,
+    string description,
+    IRefResource<Sprite>? icon)
+  {
+    return new ModInfo(
+      ModKind.Unknown,
+      metadata,
+      UnknownContentInfo,
+      description,
+      Array.Empty<string>(),
+      EmptyContentInterface.Instance,
+      icon
+    );
+  }
 }

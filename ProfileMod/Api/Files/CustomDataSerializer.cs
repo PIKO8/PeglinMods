@@ -94,20 +94,20 @@ public class CustomDataSerializer(
   {
     if (depth > 2)
     {
-      ProfileMod.Logger.LogError($"LoadFile 4 called recursively. Break! Not load '{Type.File}'.");
+      ProfileModPlugin.Logger.LogError($"LoadFile 4 called recursively. Break! Not load '{Type.File}'.");
       return;
     }
     byte[] bytes1 = [];
     FileInterface.LoadFile(Type, ref bytes1);
     try
     {
-      ProfileMod.Logger.LogInfo($"DataSerializer: Loading file of type {Type}");
-      ProfileMod.Logger.LogInfo($"DataSerializer: Loading bytes of size {bytes1.Length}");
+      ProfileModPlugin.Logger.LogInfo($"DataSerializer: Loading file of type {Type}");
+      ProfileModPlugin.Logger.LogInfo($"DataSerializer: Loading bytes of size {bytes1.Length}");
       Data = SerializationUtility.DeserializeValue<Dictionary<string, ISerializable>>(bytes1, DataFormat.Binary) ?? new Dictionary<string, ISerializable>(InitialSize);
     }
     catch (Exception ex1)
     {
-      ProfileMod.Logger.LogWarning(ex1.Message);
+      ProfileModPlugin.Logger.LogWarning(ex1.Message);
       switch (Type.Original)
       {
         case DataSerializer.SaveType.BASE:
@@ -119,7 +119,7 @@ public class CustomDataSerializer(
       }
       if (Type.Backup != null)
       {
-        ProfileMod.Logger.LogWarning($"File {Type.File} corrupted. Trying to restore from backup file {Type.Backup.File}");
+        ProfileModPlugin.Logger.LogWarning($"File {Type.File} corrupted. Trying to restore from backup file {Type.Backup.File}");
         try
         {
           byte[] bytes2 = [];
@@ -130,14 +130,14 @@ public class CustomDataSerializer(
         }
         catch (Exception ex2)
         {
-          ProfileMod.Logger.LogWarning(ex2.Message);
-          ProfileMod.Logger.LogWarning($"Backup '{Type.Backup.File}' also corrupted!");
+          ProfileModPlugin.Logger.LogWarning(ex2.Message);
+          ProfileModPlugin.Logger.LogWarning($"Backup '{Type.Backup.File}' also corrupted!");
         }
       }
       else
       {
-        ProfileMod.Logger.LogError($"File '{Type.File}' corrupted!");
-        ProfileMod.Logger.LogWarning($"No backup file found for '{Type.File}'. We're forced to delete the base file.");
+        ProfileModPlugin.Logger.LogError($"File '{Type.File}' corrupted!");
+        ProfileModPlugin.Logger.LogWarning($"No backup file found for '{Type.File}'. We're forced to delete the base file.");
         FileInterface.DeleteFile(Type);
         LoadFile1(++depth);
       }

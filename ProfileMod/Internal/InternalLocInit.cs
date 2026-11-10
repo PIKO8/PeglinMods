@@ -37,8 +37,8 @@ public static class InternalLocInit
       ["profilemod.modlist.entry.author"] = "Author",
       ["profilemod.modlist.entry.authors"] = "Authors",
       ["profilemod.modlist.entry.version"] = "Version",
-      ["profilemod.modlist.entry.content_marker"] = "Content Marker",
-      ["profilemod.modlist.entry.content_markers"] = "Content Markers",
+      ["profilemod.modlist.entry.tag"] = "Tag",
+      ["profilemod.modlist.entry.tags"] = "Tags",
       #endregion
 
       #region mod_info
@@ -48,13 +48,27 @@ public static class InternalLocInit
       ["profilemod.modinfo.tag.dev"] = "Dev",
       ["profilemod.modinfo.tag.qol"] = "QoL",
       
-      ["profilemod.modinfo.balance.label"] = "Balance impact",
-      ["profilemod.modinfo.balance.none"] = "None",
-      ["profilemod.modinfo.balance.potential"] = "Potential",
-      ["profilemod.modinfo.balance.onuse"] = "On use",
-      ["profilemod.modinfo.balance.passive"] = "Passive",
-      ["profilemod.modinfo.balance.unknown"] = "Unknown",
+      ["profilemod.modinfo.progression.label"] = "Progression",
+      ["profilemod.modinfo.progression.none"] = "None",
+      ["profilemod.modinfo.progression.potential"] = "Potential",
+      ["profilemod.modinfo.progression.onuse"] = "On use",
+      ["profilemod.modinfo.progression.passive"] = "Passive",
+      ["profilemod.modinfo.progression.unknown"] = "Unknown",
+      
+      ["profilemod.modinfo.difficulty.label"] = "Difficulty",
+      ["profilemod.modinfo.difficulty.none"] = "None",
+      ["profilemod.modinfo.difficulty.easier"] = "Easier",
+      ["profilemod.modinfo.difficulty.harder"] = "Harder",
+      ["profilemod.modinfo.difficulty.mixed"] = "Mixed",
+      ["profilemod.modinfo.difficulty.unknown"] = "Unknown",
       #endregion
+      
+      
+      ["profilemod.vanillaplaybutton.content.heading"] = "Are you sure?",
+      ["profilemod.vanillaplaybutton.content.message"] = "Mods that add content are installed. Loading a vanilla save may cause errors when playing without mods. Are you sure you want to continue?",
+      
+      ["profilemod.vanillaplaybutton.beta.heading"] = "Beta Restriction",
+      ["profilemod.vanillaplaybutton.beta.message"] = "ProfileMod is currently in Beta. To prevent errors, loading a vanilla save is disabled. Please create a new profile.",
     });
     MiniLocalization.AddTranslations("ru", new Dictionary<string, string>()
     {
@@ -86,8 +100,8 @@ public static class InternalLocInit
       ["profilemod.modlist.entry.author"] = "Автор",
       ["profilemod.modlist.entry.authors"] = "Авторы",
       ["profilemod.modlist.entry.version"] = "Версия",
-      ["profilemod.modlist.entry.content_marker"] = "Маркер контента",
-      ["profilemod.modlist.entry.content_markers"] = "Маркеры контента",
+      ["profilemod.modlist.entry.tag"] = "Тег",
+      ["profilemod.modlist.entry.tags"] = "Теги",
       #endregion
       
       #region mod_info
@@ -97,13 +111,26 @@ public static class InternalLocInit
       ["profilemod.modinfo.tag.dev"] = "Для разработчиков",
       ["profilemod.modinfo.tag.qol"] = "Удобство",
       
-      ["profilemod.modinfo.balance.label"] = "Влияние на баланс",
-      ["profilemod.modinfo.balance.none"] = "Отсутствует",
-      ["profilemod.modinfo.balance.potential"] = "Потенциальное",
-      ["profilemod.modinfo.balance.onuse"] = "При использовании",
-      ["profilemod.modinfo.balance.passive"] = "Пассивное",
-      ["profilemod.modinfo.balance.unknown"] = "Неизвестно",
+      ["profilemod.modinfo.progression.label"] = "Влияние на прогрессию",
+      ["profilemod.modinfo.progression.none"] = "Отсутствует",
+      ["profilemod.modinfo.progression.potential"] = "Потенциальное",
+      ["profilemod.modinfo.progression.onuse"] = "При использовании",
+      ["profilemod.modinfo.progression.passive"] = "Пассивное",
+      ["profilemod.modinfo.progression.unknown"] = "Неизвестно",
+      
+      ["profilemod.modinfo.difficulty.label"] = "Влияние на сложность",
+      ["profilemod.modinfo.difficulty.none"] = "Отсутствует",
+      ["profilemod.modinfo.difficulty.easier"] = "Облегчает",
+      ["profilemod.modinfo.difficulty.harder"] = "Усложняет",
+      ["profilemod.modinfo.difficulty.mixed"] = "Смешанное",
+      ["profilemod.modinfo.difficulty.unknown"] = "Неизвестно",
       #endregion
+      
+      ["profilemod.vanillaplaybutton.content.heading"] = "Вы уверены?",
+      ["profilemod.vanillaplaybutton.content.message"] = "Установлены моды добавляющие контент. Запуск ванильного сохранения может привести к ошибкам при игре без модов. Вы уверены, что хотите продолжить?",
+      
+      ["profilemod.vanillaplaybutton.beta.heading"] = "Ограничение бета-версии",
+      ["profilemod.vanillaplaybutton.beta.message"] = "В данный момент ProfileMod находится в бета-версии. Для предотвращения ошибок, загрузка ванильного сохранения отключена. Пожалуйста, создайте новый профиль.",
     });
   } 
 }
