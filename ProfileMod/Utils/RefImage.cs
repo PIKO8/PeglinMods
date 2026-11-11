@@ -27,14 +27,20 @@ public class RefImage : MonoBehaviour
     if (_resource == newResource) return;
 
     // Release the old sprite if it was active
-    ReleaseCurrent();
-
-    _resource = newResource;
-
-    // If the component is active, acquire the new resource immediately
-    if (isActiveAndEnabled)
+    try
     {
-      AcquireCurrent();
+      ReleaseCurrent();
+    }
+    finally
+    {
+
+      _resource = newResource;
+
+      // If the component is active, acquire the new resource immediately
+      if (isActiveAndEnabled)
+      {
+        AcquireCurrent();
+      }
     }
   }
 
@@ -50,8 +56,16 @@ public class RefImage : MonoBehaviour
 
   private void OnDestroy()
   {
-    ReleaseCurrent();
-    _resource = null; // Clear the resource reference
+    try
+    {
+      ReleaseCurrent();
+    }
+    finally
+    {
+      _resource = null; // Clear the resource reference
+      OnRelease = null;
+      OnAcquire = null;
+    }
   }
 
   private void AcquireCurrent()
@@ -75,10 +89,15 @@ public class RefImage : MonoBehaviour
   {
     if (_resource == null || _acquiredSprite == null) return;
 
-    OnRelease?.Invoke(this);
-    
-    Image.sprite = null;
-    _acquiredSprite = null; 
-    _resource.Release();
+    try
+    {
+      OnRelease?.Invoke(this);
+    }
+    finally
+    {
+      if (Image != null) Image.sprite = null;
+      _acquiredSprite = null; 
+      _resource.Release();
+    }
   }
 }

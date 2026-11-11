@@ -35,6 +35,7 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
 
     CopySave = entries.Get<ToggleEntry>("Copy");
     UnlockAchievements = entries.Get<ToggleEntry>("Achievements");
+    UnlockAchievements?.gameObject.SetActive(false); // Disable in Beta. TODO: Make balance system
     
     ErrorText = entries.Get<TextEntry>("Errors")?.Text;
     ErrorText?.SetArguments();
@@ -108,7 +109,10 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
     var id = IdEntry?.Input.text;
     if (id != null && ProfileFileSystem.HasProfileDirectory(id))
     {
-      if (!IdEntry!.IsWrite && id == $"profile_{_freeDefaultIndex}")
+      if (!IdEntry!.IsWrite && 
+          /* id == $"profile_{_freeDefaultIndex}"*/ 
+          id.StartsWith("profile_") && 
+          int.TryParse(id["profile_".Length..], out var num) && num > 0)
       {
         SetWarning($"Profile with id '{id}' already exists. Auto updated.\nAgain press 'Create' to create profile.", "profilemod.createprofile.simple.warn.id_exists");
         UpdateFreeIndex();

@@ -16,6 +16,7 @@ public static class InternalLocInit
       ["profilemod.panel.open_folder"] = "Open Folder",
       ["profilemod.panel.mods_list"] = "Mods",
       ["profilemod.panel.exit"] = "Exit",
+      ["profilemod.panel.vanillaprofilename"] = "Default Save",
       #endregion
       
       #region createprofile
@@ -63,12 +64,17 @@ public static class InternalLocInit
       ["profilemod.modinfo.difficulty.unknown"] = "Unknown",
       #endregion
       
-      
       ["profilemod.vanillaplaybutton.content.heading"] = "Are you sure?",
-      ["profilemod.vanillaplaybutton.content.message"] = "Mods that add content are installed. Loading a vanilla save may cause errors when playing without mods. Are you sure you want to continue?",
+      ["profilemod.vanillaplaybutton.content.message"] = "Mods that add content are installed.\nLoading the default save may corrupt it when you play without mods later.\nAre you sure you want to continue?",
       
       ["profilemod.vanillaplaybutton.beta.heading"] = "Beta Restriction",
-      ["profilemod.vanillaplaybutton.beta.message"] = "ProfileMod is currently in Beta. To prevent errors, loading a vanilla save is disabled. Please create a new profile.",
+      ["profilemod.vanillaplaybutton.beta.message"] = "ProfileMod is currently in Beta.\nTo prevent errors, loading a vanilla save is disabled.\nPlease create a new profile.",
+      
+      ["profilemod.modschanged.heading"]  = "Mods have changed",
+      ["profilemod.modschanged.added"]    = "added",
+      ["profilemod.modschanged.removed"]  = "removed",
+      ["profilemod.modschanged.more"]     = "and {0} more",
+      ["profilemod.modschanged.confirm"]  = "Continue",
     });
     MiniLocalization.AddTranslations("ru", new Dictionary<string, string>()
     {
@@ -79,6 +85,7 @@ public static class InternalLocInit
       ["profilemod.panel.open_folder"] = "Открыть папку",
       ["profilemod.panel.mods_list"] = "Моды",
       ["profilemod.panel.exit"] = "Выйти",
+      ["profilemod.panel.vanillaprofilename"] = "Стандартное сохранение",
       #endregion
       
       #region createprofile
@@ -86,7 +93,7 @@ public static class InternalLocInit
       ["profilemod.createprofile.simple.id"] = "Идентификатор",
       ["profilemod.createprofile.simple.copy_base"] = "Копировать стандартное сохранение",
       ["profilemod.createprofile.simple.can_unlock_achievements"] = "Разрешить разблокировку достижений",
-      ["profilemod.createprofile.simple.warn.id_exists"] = "Профиль с идентификатором '{0}' уже существует. Индекс обновлен. \\nПовторно нажмите «Создать» для создания нового профиля",
+      ["profilemod.createprofile.simple.warn.id_exists"] = "Профиль с идентификатором '{0}' уже существует. Индекс обновлен.\nПовторно нажмите «Создать» для создания нового профиля",
       ["profilemod.createprofile.simple.error.id_exists"] = "Профиль с идентификатором '{0}' уже существует.",
       ["profilemod.createprofile.simple.error.id_empty"] = "Идентификатор не может быть пустым",
       ["profilemod.createprofile.simple.error.name_empty"] = "Название не может быть пустым",
@@ -127,10 +134,16 @@ public static class InternalLocInit
       #endregion
       
       ["profilemod.vanillaplaybutton.content.heading"] = "Вы уверены?",
-      ["profilemod.vanillaplaybutton.content.message"] = "Установлены моды добавляющие контент. Запуск ванильного сохранения может привести к ошибкам при игре без модов. Вы уверены, что хотите продолжить?",
+      ["profilemod.vanillaplaybutton.content.message"] = "Установлены моды, добавляющие новый контент.\nЗагрузка стандартного сохранения может привести к ошибкам, если позже вы решите запустить игру без модов.\nВы уверены, что хотите продолжить?",
       
       ["profilemod.vanillaplaybutton.beta.heading"] = "Ограничение бета-версии",
-      ["profilemod.vanillaplaybutton.beta.message"] = "В данный момент ProfileMod находится в бета-версии. Для предотвращения ошибок, загрузка ванильного сохранения отключена. Пожалуйста, создайте новый профиль.",
+      ["profilemod.vanillaplaybutton.beta.message"] = "ProfileMod находится в стадии бета-тестирования.\nЧтобы избежать повреждения данных, загрузка стандартного сохранения отключена.\nПожалуйста, создайте новый профиль.",
+      
+      ["profilemod.modschanged.heading"]  = "Список модов изменился",
+      ["profilemod.modschanged.added"]    = "добавлен",
+      ["profilemod.modschanged.removed"]  = "удалён",
+      ["profilemod.modschanged.more"]     = "и ещё {0}",
+      ["profilemod.modschanged.confirm"]  = "Продолжить",
     });
   } 
 }

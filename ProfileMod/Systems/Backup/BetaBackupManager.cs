@@ -5,6 +5,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using Peglin.OdinSerializer;
+using ProfileMod.Utils;
 using ToolBox.Serialization;
 using UnityEngine;
 
@@ -338,7 +339,7 @@ public class BetaBackupManager
         return null;
 
       var index = SerializationUtility.DeserializeValue<BackupIndex>(File.ReadAllBytes(path), DataFormat.JSON, DeserializationIndexContext);
-      if (index?.Entries == null || index.Version != Version)
+      if (index?.Entries == null)
         return null;
 
       if (index.Version != Version)
@@ -429,7 +430,7 @@ public class BetaBackupManager
 
       File.WriteAllBytes(tempPath, bytes);
       
-      ReplaceIndex(tempPath, indexPath, indexBackupPath);
+      FileUtilities.TempReplaceWithBackup(tempPath, indexPath, indexBackupPath);
       _dirty = false;
     }
     catch (Exception e)
@@ -448,26 +449,6 @@ public class BetaBackupManager
     foreach (var entry in index.Entries)
       total += entry?.Versions?.Count ?? 0;
     return total;
-  }
-  
-  private static void ReplaceIndex(string temp, string target, string backup)
-  {
-    if (!File.Exists(target))
-    {
-      File.Move(temp, target);
-      return;
-    }
-
-    try
-    {
-      File.Replace(temp, target, backup, true);
-    }
-    catch (Exception)
-    {
-      File.Copy(target, backup, true);
-      File.Delete(target);
-      File.Move(temp, target);
-    }
   }
 
   private string GetBackupFullPath(string relative) =>

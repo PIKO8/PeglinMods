@@ -59,6 +59,11 @@ public class CreateProfileManager : MonoBehaviour
       _profileType.options = _indexToProfile.Select(x => new TMP_Dropdown.OptionData(x)).ToList();
       _currentType = _indexToProfile[0];
     }
+
+    if (_indexToProfile.Count == 1)
+    {
+      _profileType?.gameObject.SetActive(false); // Disable dropdown
+    }
     
     var content = background.Find("Content");
     foreach (Transform t in content)

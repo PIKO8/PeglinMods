@@ -3,10 +3,13 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using ProfileMod.Api;
 using ProfileMod.Api.Files;
 using ProfileMod.Api.Files.Type;
 using ProfileMod.Api.Profile;
+using ProfileMod.Data;
+using ProfileMod.Utils;
 using UnityEngine;
 
 namespace ProfileMod.Systems;
@@ -83,22 +86,64 @@ public static class ProfileFileSystem
     if (!Directory.Exists(rootPath)) return 0;
 
     var existingNums = Directory.GetDirectories(rootPath)
-      .Select(Path.GetFileName)
-      .Where(name => name != null && name.StartsWith(prefix))
-      .Select(name => int.TryParse(name.AsSpan(prefix.Length), out var n) ? n : -1)
-      .Where(n => n >= 0)
+      .Select(TryParseDirNumber)
+      .OfType<int>()
       .ToHashSet();
 
     int nextNum = 0;
     while (existingNums.Contains(nextNum)) nextNum++;
 
     return nextNum;
+
+    int? TryParseDirNumber(string path) =>
+      Path.GetFileName(path) is { } name &&
+      name.StartsWith(prefix) &&
+      int.TryParse(name.AsSpan(prefix.Length), out int n) &&
+      n >= 0 ? n : null;
   }
 
   
   public static void OpenFolder()
   {
     Application.OpenURL("file://" + Path.Combine(Application.persistentDataPath, "Profiles"));
+  }
+
+  public static SaveModsList? LoadPreviousModsListFromProfile(string profileId)
+  {
+    return Path.Combine(ProfilesPath, profileId, "mods_list.json") is var path && File.Exists(path) 
+      ? SaveModsList.FromJson(JObject.Parse(File.ReadAllText(path))) 
+      : null;
+  }
+
+  public static SaveModsList GenerateModsList()
+  {
+    Dictionary<string, Version> mods = new();
+    foreach (var mod in ModsApi.Instance.Mods)
+      mods[mod.Name] = mod.Version;
+    
+    return new SaveModsList(mods);
+  }
+  
+  public static void SaveModsListToProfile(string profileId)
+  {
+    var modsList = GenerateModsList();
+    var profilePath = Path.Combine(ProfilesPath, profileId);
+    var path = Path.Combine(profilePath, "mods_list.json");
+    var backup = Path.Combine(profilePath, "mods_list.json.bak");
+    var temp = Path.Combine(profilePath, "mods_list.json.tmp");
+
+    try
+    {
+      File.WriteAllText(temp, modsList.ToJson().ToString());
+      FileUtilities.TempReplaceWithBackup(temp, path, backup);
+    }
+    catch (Exception e)
+    {
+      ProfileModPlugin.Logger.LogError($"Failed to save mods list to profile.");
+      ProfileModPlugin.Logger.LogError(e);
+      if (File.Exists(temp)) File.Delete(temp);
+      throw;
+    }
   }
   
 }

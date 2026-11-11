@@ -28,7 +28,13 @@ public class ModalChoiceVariant : ModalVariant<ModalChoiceVariant>
     if (locKey != null)
       _message.SetId(locKey, text, args);
     else
+    {
+      if (args.Length > 0)
+      {
+        _message.Arguments = args;
+      }
       _message.Template = text;
+    }
     return Self;
   }
 
