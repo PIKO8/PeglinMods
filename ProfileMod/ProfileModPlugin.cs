@@ -10,6 +10,7 @@ using ProfileMod.Api.Info;
 using ProfileMod.Component;
 using ProfileMod.Internal;
 using ProfileMod.Systems;
+using ProfileMod.Systems.Backup;
 using ProfileMod.Utils;
 using TMPro;
 using ToolBox.Serialization;
@@ -65,9 +66,15 @@ public class ProfileModPlugin : BaseUnityPlugin, IModInfoHolder
     if (FolderPath != null) AssetsFolder = Path.Combine(FolderPath, "Assets");
     
     // Загружаем сцены
+    // Load scenes
     AssetBundle.LoadFromFile(Path.Combine(AssetsFolder, "profile_mod_scenes.bundle"));
     // Загружаем ассеты
+    // Load asset bundle
     Bundle = RefCountedResource.Static(/*() => */AssetBundle.LoadFromFile(Path.Combine(AssetsFolder, "profile_mod.bundle")));
+    
+    // Вызов бекапа
+    // Backup call
+    BetaBackupManager.Instance.BackupVanilla();
   }
   
   private event Action? OnProfileSceneUnloaded;

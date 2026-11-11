@@ -7,6 +7,7 @@ using ProfileMod.Api.Profile;
 using ProfileMod.Component.Modal;
 using ProfileMod.Internal;
 using ProfileMod.Systems;
+using ProfileMod.Systems.Backup;
 using ProfileMod.Utils;
 using TMPro;
 using UnityEngine;
@@ -361,6 +362,7 @@ public class CanvasManager : MonoBehaviour
     ProfileFileSystem.EnableProfilePaths(profile);
     ProfileModApi.Instance.LoadProfile(profile);
     Logger.LogInfo($"Loading profile {profile.Name}");
+    BetaBackupManager.Instance.BackupProfile(profile.DirectoryPath);
     SceneManager.LoadSceneAsync("PreMainMenu");
     SceneManager.UnloadSceneAsync(this.gameObject.scene);
   }
