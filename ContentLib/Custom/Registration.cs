@@ -12,23 +12,27 @@ namespace ContentLib.Custom;
 
 public class Registration
 {
-  private readonly string _mod;
+  public string ModId { get; }
+  public string ModGuid { get; }
+
   public readonly string ModLocalizationKey;
   public readonly AssetsLoader? Assets;
+  // ReSharper disable once InconsistentNaming
   public readonly View view;
   public readonly Registries ModRegistries;
 
-  public Registration(string mod, AssetsLoader? assets)
+  public Registration(string mod, string modGuid, AssetsLoader? assets)
   {
     InternalRegistration.Register(mod, this);
-    _mod = mod;
-    ModLocalizationKey = $"Mod:{_mod}/";
+    ModId = mod;
+    ModGuid = modGuid;
+    ModLocalizationKey = $"Mod:{ModId}/";
     Assets = assets;
     view = new View(this);
     ModRegistries = new Registries();
   }
 
-  public int Id(string id, uint offset = 1000U, uint seed = 0U) => MurmurHash3.HashOffset($"{_mod}:{id}", offset, seed);
+  public int Id(string id, uint offset = 1000U, uint seed = 0U) => MurmurHash3.HashOffset($"{ModId}:{id}", offset, seed);
   public string LocalizationKey(string prefix, string postfix) => $"{prefix}{ModLocalizationKey}{postfix}";
 
   public StatusEffectBuilder<CustomStatusEffect> StatusEffect(string id) 
@@ -72,6 +76,6 @@ public class Registration
     public StatusEffectType StatusEffect(string id, uint seed = 0U) => (StatusEffectType)registration.Id(id, 200U, seed);
   
     public Registries Registries => registration.ModRegistries;
-    public string ModId => registration._mod;
+    public string ModId => registration.ModId;
   }
 }

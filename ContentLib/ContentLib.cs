@@ -75,7 +75,7 @@ public class ContentLib : BaseUnityPlugin, IModInfoHolder
     {
       var instance = info.Instance;
       if (instance is not IContentPlugin content) continue;
-      if (ModsApi.Instance.ModsById.TryGetValue(info.Metadata.GUID, out var mod) && mod.ContentInfo.Has(ModTag.Content))
+      if (ModsApi.Instance.ModsById.TryGetValue(info.Metadata.GUID, out var mod) && !mod.ContentInfo.Has(ModTag.Content))
       {
         Logger.LogError($"Plugin '{info.Metadata.GUID}' is not marked as content");
       }

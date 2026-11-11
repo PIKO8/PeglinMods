@@ -41,7 +41,7 @@
       <Private>false</Private>
     </Reference>
     <Reference Include="Newtonsoft.Json">
-      <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Peglin\Peglin_Data\Managed\Newtonsoft.Json.dll</HintPath>
+      <HintPath>$(PeglinManaged)\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="Unity.TextMeshPro">
       <HintPath>$(PeglinManaged)\Unity.TextMeshPro.dll</HintPath>
@@ -59,19 +59,24 @@
       <HintPath>$(PeglinManaged)\UnityEngine.ImageConversionModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="UnityEngine.CoreModule">
+    <Reference Include="UnityEngine.TextCoreFontEngineModule">
       <HintPath>$(PeglinManaged)\UnityEngine.TextCoreFontEngineModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="UnityEngine">
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(PeglinManaged)\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
       <HintPath>$(PeglinManaged)\UnityEngine.UIModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="UnityEngine">
+    <Reference Include="MoreMountains.Tools">
       <HintPath>$(PeglinManaged)\MoreMountains.Tools.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+
   
   <ItemGroup>
     <ProjectReference Include="..\ProfileMod\ProfileMod.csproj"/>

@@ -13,6 +13,10 @@ public class CustomStatusEffect(CustomStatusEffect.Properties properties)
   public StatusEffectType Type { get; internal set; }
 
   public string Id => Data.Id;
+  
+  public string ModId => Data.ModId;
+  
+  public string ModName => InternalRegistration.GetInfoFromModContentId(Data.ModId)?.Name ?? Data.ModId;
 
   public bool CanApplyToPlayer =>
     (Data.AllowedTargets & StatusEffectTarget.Player) != 0;
@@ -83,9 +87,11 @@ public class CustomStatusEffect(CustomStatusEffect.Properties properties)
     new(properties);
 
 
-  public class Properties
+  public class Properties(string modid)
   {
     public string Id { get; set; } = null!;
+    
+    public string ModId { get; } = modid;
 
     public int MaxStack = 999;
 

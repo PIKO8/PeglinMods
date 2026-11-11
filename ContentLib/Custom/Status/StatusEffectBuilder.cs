@@ -10,7 +10,7 @@ namespace ContentLib.Custom.Status;
 public sealed class StatusEffectBuilder<T>(Registration.View view, Func<CustomStatusEffect.Properties, T> ctor)
   where T : CustomStatusEffect
 {
-  private readonly CustomStatusEffect.Properties _properties = new();
+  private readonly CustomStatusEffect.Properties _properties = new(view.ModId);
   private (string open, string close)? _style;
   private bool _styleIcon;
   private StatusEffectType? _type;

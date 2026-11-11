@@ -55,7 +55,7 @@ public class TestLibMod : BaseUnityPlugin, IContentPlugin
     AssetsFolder = Path.Combine(FolderPath, "Assets");
     AssetsLoader = new AssetsLoader(AssetsFolder, "TestLibMod");
     
-    Registration = new Registration("testlibmod", AssetsLoader);
+    Registration = new Registration("testlibmod", PLUGIN_GUID, AssetsLoader);
     
     Logger = base.Logger;
     Logger.LogInfo($"Plugin {TestLibMod.PLUGIN_GUID} is loaded!");

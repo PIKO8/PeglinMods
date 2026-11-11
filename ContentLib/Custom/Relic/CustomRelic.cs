@@ -16,6 +16,8 @@ public class CustomRelic(CustomRelic.Properties properties)
   public ModRelic ModRelic { get; internal set; } = null!;
 
   public string Id => Data.Id;
+  public string ModId => Data.ModId;
+  public string ModName => InternalRegistration.GetInfoFromModContentId(Data.ModId)?.Name ?? Data.ModId;
   public string Key => $"{Data.ModId}:{Data.Id}";
   public string LocKeyRaw => $"Mod:{Data.ModId}/{Data.Id}";
   
