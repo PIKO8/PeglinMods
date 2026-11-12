@@ -18,7 +18,7 @@ public sealed class RelicCountdownResetScope
 
     private RelicCountdownResetScope(string name) => Name = name;
 
-    internal static RelicCountdownResetScope GetOrRegister(string name)
+    public static RelicCountdownResetScope GetOrRegister(string name)
     {
         if (string.IsNullOrEmpty(name))
             throw new ArgumentException("Name must not be null or empty", nameof(name));
