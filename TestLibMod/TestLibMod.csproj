@@ -65,5 +65,6 @@
     <ProjectReference Include="..\ContentLib\ContentLib.csproj"/>
     <ProjectReference Include="..\DevMod\DevMod.csproj"/>
     <ProjectReference Include="..\ProfileMod\ProfileMod.csproj"/>
+    <ProjectReference Include="..\Contents\MoreStatusEffects\MoreStatusEffects.csproj"/>
   </ItemGroup>
 </Project>

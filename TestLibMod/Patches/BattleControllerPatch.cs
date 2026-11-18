@@ -31,23 +31,48 @@ public class BattleControllerPatch
           Enemy.EnemyDamageSource.Unspecified);
       }
 
-      if (CustomRelicManager.Instance.AttemptUseRelic(ModRelics.WeakeningGold) && ____targetingManager.currentTarget != null)
+      if (CustomRelicManager.Instance.AttemptUseRelic(ModRelics.WeakeningGold) &&
+          ____targetingManager.currentTarget != null)
       {
-        ____targetingManager.currentTarget.ApplyStatusEffect(
-          new StatusEffect(
-            UnityEngine.Random.Range(0f, 1f) > 0.5f ? ModStatusEffects.DebuffStrength.Type : StatusEffectType.Strength,
-            ModRelics.WeakeningGold.Relic.Data
-          ),
-          StatusEffectSource.PLAYER
-        );
+        var debuff = ModStatusEffects.DebuffStrength;
+        if (debuff != null)
+        {
+          ____targetingManager.currentTarget.ApplyStatusEffect(
+            new StatusEffect(
+              UnityEngine.Random.Range(0f, 1f) > 0.5f ? debuff.Type : StatusEffectType.Strength,
+              ModRelics.WeakeningGold.Relic.Data
+            ),
+            StatusEffectSource.PLAYER
+          );
+        }
       }
 
       if (CustomRelicManager.Instance.AttemptUseRelic(ModRelics.WeakeningGreed))
       {
-        ____playerStatusEffectController.ApplyStatusEffect(
-          new StatusEffect(ModStatusEffects.DebuffStrength.Type, 1), 
-          StatusEffectSource.PLAYER
-        );
+        var ds = ModStatusEffects.DebuffStrength;
+        var dc = ModStatusEffects.DebuffCrit;
+        var db = ModStatusEffects.DebuffBalance;
+        if (ds != null)
+        {
+          ____playerStatusEffectController.ApplyStatusEffect(
+            new StatusEffect(ds.Type, 1),
+            StatusEffectSource.PLAYER
+          );
+        }
+        if (dc != null)
+        {
+          ____playerStatusEffectController.ApplyStatusEffect(
+            new StatusEffect(dc.Type, 1), 
+            StatusEffectSource.PLAYER
+          );
+        }
+        if (db != null)
+        {
+          ____playerStatusEffectController.ApplyStatusEffect(
+            new StatusEffect(db.Type, 1), 
+            StatusEffectSource.PLAYER
+          );
+        }
       }
     }
   }

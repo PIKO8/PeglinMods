@@ -133,7 +133,7 @@ public static class StyleApi
 
   /// <summary>
   /// En: Ballance<br/>
-  /// Ru: Шаровновесие
+  /// Ru: Шаравновесие
   /// </summary>
   public static string Balance(string text) => Style("balance", text);
 

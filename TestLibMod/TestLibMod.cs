@@ -17,6 +17,7 @@ namespace TestLibMod;
 [BepInPlugin(TestLibMod.PLUGIN_GUID, TestLibMod.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
 [BepInDependency("ru.piko.peglin.contentlib")]
 [BepInDependency("ru.piko.peglin.gameprofile")]
+[BepInDependency("ru.piko.peglin.morestatuseffects", BepInDependency.DependencyFlags.SoftDependency)]
 public class TestLibMod : BaseUnityPlugin, IContentPlugin
 {
   public const string PLUGIN_GUID = "ru.piko.peglin.testlibmod";

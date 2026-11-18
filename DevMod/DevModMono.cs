@@ -161,6 +161,19 @@ public class DevModMono : MonoBehaviour
       MapController.instance.ProceedAfterBattle();
     }
 
+    if (Input.GetKeyDown(KeyCode.Keypad3))
+    {
+      if (globalRelics != null)
+      {
+        RelicHelper.ExtractAllRelicLocalizations(globalRelics);
+        DevMod.Logger.LogInfo("Relics localizations saved");
+      }
+      else
+      {
+        DevMod.Logger.LogError("globalRelics is null. Assign it in inspector or Awake.");
+      }
+    }
+
 
     // R — сохранить спрайты реликвий (без логов)
     if (Input.GetKeyDown(KeyCode.R))

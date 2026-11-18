@@ -1,14 +1,65 @@
-﻿using ContentLib.Api;
+﻿using System;
+using ContentLib.Api;
 using ContentLib.Custom;
 using ContentLib.Custom.Status;
 
 namespace TestLibMod.Index;
 
-using static TestLibMod;
-
 public static class ModStatusEffects
 {
-  public static readonly StatusEffectEntry<CustomStatusEffect> DebuffStrength = Reg.StatusEffect("debuff_strength")
+  public static StatusEffectEntry<CustomStatusEffect>? DebuffStrength
+  {
+    get
+    {
+      try
+      {
+        return MoreStatusEffects.MoreStatusEffects.DebuffStrength;
+      }
+      catch (Exception e)
+      {
+        TestLibMod.Logger.LogError("Mod MoreStatusEffects not install?");
+        TestLibMod.Logger.LogError(e);
+        return null;
+      }
+    }
+  }
+  
+  public static StatusEffectEntry<CustomStatusEffect>? DebuffCrit
+  {
+    get
+    {
+      try
+      {
+        return MoreStatusEffects.MoreStatusEffects.DebuffCrit;
+      }
+      catch (Exception e)
+      {
+        TestLibMod.Logger.LogError("Mod MoreStatusEffects not install?");
+        TestLibMod.Logger.LogError(e);
+        return null;
+      }
+    }
+  }
+  
+  public static StatusEffectEntry<CustomStatusEffect>? DebuffBalance
+  {
+    get
+    {
+      try
+      {
+        return MoreStatusEffects.MoreStatusEffects.DebuffBalance;
+      }
+      catch (Exception e)
+      {
+        TestLibMod.Logger.LogError("Mod MoreStatusEffects not install?");
+        TestLibMod.Logger.LogError(e);
+        return null;
+      }
+    }
+  }
+  // Move to Mod MoreStatusEffects
+  /*
+   Reg.StatusEffect("debuff_strength")
     .WithIsDebuff(true)
     .WithIsNegative(true)
     .WithCanApplyToPlayer(false)
@@ -27,7 +78,7 @@ public static class ModStatusEffects
       $"{s.Style("Кубицепсы X")} дают всем шарам {StyleApi.DamageNegative("-X/-0")} урона.")
     .LocalizeEnemyDesc(Lang.Russian, s =>
       $"{s.Style("Кубицепсы X")} уменьшают урон на {StyleApi.DamageNegative("X")}")
-    .Register();
+    .Register();*/
 
   public static void Register()
   {
