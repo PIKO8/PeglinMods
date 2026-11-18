@@ -3,7 +3,7 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using BepInEx.Logging;
-using ContentLib.Custom.Relic;
+using ContentLib.Api.Relics;
 using HarmonyLib;
 using Relics;
 
@@ -65,7 +65,7 @@ public static class RelicUIPatch
 
         var newInstructions = new List<CodeInstruction>
         {
-          // Check: relic is ContentLib.Custom.Relic.ModRelic
+          // Check: relic is ModRelic
           new CodeInstruction(OpCodes.Ldarg_1),
           new CodeInstruction(OpCodes.Isinst, typeof(ModRelic)),
           new CodeInstruction(OpCodes.Ldnull),

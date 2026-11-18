@@ -4,7 +4,6 @@ using System.Reflection;
 using BepInEx;
 using BepInEx.Logging;
 using ContentLib.Api;
-using ContentLib.Custom;
 using HarmonyLib;
 using ProfileMod.Api;
 using ProfileMod.Api.Info;

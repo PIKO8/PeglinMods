@@ -27,7 +27,7 @@ public static class ProfileFileSystem
       // field.SetValue(null, new ProfileAwareFileSystem(profile.Id));
       var customFileSystem = new StandardCustomFileSystemInterface(profile.Id);
       field.SetValue(null, new FileSystemInterfaceFromCustom(customFileSystem));
-      SaveApi.Instance.Init(customFileSystem);
+      SaveApi.Init(customFileSystem);
       ProfileModPlugin.Logger.LogInfo($"FileSystem switched to profile: {profile.Id}");
     }
   }
@@ -46,7 +46,7 @@ public static class ProfileFileSystem
   }  
   public static string? GetProfileSavePath(CustomSaveType type)
   {
-    var profileId = ProfileModApi.Instance.CurrentProfile?.Id;
+    var profileId = ProfileModApi.CurrentProfile?.Id;
     if (profileId == null)
     {
       ProfileModPlugin.Logger.LogError("ProfileId is null");
@@ -118,7 +118,7 @@ public static class ProfileFileSystem
   public static SaveModsList GenerateModsList()
   {
     Dictionary<string, Version> mods = new();
-    foreach (var mod in ModsApi.Instance.Mods)
+    foreach (var mod in ModsApi.Mods)
       mods[mod.Name] = mod.Version;
     
     return new SaveModsList(mods);

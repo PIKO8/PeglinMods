@@ -1,8 +1,7 @@
 ﻿using System.Collections.Generic;
 using ContentLib.Api;
-using ContentLib.Custom;
-using ContentLib.Custom.Relic;
-using ContentLib.Custom.Relic.Countdown;
+using ContentLib.Api.Relics;
+using ContentLib.Api.Relics.Countdown;
 using Peglin.ClassSystem;
 using Relics;
 using TestLibMod.Relic;

@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using Battle.StatusEffects;
-using ContentLib.Custom.Relic;
-using ContentLib.Custom.Status;
+using ContentLib.Api.Relics;
+using ContentLib.Api.StatusEffects;
 using HarmonyLib;
 using PeglinUI;
 using ProfileMod.Component;

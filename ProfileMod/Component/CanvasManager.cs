@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using BepInEx.Logging;
+using ProfileMod.Api;
 using ProfileMod.Api.Info;
 using ProfileMod.Api.MiniLang;
 using ProfileMod.Api.Profile;
@@ -360,7 +361,7 @@ public class CanvasManager : MonoBehaviour
         .Show()
         ;
     }
-    else if (InternalModsApi.Instance.GlobalContent.Has(ModTag.Content))
+    else if (ModCatalog.GlobalContent.Has(ModTag.Content))
     {
       _modalManager
         ?.BuilderChoice()
@@ -457,7 +458,7 @@ public class CanvasManager : MonoBehaviour
   private void LoadProfile(IReadOnlyProfile profile)
   {
     ProfileFileSystem.EnableProfilePaths(profile);
-    ProfileModApi.Instance.LoadProfile(profile);
+    ProfileSystem.LoadProfile(profile);
     Logger.LogInfo($"Loading profile {profile.Name}");
     ProfileFileSystem.SaveModsListToProfile(profile.DirectoryPath!);
     BetaBackupManager.Instance.BackupProfile(profile.DirectoryPath);

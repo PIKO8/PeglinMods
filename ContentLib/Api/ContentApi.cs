@@ -1,7 +1,7 @@
 ﻿using System;
 using Battle;
-using ContentLib.Custom;
-using Relics;
+using ContentLib.Api.Relics;
+using global::Relics;
 
 namespace ContentLib.Api;
 

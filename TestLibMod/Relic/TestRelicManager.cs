@@ -7,7 +7,7 @@ using System.Runtime.CompilerServices;
 using Battle;
 using Battle.PegBehaviour;
 using ContentLib.Api;
-using ContentLib.Custom.Relic;
+using ContentLib.Api.Relics;
 using Currency;
 using DevMod;
 using DG.Tweening;

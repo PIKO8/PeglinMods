@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using Battle.Enemies;
 using Battle.StatusEffects;
-using ContentLib.Custom.Status;
+using ContentLib.Api.StatusEffects;
 using HarmonyLib;
 
 namespace ContentLib.Patches.StatusEffects;

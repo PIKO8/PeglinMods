@@ -8,9 +8,11 @@ using Loading;
 using ProfileMod.Api;
 using ProfileMod.Api.Info;
 using ProfileMod.Component;
+using ProfileMod.Component.Entry;
 using ProfileMod.Internal;
 using ProfileMod.Systems;
 using ProfileMod.Systems.Backup;
+using ProfileMod.Systems.SaveProfile;
 using ProfileMod.Utils;
 using TMPro;
 using ToolBox.Serialization;
@@ -22,12 +24,6 @@ namespace ProfileMod;
 [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
 public class ProfileModPlugin : BaseUnityPlugin, IModInfoHolder
 {
-  // public ModInfo ModInfo { get; } = new ModInfo.Content(
-  //   new ModContentInfo(lib: true, util: true),
-  //   description: "Profile Mode allows you to create different saves with different mods using different profiles.",
-  //   authors: ["PIKO8"]
-  // );
-
   public void BuildModInfo(ModInfoBuilder builder)
   {
     builder
@@ -41,7 +37,6 @@ public class ProfileModPlugin : BaseUnityPlugin, IModInfoHolder
   internal new static ManualLogSource Logger { get; private set; } = null!;
   internal static ProfileModPlugin Instance { get; private set; } = null!;
 
-  public static ProfileModApiImpl Api => ProfileModApi.Instance;
   internal string? FolderPath { get; private set; }
   internal string AssetsFolder { get; private set; } = null!;
 
@@ -82,9 +77,11 @@ public class ProfileModPlugin : BaseUnityPlugin, IModInfoHolder
   
   private void Start()
   {
-    InternalModsApi.Instance.Init();
+    ModCatalog.Init();
     SimpleOptions.Instance.Load();
-    Api.Bootstrap();
+    AbstractEntry.Bootstrap();
+    AbstractSaveProfile.Bootstrap();
+    ProfileSystem.Bootstrap();
   }
   
   private void OnEnable()
@@ -124,7 +121,7 @@ public class ProfileModPlugin : BaseUnityPlugin, IModInfoHolder
     OnProfileSceneUnloaded?.Invoke();
     yield return null; // Wait for the scene to load
 
-    if (!Api.IsLoadingProfile || Api.CurrentProfile == null) yield break; // Ну мало ли? Хотя это конечно ошибка.
+    if (ProfileModApi.CurrentProfile is not { } profile) yield break;
     
     var mainCanvas = GameObject.Find("MainCanvas");
     var refMyDisplayPrefab = Bundle.LoadAsset<GameObject>("Assets/ProfileMod/Prefabs/MainProfileDisplay.prefab");
@@ -147,7 +144,7 @@ public class ProfileModPlugin : BaseUnityPlugin, IModInfoHolder
       yield break;
     }
 
-    text.text = Api.CurrentProfile.Name;
+    text.text = profile.Name;
     var font = UiUtils.GetFont();
     if (font is not null) text.font = font;
 
@@ -158,7 +155,7 @@ public class ProfileModPlugin : BaseUnityPlugin, IModInfoHolder
       yield break;
     }
 
-    var refIcon = Api.CurrentProfile.RefIcon;
+    var refIcon = profile.RefIcon;
     if (refIcon is null)
     {
       icon.gameObject.SetActive(false);

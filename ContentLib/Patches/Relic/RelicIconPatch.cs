@@ -1,5 +1,4 @@
-﻿using ContentLib.Api;
-using ContentLib.Custom.Relic;
+﻿using ContentLib.Api.Relics;
 using HarmonyLib;
 
 namespace ContentLib.Patches.Relic;

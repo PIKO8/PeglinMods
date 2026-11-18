@@ -65,7 +65,7 @@ public class ModsListManager : MonoBehaviour
     OnDisableEvent += CleanPrefab;
     var prefab = refPrefab.Acquire();
 
-    foreach (var info in ModsApi.Instance.Mods)
+    foreach (var info in ModsApi.Mods)
     {
       var obj = Instantiate(prefab, _content);
       obj.name = "ModEntry (" + info.Name + ")";

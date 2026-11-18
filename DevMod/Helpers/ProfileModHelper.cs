@@ -9,8 +9,7 @@ namespace DevMod.Helpers;
 public static class ProfileModHelper
 {
   // Любой тип, который гарантированно есть в ProfileMod.dll.
-  // Если ProfileMod.ProfileMod — это не тот класс, замени на ProfileMod.ProfileModApi.
-  private const string MarkerTypeName = "ProfileMod.ProfileMod";
+  private const string MarkerTypeName = "ProfileMod.Api.ProfileModApi";
 
   private static int _state; // 0 = unknown, 1 = loaded, -1 = not loaded
 

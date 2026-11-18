@@ -2,14 +2,17 @@
 
 A collection of modding libraries and tools for [Peglin](https://store.steampowered.com/app/1296610/Peglin/).
 
+[Russian documentation](docs/README_RU.md)
+
 ## Overview
 
-This repository contains four mods:
+This repository contains five mods:
 
 | Mod | Description | Status |
 |-----|-------------|--------|
 | [ProfileMod](ProfileMod/) | Profile management system with isolated save slots | Active |
-| [ContentLib](ContentLib/) | Library for creating custom content (relics, status effects, etc.) | Active |
+| [ContentLib](ContentLib/) | Library for creating custom relics and status effects | Active |
+| [MoreStatusEffects](Contents/MoreStatusEffects/) | Deflataball, Crookspin and Wobblance | Content mod |
 | [DevMod](DevMod/) | Developer tools for modding | In development |
 | [TestLibMod](TestLibMod/) | Example/test mod for ContentLib | Reference |
 

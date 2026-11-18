@@ -1,10 +1,9 @@
-# Ссылки
-[Русская версия](docs/README_RU.md)
+# Моды для Peglin
 
-[Contributing](docs/CONTRIBUTING_EN.md) | [Участие в разработке](docs/CONTRIBUTING_RU.md)
+- [ProfileMod](profile-mod/README.md) добавляет выбор профиля перед главным меню и хранит сохранения отдельно для каждого профиля. При выборе профиля показывает изменения в списке загруженных модов.
+- [ContentLib](content-lib/README.md) помогает зарегистрировать реликвии и статус-эффекты. В руководстве есть пример BepInEx-плагина.
+- [MoreStatusEffects](../Contents/MoreStatusEffects/MoreStatusEffects.cs) добавляет Сдутошарие, Кривокрут и Шаткошарие.
+- [TestLibMod](test-lib-mod/README.md) содержит тестовые реликвии и примеры игровых хуков.
+- [DevMod](../DevMod/README_RU.md) экспортирует игровые данные и предоставляет отладочные горячие клавиши.
 
-# Информация
-Моды для [Peglin](https://store.steampowered.com/app/1296610/Peglin/)
-
-# Сборка проекта
-Смотри [Contributing](docs/CONTRIBUTING_EN.md)
+Документация по механикам сверена с исходниками Peglin 2.0.12 из локального снимка игры. Для сборки см. [инструкцию на русском](CONTRIBUTING_RU.md) или [на английском](CONTRIBUTING_EN.md).

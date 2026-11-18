@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Runtime.Serialization;
@@ -15,13 +16,33 @@ namespace ProfileMod.Systems;
 
 public static class ProfileSystem
 {
+  private static readonly Dictionary<string, IReadOnlyProfile> ProfilesById = new();
+  internal static IReadOnlyDictionary<string, IReadOnlyProfile> Profiles { get; } =
+    new ReadOnlyDictionary<string, IReadOnlyProfile>(ProfilesById);
+  internal static IReadOnlyProfile? CurrentProfile { get; private set; }
+  internal static event Action<IReadOnlyProfile>? OnProfileLoaded;
+
   private static readonly Dictionary<string, AbstractProfileType> _profileTypes = [];
   public static AbstractProfileType[] ProfileTypes => _profileTypes.Values.ToArray();
   public static void RegisterProfileType(AbstractProfileType profileType) => _profileTypes[profileType.Id] = profileType;
   public static AbstractProfileType? GetProfileType(string id) => _profileTypes.GetValueOrDefault(id, null);
-  public static void Bootstrap()
+  internal static void Bootstrap()
   {
     RegisterProfileType(SimpleProfileType.Instance);
+    ReadProfiles();
+  }
+
+  internal static void LoadProfile(IReadOnlyProfile profile)
+  {
+    CurrentProfile = profile;
+    try
+    {
+      OnProfileLoaded?.Invoke(profile);
+    }
+    catch (Exception e)
+    {
+      ProfileModPlugin.Logger.LogError(e);
+    }
   }
   
   internal static void NewProfile(ProfileCreateHolder holder)
@@ -46,7 +67,13 @@ public static class ProfileSystem
     }
     var save = holder.SaveData();
     WriteProfileMetadata(save, dir);
-    ProfileModApi.Instance.NewProfile(profile);
+    if (!ProfilesById.TryAdd(profile.Id, profile))
+    {
+      ProfileModPlugin.Logger.LogError($"Profile '{profile.Id}' already exists");
+      return;
+    }
+
+    ProfileModPlugin.Logger.LogInfo($"New profile '{profile.Id}' created");
     CanvasManager.Instance.CreateProfileEntry(profile);
   }
 
@@ -99,9 +126,8 @@ public static class ProfileSystem
     }
   }
 
-  internal static Dictionary<string, IReadOnlyProfile> GetProfiles()
+  private static void ReadProfiles()
   {
-    var profiles = new Dictionary<string, IReadOnlyProfile>();
     foreach (var folder in ProfileFileSystem.GetFoldersWithProfile())
     {
       try
@@ -114,7 +140,7 @@ public static class ProfileSystem
           ProfileModPlugin.Logger.LogWarning($"Profile '{folder}' does not match its id '{profile.Id}'");
           continue;
         }
-        profiles.Add(profile.Id, profile);
+        ProfilesById.Add(profile.Id, profile);
       }
       catch (Exception e)
       {
@@ -122,6 +148,5 @@ public static class ProfileSystem
         ProfileModPlugin.Logger.LogError(e);
       }
     }
-    return profiles;
   }
 }

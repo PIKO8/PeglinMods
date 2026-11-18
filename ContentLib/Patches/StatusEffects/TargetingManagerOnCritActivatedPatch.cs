@@ -1,7 +1,7 @@
 ﻿using Battle;
 using Battle.Enemies;
 using Battle.StatusEffects;
-using ContentLib.Custom.Status;
+using ContentLib.Api.StatusEffects;
 using HarmonyLib;
 using Relics;
 

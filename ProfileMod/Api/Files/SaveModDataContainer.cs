@@ -47,7 +47,7 @@ public class SaveModDataContainer : SaveObjectData
         return;
       }
     }
-    var serializer = SaveApi.Instance.GetSerializer(SaveTypeCache);
+    var serializer = SaveApi.GetSerializer(SaveTypeCache);
     if (serializer == null)
     {
       ProfileModPlugin.Logger.LogError($"No serializer for '{SaveTypeCache}'.");
@@ -60,5 +60,5 @@ public class SaveModDataContainer : SaveObjectData
   public static SaveModDataContainer? Load(IDataSerializer serializer, string name) => serializer.Load<SaveModDataContainer>(name);
 
   public static SaveModDataContainer? Load(CustomSaveType saveType, string name) =>
-    SaveApi.Instance.GetSerializer(saveType)?.Load<SaveObjectData>(name) as SaveModDataContainer;
+    SaveApi.GetSerializer(saveType)?.Load<SaveObjectData>(name) as SaveModDataContainer;
 }

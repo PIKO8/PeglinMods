@@ -2,8 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using ContentLib.Api;
-using ContentLib.Custom;
-using ContentLib.Custom.Relic;
+using ContentLib.Api.Relics;
 using HarmonyLib;
 using PeglinUI.LoadoutManager;
 using Relics;

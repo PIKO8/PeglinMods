@@ -1,7 +1,7 @@
 ﻿using Battle;
 using Battle.Enemies;
 using Battle.StatusEffects;
-using ContentLib.Api;
+using ContentLib.Api.Relics;
 using HarmonyLib;
 using Relics;
 using TestLibMod.Index;

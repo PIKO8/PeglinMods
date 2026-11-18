@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using ContentLib.Custom;
+using ContentLib.Api;
 using HarmonyLib;
 using I2.Loc;
 

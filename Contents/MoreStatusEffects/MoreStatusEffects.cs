@@ -1,6 +1,5 @@
 ﻿using ContentLib.Api;
-using ContentLib.Custom;
-using ContentLib.Custom.Status;
+using ContentLib.Api.StatusEffects;
 
 namespace MoreStatusEffects;
 

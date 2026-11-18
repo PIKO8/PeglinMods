@@ -4,11 +4,9 @@ using ProfileMod.Internal;
 
 namespace ProfileMod.Api;
 
-public class ModsApi
+public static class ModsApi
 {
-  public static ModsApi Instance { get; } = new();
-
-  public IReadOnlyCollection<ModInfo> Mods => InternalModsApi.Instance.Mods;
-  public IReadOnlyDictionary<string, ModInfo> ModsById => InternalModsApi.Instance.ModsById;
-  public ModInfo? Get(string id) => InternalModsApi.Instance.ModsById.GetValueOrDefault(id);
+  public static IReadOnlyCollection<ModInfo> Mods => ModCatalog.Mods;
+  public static IReadOnlyDictionary<string, ModInfo> ModsById => ModCatalog.ModsById;
+  public static ModInfo? Get(string id) => ModCatalog.ModsById.GetValueOrDefault(id);
 }

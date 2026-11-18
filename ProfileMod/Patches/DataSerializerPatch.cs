@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using HarmonyLib;
+using ProfileMod.Api;
 using ProfileMod.Api.Files.Type;
 using ProfileMod.Systems;
 using ToolBox.Serialization;
@@ -18,7 +19,7 @@ public static class DataSerializerPatch
   [HarmonyPrefix]
   public static bool GetFilePathPrefix(int profileIndex, DataSerializer.SaveType saveType, ref string __result)
   {
-    if (ProfileModApi.Instance.CurrentProfile != null && !ProfileModApi.Instance.CurrentProfile.IsVanilla)
+    if (ProfileModApi.CurrentProfile is { IsVanilla: false } profile)
     {
       if (CustomSavePaths.TryGetValue(saveType, out __result))
       {
@@ -28,7 +29,7 @@ public static class DataSerializerPatch
       var customType = CustomSaveTypes.FromOriginal(saveType);
       if (customType != null)
       {
-        __result = ProfileFileSystem.GetProfileSavePath(customType, ProfileModApi.Instance.CurrentProfile.Id);
+        __result = ProfileFileSystem.GetProfileSavePath(customType, profile.Id);
         CustomSavePaths[saveType] = __result;
         CustomSaveTypesFromPath[__result] = customType;
         ProfileModPlugin.Logger.LogDebug($"[DataSerializerPatch] GetFilePathPrefix({profileIndex}, {saveType}) -> [{__result}] from custom type");

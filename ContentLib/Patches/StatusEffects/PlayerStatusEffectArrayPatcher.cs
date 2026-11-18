@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Reflection;
 using Battle.StatusEffects;
-using ContentLib.Custom.Status;
+using ContentLib.Api.StatusEffects;
 using UnityEngine;
 
 namespace ContentLib.Patches.StatusEffects;

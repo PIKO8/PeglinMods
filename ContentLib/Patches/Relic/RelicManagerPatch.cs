@@ -1,5 +1,5 @@
-﻿using ContentLib.Api;
-using ContentLib.Custom.Relic.Countdown;
+﻿using ContentLib.Api.Relics;
+using ContentLib.Api.Relics.Countdown;
 using HarmonyLib;
 using Relics;
 

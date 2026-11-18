@@ -1,7 +1,6 @@
 ﻿using System.IO;
 using BepInEx;
 using ContentLib.Api;
-using ContentLib.Custom;
 using ProfileMod.Api.Info;
 
 namespace MoreStatusEffects;
