@@ -1,0 +1,28 @@
+{
+  "team": "PIKO8",
+  "website_url": "https://github.com/PIKO8/PeglinMods",
+  "dependencies": ["BepInEx-BepInExPack_Peglin-5.4.2100"],
+  "mods": {
+    "ProfileMod": {
+      "project": "ProfileMod/ProfileMod.csproj",
+      "bundles": ["profile_mod", "profile_mod_scenes"]
+    },
+    "ContentLib": {
+      "project": "ContentLib/ContentLib.csproj",
+      "depends_on": ["ProfileMod"]
+    },
+    "MoreStatusEffects": {
+      "project": "Contents/MoreStatusEffects/MoreStatusEffects.csproj",
+      "depends_on": ["ContentLib", "ProfileMod"]
+    },
+    "DevMod": {
+      "project": "DevMod/DevMod.csproj",
+      "depends_on": ["ContentLib", "ProfileMod"]
+    },
+    "TestLibMod": {
+      "project": "TestLibMod/TestLibMod.csproj",
+      "description": "Adds example relics for testing ContentLib.",
+      "depends_on": ["ContentLib", "ProfileMod", "DevMod"]
+    }
+  }
+}
