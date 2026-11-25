@@ -8,6 +8,9 @@ public static class MoreStatusEffects
   public static StatusEffectEntry<CustomStatusEffect> DebuffStrength { get; private set; } = null!;
   public static StatusEffectEntry<CustomStatusEffect> DebuffCrit { get; private set; } = null!;
   public static StatusEffectEntry<CustomStatusEffect> DebuffBalance { get; private set; } = null!;
+  public static StatusEffectEntry<CustomStatusEffect> Ballrenaline { get; private set; } = null!;
+  public static StatusEffectEntry<CustomStatusEffect> Spinrush { get; private set; } = null!;
+  public static StatusEffectEntry<CustomStatusEffect> Explosiballity { get; private set; } = null!;
 
   public static void Register(Registration r)
   {
@@ -72,6 +75,46 @@ public static class MoreStatusEffects
       .LocalizePlayerDesc(Lang.Russian, s =>
         $"{s.Style("Шаткошарие X")} даёт всем шарам {StyleApi.DamageNegative("-X/-X")} урона.")
       .Register();
-      
+
+    Ballrenaline = r.StatusEffect("ballrenaline")
+      .WithIsBuff(true)
+      .WithIcon("Ballrenaline")
+      .WithStyle("#FFB34E")
+      .LocalizeName(Lang.English, "Ballrenaline")
+      .LocalizePlayerDesc(Lang.English, s =>
+        $"{s.Style("Ballrenaline X")} grants all orbs {StyleApi.DamageBonus("+X/+0")} damage. Wears off after the shot.")
+      .LocalizeEnemyDesc(Lang.English, s =>
+        $"{s.Style("Ballrenaline X")} increases damage by {StyleApi.DamageBonus("X")}.")
+      .LocalizeName(Lang.Russian, "Шареналин")
+      .LocalizePlayerDesc(Lang.Russian, s =>
+        $"{s.Style("Шареналин X")} даёт всем шарам {StyleApi.DamageBonus("+X/+0")} урона. Исчезает после выстрела.")
+      .LocalizeEnemyDesc(Lang.Russian, s =>
+        $"{s.Style("Шареналин X")} увеличивает урон на {StyleApi.DamageBonus("X")}.")
+      .Register();
+
+    Spinrush = r.StatusEffect("spinrush")
+      .WithIsBuff(true)
+      .WithTargets(StatusEffectTarget.Player)
+      .WithIcon("Spinrush")
+      .WithStyle("#83E5FF")
+      .LocalizeName(Lang.English, "Spinrush")
+      .LocalizePlayerDesc(Lang.English, s =>
+        $"{s.Style("Spinrush X")} grants all orbs {StyleApi.DamageBonus("+0/+X")} damage. Wears off after the shot.")
+      .LocalizeName(Lang.Russian, "Шарокураж")
+      .LocalizePlayerDesc(Lang.Russian, s =>
+        $"{s.Style("Шарокураж X")} даёт всем шарам {StyleApi.DamageBonus("+0/+X")} урона. Исчезает после выстрела.")
+      .Register();
+
+    Explosiballity = r.StatusEffect("explosiballity")
+      .WithIsDebuff(true)
+      .WithTargets(StatusEffectTarget.Enemy)
+      .WithMaxStack(99000)
+      .WithIcon("Explosiballity")
+      .WithStyle("#FF8876")
+      .LocalizeName(Lang.English, "Explosiballity")
+      .LocalizeEnemyDesc(Lang.English, $"Takes {StyleApi.DamageBonus("X")} additional damage from each bomb.")
+      .LocalizeName(Lang.Russian, "Взрывоязвимость")
+      .LocalizeEnemyDesc(Lang.Russian, $"Получает {StyleApi.DamageBonus("X")} дополнительного урона от каждой бомбы.")
+      .Register();
   }
 }

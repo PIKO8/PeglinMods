@@ -1,6 +1,6 @@
 # MoreStatusEffects
 
-MoreStatusEffects adds three stackable debuffs to Peglin. Each comes with an icon and localized names and tooltips in English and Russian.
+MoreStatusEffects adds six stackable status effects to Peglin. Each comes with an icon and localized names and tooltips in English and Russian.
 
 ## Installation
 
@@ -22,20 +22,24 @@ MoreStatusEffects adds three stackable debuffs to Peglin. Each comes with an ico
 
 1. Install BepInExPack for Peglin in your game folder using the pack’s manual setup instructions. On Windows, the pack files go next to `Peglin.exe`. Launch once to initialize BepInEx, then close the game. [BepInExPack for Peglin](https://thunderstore.io/c/peglin/p/BepInEx/BepInExPack_Peglin/)
 2. Download this package and its required mods, including PeglinCore, which is required by BepInExPack. Extract each mod ZIP to a temporary folder. If the ZIP contains a `plugins/` folder, use the files inside it. Otherwise, use the plugin files at the root of the ZIP. [BepInExPack dependencies](https://thunderstore.io/c/peglin/p/BepInEx/BepInExPack_Peglin/required)
-3. Copy each mod’s DLL and its `Assets/` directory, if present, into its own folder under `Peglin/BepInEx/plugins/`. The DLL for this package should be at `BepInEx/plugins/MoreStatusEffects/MoreStatusEffects.dll`. Keep the `Assets` folder beside `MoreStatusEffects.dll` so the game can load the debuff icons.
+3. Copy each mod’s DLL and its `Assets/` directory, if present, into its own folder under `Peglin/BepInEx/plugins/`. The DLL for this package should be at `BepInEx/plugins/MoreStatusEffects/MoreStatusEffects.dll`. Keep the `Assets` folder beside `MoreStatusEffects.dll` so the game can load the status effect icons.
 4. Launch Peglin normally with the manually installed BepInEx pack.
 
-## Debuffs
+## Status effects
 
-| Debuff          | Target | Effect per stack                                                  |
-|-----------------|--------|-------------------------------------------------------------------|
-| **Deflataball** | Enemy  | Reduces the affected enemy’s damage by 1.                         |
-| **Crookspin**   | Player | Reduces your orbs’ critical damage per peg by 1.                  |
-| **Wobblance**   | Player | Reduces your orbs’ regular and critical damage per peg by 1 each. |
+| Effect | Target | Effect per stack |
+|--------|--------|------------------|
+| **Deflataball** | Enemy | Reduces the affected enemy’s damage by 1. |
+| **Crookspin** | Player | Reduces your orbs’ critical damage per peg by 1. |
+| **Wobblance** | Player | Reduces your orbs’ regular and critical damage per peg by 1 each. |
+| **Ballrenaline** | Player | Adds 1 regular damage per peg to all orbs. Wears off after the shot. |
+| **Ballrenaline** | Enemy | Increases the affected enemy’s damage by 1. |
+| **Spinrush** | Player | Adds 1 critical damage per peg to all orbs. Wears off after the shot. |
+| **Explosiballity** | Enemy | Adds 1 damage from each bomb that hits the affected enemy. Stacks up to 99,000. |
 
 ## How to encounter them
 
-After selecting an in-game profile, use Roundreloquence to see Deflataball in play. The relic can roll it when applying a random debuff to an enemy. Content mods can apply Crookspin and Wobblance to the player through their own mechanics.
+After selecting an in-game profile, use Roundreloquence to see Deflataball in play. The relic can roll it when applying a random debuff to an enemy. Content mods can apply the other effects through their own mechanics.
 
 ## For mod authors
 
@@ -43,6 +47,6 @@ MoreStatusEffects registers its entries through ContentLib. Other mods can refer
 
 ## Troubleshooting
 
-If debuff icons are missing after a manual installation, check for `Assets/StatusEffect/` under the folder containing `MoreStatusEffects.dll`.
+If status effect icons are missing after a manual installation, check for `Assets/StatusEffect/` under the folder containing `MoreStatusEffects.dll`.
 
 Check `BepInEx/LogOutput.log` in your mod manager profile or manual installation for loading errors. When reporting a problem, include your Peglin version, mod versions, and the steps that reproduce it. [PeglinMods issue tracker](https://github.com/PIKO8/PeglinMods/issues)

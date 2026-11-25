@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
+using Battle;
 using Battle.Attacks;
 using Battle.Enemies;
 using Battle.StatusEffects;
@@ -16,14 +17,124 @@ public static class Patches
   // ReSharper disable once InconsistentNaming
   internal static class Enemy_GetDamageBuff_Patch
   {
-    public static void Postfix(ref float __result, List<StatusEffect> ____statusEffects)
+    public static void Postfix(Enemy __instance, ref float __result)
     {
-      foreach (var effect in ____statusEffects)
+      if (MoreStatusEffects.Ballrenaline is { } buff)
       {
-        if (effect.EffectType != MoreStatusEffects.DebuffStrength.Type) continue;
-        __result -= effect.Intensity;
+        __result += __instance.GetEffectIntensity(buff.Type);
+      }
+      if (MoreStatusEffects.DebuffStrength is { } debuff)
+      {
+        __result -= __instance.GetEffectIntensity(debuff.Type);
+      }
+    }
+  }
+
+  [HarmonyPatch(typeof(BattleController))]
+  internal static class ShotBuffCleanup
+  {
+    [HarmonyPatch("Update")]
+    [HarmonyTranspiler]
+    private static IEnumerable<CodeInstruction> BeforeEnemyTurns(IEnumerable<CodeInstruction> instructions)
+    {
+      var takeTurns = AccessTools.Method(typeof(EnemyManager), nameof(EnemyManager.TakeTurns));
+      var attackedField = AccessTools.Field(typeof(BattleController), "_actuallyAttacked");
+      var controllerField = AccessTools.Field(typeof(BattleController), "_playerStatusEffectController");
+      var cleanup = AccessTools.Method(typeof(ShotBuffCleanup), nameof(AfterOrbAttack));
+
+      foreach (var instruction in instructions)
+      {
+        if (instruction.Calls(takeTurns))
+        {
+          // Consume the buffs before enemies can apply any effects for the next shot.
+          var loadBattle = new CodeInstruction(OpCodes.Ldarg_0);
+          loadBattle.labels.AddRange(instruction.labels);
+          instruction.labels.Clear();
+          yield return loadBattle;
+          yield return new CodeInstruction(OpCodes.Ldfld, attackedField);
+          yield return new CodeInstruction(OpCodes.Ldarg_0);
+          yield return new CodeInstruction(OpCodes.Ldfld, controllerField);
+          yield return new CodeInstruction(OpCodes.Call, cleanup);
+        }
+        yield return instruction;
+      }
+    }
+
+    private static void AfterOrbAttack(bool actuallyAttacked, PlayerStatusEffectController controller)
+    {
+      if (actuallyAttacked)
+      {
+        RemoveShotBuffs(controller);
+      }
+    }
+
+    [HarmonyPatch(nameof(BattleController.EndBattle))]
+    [HarmonyPrefix]
+    private static void BeforeBattleEnds(PlayerStatusEffectController ____playerStatusEffectController)
+    {
+      RemoveShotBuffs(____playerStatusEffectController);
+    }
+
+    private static void RemoveShotBuffs(PlayerStatusEffectController controller)
+    {
+      if (controller == null || MoreStatusEffects.Ballrenaline == null || MoreStatusEffects.Spinrush == null)
+      {
         return;
       }
+
+      var ballrenaline = MoreStatusEffects.Ballrenaline.Type;
+      var spinrush = MoreStatusEffects.Spinrush.Type;
+      int regularBonus = controller.EffectStrength(ballrenaline);
+      int criticalBonus = controller.EffectStrength(spinrush);
+      if (regularBonus > 0)
+      {
+        controller.RemoveStatusEffectIntensity(ballrenaline, regularBonus);
+      }
+      if (criticalBonus > 0)
+      {
+        controller.RemoveStatusEffectIntensity(spinrush, criticalBonus);
+      }
+      if (regularBonus > 0 || criticalBonus > 0)
+      {
+        PlayerStatusEffectController.BroadcastStatusEffectsModified?.Invoke();
+      }
+    }
+  }
+
+  [HarmonyPatch(typeof(BattleController), "DamageEnemyWithBomb")]
+  internal static class BombDamagePatch
+  {
+    [HarmonyTranspiler]
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+      var damageMethod = AccessTools.Method(typeof(Enemy), nameof(Enemy.Damage));
+      var bombDamageMethod = AccessTools.Method(typeof(BombDamagePatch), nameof(DamageWithExplosiballity));
+      foreach (var instruction in instructions)
+      {
+        // The game damages the target and its shield in separate calls.
+        if (instruction.Calls(damageMethod))
+        {
+          instruction.opcode = OpCodes.Call;
+          instruction.operand = bombDamageMethod;
+        }
+        yield return instruction;
+      }
+    }
+
+    private static void DamageWithExplosiballity(Enemy enemy, long damage, bool screenshake, float audioScale,
+      float damageMod, bool unblockable, Enemy.EnemyDamageSource damageSource, bool sourceIsPlayer, bool dealMaxHPDamage)
+    {
+      int bonus = MoreStatusEffects.Explosiballity == null
+        ? 0
+        : enemy.GetEffectIntensity(MoreStatusEffects.Explosiballity.Type);
+      if (bonus > 0)
+      {
+        // Apply the target's bomb multiplier before adding the flat bonus for this hit.
+        long boostedDamage = (long)((float)damage * damageMod) + bonus;
+        enemy.Damage(boostedDamage, screenshake, audioScale, 1f, unblockable, damageSource, sourceIsPlayer, dealMaxHPDamage);
+        return;
+      }
+      enemy.Damage(damage, screenshake, audioScale, damageMod, unblockable, damageSource, sourceIsPlayer, dealMaxHPDamage);
     }
   }
 
@@ -34,7 +145,7 @@ public static class Patches
       AccessTools.Method(
         typeof(PlayerStatusEffectController),
         nameof(PlayerStatusEffectController.EffectStrength),
-        new[] { typeof(StatusEffectType) }
+        [typeof(StatusEffectType)]
       );
 
     private static readonly FieldInfo PlayerStatusEffectControllerField =
@@ -45,6 +156,12 @@ public static class Patches
 
     private static readonly MethodInfo FinesseBonusMethod =
       AccessTools.Method(typeof(AttackPatchStatusEffect), nameof(GetAdditionalFinesseDamage));
+
+    private static int GetShotDamageBonus(PlayerStatusEffectController controller, bool critical)
+    {
+      var effect = critical ? MoreStatusEffects.Spinrush : MoreStatusEffects.Ballrenaline;
+      return controller != null && effect != null ? controller.EffectStrength(effect.Type) : 0;
+    }
 
     public static int GetAdditionalStrengthDamage(PlayerStatusEffectController controller)
     {
@@ -78,7 +195,11 @@ public static class Patches
           StrengthBonusMethod == null ||
           FinesseBonusMethod == null)
       {
-        return instructions;
+        foreach (var instruction in instructions)
+        {
+          yield return instruction;
+        }
+        yield break;
       }
 
       List<CodeInstruction> codes = instructions.ToList();
@@ -138,7 +259,23 @@ public static class Patches
         codes.InsertRange(insertion.Index + 1, newInstructions);
       }
 
-      return codes;
+      var regularDamageField = AccessTools.Field(typeof(Attack), nameof(Attack.DamagePerPeg));
+      var criticalDamageField = AccessTools.Field(typeof(Attack), nameof(Attack.CritDamagePerPeg));
+      var shotDamageBonus = AccessTools.Method(typeof(AttackPatchStatusEffect), nameof(GetShotDamageBonus));
+
+      foreach (var instruction in codes)
+      {
+        yield return instruction;
+        bool critical = instruction.LoadsField(criticalDamageField);
+        if (critical || instruction.LoadsField(regularDamageField))
+        {
+          yield return new CodeInstruction(OpCodes.Ldarg_0);
+          yield return new CodeInstruction(OpCodes.Ldfld, PlayerStatusEffectControllerField);
+          yield return new CodeInstruction(critical ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+          yield return new CodeInstruction(OpCodes.Call, shotDamageBonus);
+          yield return new CodeInstruction(OpCodes.Add);
+        }
+      }
     }
 
     private sealed class Insertion
