@@ -1,4 +1,4 @@
-using Battle.Attacks;
+﻿using Battle.Attacks;
 using DevMod.Utils;
 using HarmonyLib;
 using PeglinUI.LoadoutManager;
@@ -91,6 +91,7 @@ public static class LoadoutIconPatch
         if (data.IsRelicUnlocked(relic.effect) == unlock)
           return false;
         data.SetRelicState(relic.effect, unlock);
+        if (unlock) data.QueuedRelicUnlocks.Remove(relic.effect); // not span in end game screen
         icon.InitializeRelic(relic);
       }
       else if (orb != null)
@@ -98,6 +99,7 @@ public static class LoadoutIconPatch
         if (data.IsOrbUnlocked(orb.locNameString) == unlock)
           return false;
         data.SetOrbState(orb.locNameString, unlock);
+        if (unlock) data.QueuedOrbUnlocks.Remove(orb.locNameString); // not span in end game screen
 
         string? text = icon.text?.text;
         int amount = 0;
