@@ -12,14 +12,15 @@ namespace DevMod.Patches;
 [HarmonyPatch(typeof(Tooltip))]
 public static class TooltipPatch
 {
-  public static Tooltip Instance;
+  public static Tooltip? Instance;
+  internal static bool IsEnabled { get; set; }
 
   [HarmonyPostfix]
   [HarmonyPatch(nameof(Tooltip.Initialize), typeof(Relic))]
   private static void InitializeRelicPostfix(Tooltip __instance, Relic relic)
   {
     InitInstanceIfNull(__instance);
-    if (DevModMono.IsTooltipDebug)
+    if (IsEnabled)
     {
       string translation = LocalizationManager.GetTranslation(relic.descKey, true, 0, true, true, null, "English");
       DevMod.Logger.LogInfo($"Relic: '{relic.locKey}', Translation: '{translation}'");
@@ -31,7 +32,7 @@ public static class TooltipPatch
   private static void InitializeAttackPostfix(Tooltip __instance, Attack attack)
   {
     InitInstanceIfNull(__instance);
-    if (DevModMono.IsTooltipDebug)
+    if (IsEnabled)
     {
       DevMod.Logger.LogInfo($"Attack: '{attack.locNameString}, Translation: '{attack.Description}'");
     }
@@ -42,7 +43,7 @@ public static class TooltipPatch
   private static void InitializeStatusEffectPostfix(Tooltip __instance, StatusEffectType type,
     bool isOnPlayer)
   {
-    if (DevModMono.IsTooltipDebug)
+    if (IsEnabled)
     {
       DevMod.Logger.LogInfo($"StatusEffect: '{type}', IsPlayer: '{isOnPlayer}'");
       var key = "Statuses/" + __instance.EffectData.GetStatusEffectDesc(type, isOnPlayer);

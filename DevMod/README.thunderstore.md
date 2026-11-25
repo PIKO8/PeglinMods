@@ -1,6 +1,6 @@
 # DevMod
 
-DevMod adds keyboard shortcuts for inspecting Peglin’s data and testing mods. You can inspect tooltips, unlock items in a test profile, and export assets or game data for reference.
+DevMod adds an in-game developer panel. Apply statuses, inspect tooltips, change unlocks in a test profile, and export game data.
 
 ## Installation
 
@@ -27,29 +27,15 @@ DevMod adds keyboard shortcuts for inspecting Peglin’s data and testing mods. 
 
 ## Testing a mod
 
-Launch modded Peglin and select a test profile before using shortcuts that change unlocks. Open the loadout editor to lock or unlock an individual entry. DevMod ignores shortcuts while a text input field has focus, and some commands need data from the current scene.
+Press **F8** to open or close DevMod. The key is configurable under `[Interface]` → `ToggleKey` in the DevMod BepInEx configuration.
 
-| Shortcut  | Action                                                        |
-|-----------|---------------------------------------------------------------|
-| `H` / `J` | Unlock or lock the selected loadout entry.                    |
-| `Y` / `I` | Unlock relics or orbs in the active profile.                  |
-| `K`       | Toggle tooltip debugging.                                     |
-| `Num 2`   | Proceed to the map when the relevant controller is available. |
-
-## Exporting game data
-
-Exports go into the `Extract/` folder beside `DevMod.dll`. Save decodes are written to a timestamped folder under `Extract/SaveDecodes/`.
-
-| Shortcut             | Export                                                          |
-|----------------------|-----------------------------------------------------------------|
-| `L` / `O` / `P`      | Orb component data, orb sprites, or status-effect data.         |
-| `R` / `Left Shift+R` | Relic sprites, with additional logging when holding Left Shift. |
-| `N` / `Num 0`        | The TextMeshPro style sheet or sprite sheets.                   |
-| `Num 1` / `Num 3`    | Map data or relic localization for the current language.        |
-| `S` / `U`            | Class assets and data or decoded save data.                     |
+- **Battle** applies built-in and ContentLib status effects while aiming the next shot. Choose the player, one enemy, or all living enemies, then select an effect and enter its intensity.
+- **Profile** changes unlocks for the active profile. Hover over an entry in the loadout editor before opening DevMod to select that item.
+- **Exports** writes assets, game data, and decoded saves to the `Extract/` folder beside `DevMod.dll`.
+- **Diagnostics** provides tooltip logging, relic sprite information, and the command to proceed to the Core map through the victory flow.
 
 ## Troubleshooting
 
-If a shortcut has no effect, leave any active text field and open the relevant game screen before trying again.
+If the panel does not open, leave the active game text field and check the configured toggle key. Some commands require data from the current scene.
 
 Check `BepInEx/LogOutput.log` in your mod manager profile or manual installation for loading errors. When reporting a problem, include your Peglin version, mod versions, and the steps that reproduce it. [PeglinMods issue tracker](https://github.com/PIKO8/PeglinMods/issues)

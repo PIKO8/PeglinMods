@@ -66,9 +66,8 @@ Create custom:
 
 ### DevMod
 
-Current state is poor
-- [ ] Create a proper window with features
-- [ ] Refactor all functions
+- [x] Add an in-game developer panel
+- [x] Move battle, progression, export, and diagnostic tools out of the input component
 
 ### TestLibMod
 
