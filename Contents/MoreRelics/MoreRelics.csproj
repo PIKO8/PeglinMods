@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>MoreRelics</AssemblyName>
+    <Product>More Relics</Product>
+    <BepInExPluginGuid>ru.piko.peglin.morerelics</BepInExPluginGuid>
+    <Description>Adds more relics</Description>
+    <Version>0.1.0</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <RestoreAdditionalProjectSources>
+      https://api.nuget.org/v3/index.json;
+      https://nuget.bepinex.dev/v3/index.json;
+      https://nuget.samboy.dev/v3/index.json
+    </RestoreAdditionalProjectSources>
+    <RootNamespace>MoreRelics</RootNamespace>
+    <DeterministicSourcePaths>true</DeterministicSourcePaths>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all"/>
+    <PackageReference Include="BepInEx.Core" Version="5.*"/>
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*"/>
+  </ItemGroup>
+
+  <PropertyGroup>
+    <PeglinPath Condition=" '$(PEGLIN_PATH)' != '' ">$(PEGLIN_PATH)</PeglinPath>
+    <PeglinPath Condition=" '$(PeglinPath)' == '' ">$(MSBuildProjectDirectory)\Peglin</PeglinPath>
+    <PeglinManaged>$(PeglinPath)\Peglin_Data\Managed</PeglinManaged>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(PeglinManaged)\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(PeglinManaged)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(PeglinManaged)\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ContentLib\ContentLib.csproj"/>
+    <ProjectReference Include="..\..\ProfileMod\ProfileMod.csproj"/>
+    <ProjectReference Include="..\MoreStatusEffects\MoreStatusEffects.csproj"/>
+  </ItemGroup>
+</Project>

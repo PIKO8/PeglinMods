@@ -1,0 +1,37 @@
+using System.IO;
+using BepInEx;
+using ContentLib.Api;
+using ProfileMod.Api.Info;
+
+namespace MoreRelics;
+
+[BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
+[BepInDependency("ru.piko.peglin.contentlib")]
+[BepInDependency("ru.piko.peglin.gameprofile")]
+[BepInDependency("ru.piko.peglin.morestatuseffects")]
+public class Plugin : BaseUnityPlugin, IContentPlugin
+{
+  public Registration Registration { get; private set; } = null!;
+
+  public void Awake()
+  {
+    var folder = Path.GetDirectoryName(Info.Location);
+    var assetsLoader = new AssetsLoader(Path.Combine(folder!, "Assets"), MyPluginInfo.PLUGIN_NAME);
+    Registration = new Registration("morerelics", MyPluginInfo.PLUGIN_GUID, assetsLoader);
+  }
+
+  public void BuildModInfo(ModInfoBuilder builder)
+  {
+    builder
+      .Authors("PIKO8")
+      .LocalizedDescription(b => b
+        .English("Adds more relics")
+        .Russian("Добавляет новые реликвии")
+        .Build())
+      .Tags(ModTag.Content, ModTag.Library);
+  }
+
+  public void ContentRegister()
+  {
+  }
+}

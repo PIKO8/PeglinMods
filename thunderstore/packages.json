@@ -15,6 +15,10 @@
       "project": "Contents/MoreStatusEffects/MoreStatusEffects.csproj",
       "depends_on": ["ContentLib", "ProfileMod"]
     },
+    "MoreRelics": {
+      "project": "Contents/MoreRelics/MoreRelics.csproj",
+      "depends_on": ["MoreStatusEffects", "ContentLib", "ProfileMod"]
+    },
     "DevMod": {
       "project": "DevMod/DevMod.csproj",
       "depends_on": ["ContentLib", "ProfileMod"]

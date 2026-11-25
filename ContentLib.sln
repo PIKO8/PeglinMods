@@ -13,6 +13,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Contents", "Contents", "{08
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MoreStatusEffects", "Contents\MoreStatusEffects\MoreStatusEffects.csproj", "{ADA2D992-FEF1-4BBF-ACFE-00E4E6A004A2}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MoreRelics", "Contents\MoreRelics\MoreRelics.csproj", "{3CCBAF4E-71DF-4C9E-B629-4196613859BF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,8 +41,13 @@ Global
 		{ADA2D992-FEF1-4BBF-ACFE-00E4E6A004A2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{ADA2D992-FEF1-4BBF-ACFE-00E4E6A004A2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{ADA2D992-FEF1-4BBF-ACFE-00E4E6A004A2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3CCBAF4E-71DF-4C9E-B629-4196613859BF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3CCBAF4E-71DF-4C9E-B629-4196613859BF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3CCBAF4E-71DF-4C9E-B629-4196613859BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3CCBAF4E-71DF-4C9E-B629-4196613859BF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{ADA2D992-FEF1-4BBF-ACFE-00E4E6A004A2} = {080F09EB-99D4-4DC0-8656-7E05C7F22083}
+		{3CCBAF4E-71DF-4C9E-B629-4196613859BF} = {080F09EB-99D4-4DC0-8656-7E05C7F22083}
 	EndGlobalSection
 EndGlobal
