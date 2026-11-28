@@ -79,7 +79,7 @@ public static class MoreStatusEffects
     Ballrenaline = r.StatusEffect("ballrenaline")
       .WithIsBuff(true)
       .WithIcon("Ballrenaline")
-      .WithStyle("#FFB34E")
+      .WithStyle("#D875AC")
       .LocalizeName(Lang.English, "Ballrenaline")
       .LocalizePlayerDesc(Lang.English, s =>
         $"{s.Style("Ballrenaline X")} grants all orbs {StyleApi.DamageBonus("+X/+0")} damage. Wears off after the shot.")
@@ -96,7 +96,7 @@ public static class MoreStatusEffects
       .WithIsBuff(true)
       .WithTargets(StatusEffectTarget.Player)
       .WithIcon("Spinrush")
-      .WithStyle("#83E5FF")
+      .WithStyle("#929BD9")
       .LocalizeName(Lang.English, "Spinrush")
       .LocalizePlayerDesc(Lang.English, s =>
         $"{s.Style("Spinrush X")} grants all orbs {StyleApi.DamageBonus("+0/+X")} damage. Wears off after the shot.")
@@ -109,6 +109,7 @@ public static class MoreStatusEffects
       .WithIsDebuff(true)
       .WithTargets(StatusEffectTarget.Enemy)
       .WithMaxStack(99000)
+      .WithRandomEnemyDebuff(5, 100)
       .WithIcon("Explosiballity")
       .WithStyle("#FF8876")
       .LocalizeName(Lang.English, "Explosiballity")

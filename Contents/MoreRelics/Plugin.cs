@@ -1,6 +1,7 @@
 using System.IO;
 using BepInEx;
 using ContentLib.Api;
+using HarmonyLib;
 using ProfileMod.Api.Info;
 
 namespace MoreRelics;
@@ -8,7 +9,7 @@ namespace MoreRelics;
 [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
 [BepInDependency("ru.piko.peglin.contentlib")]
 [BepInDependency("ru.piko.peglin.gameprofile")]
-[BepInDependency("ru.piko.peglin.morestatuseffects")]
+[BepInDependency("ru.piko.peglin.morestatuseffects", "0.2.0")]
 public class Plugin : BaseUnityPlugin, IContentPlugin
 {
   public Registration Registration { get; private set; } = null!;
@@ -18,7 +19,11 @@ public class Plugin : BaseUnityPlugin, IContentPlugin
     var folder = Path.GetDirectoryName(Info.Location);
     var assetsLoader = new AssetsLoader(Path.Combine(folder!, "Assets"), MyPluginInfo.PLUGIN_NAME);
     Registration = new Registration("morerelics", MyPluginInfo.PLUGIN_GUID, assetsLoader);
+    RelicEffects.Subscribe();
+    new Harmony(MyPluginInfo.PLUGIN_GUID).PatchAll();
   }
+
+  private void LateUpdate() => RelicEffects.ResolveEnemyDeaths();
 
   public void BuildModInfo(ModInfoBuilder builder)
   {
@@ -33,5 +38,6 @@ public class Plugin : BaseUnityPlugin, IContentPlugin
 
   public void ContentRegister()
   {
+    ModRelics.Register(Registration);
   }
 }

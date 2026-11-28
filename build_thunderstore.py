@@ -77,7 +77,7 @@ def build_bundles(editor, output, log):
 
 def package_mod(name, mod, manifest, dll, bundle_dir, destination, manager_layout):
     project_dir = (PROJECTS / mod["project"]).parent
-    icon = PACKAGING / "icons" / f"{name}.png"
+    icon = PACKAGING / "icons" / mod.get("icon", f"{name}.png")
     with icon.open("rb") as file:
         header = file.read(24)
     if (

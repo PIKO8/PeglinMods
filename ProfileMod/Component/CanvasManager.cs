@@ -462,8 +462,7 @@ public class CanvasManager : MonoBehaviour
     Logger.LogInfo($"Loading profile {profile.Name}");
     ProfileFileSystem.SaveModsListToProfile(profile.DirectoryPath!);
     BetaBackupManager.Instance.BackupProfile(profile.DirectoryPath);
-    SceneManager.LoadSceneAsync("PreMainMenu");
-    SceneManager.UnloadSceneAsync(this.gameObject.scene);
+    SceneManager.LoadSceneAsync("PreMainMenu", LoadSceneMode.Single);
   }
 }
 

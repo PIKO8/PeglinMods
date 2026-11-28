@@ -8,6 +8,7 @@ using Battle.Attacks;
 using Battle.Enemies;
 using Battle.StatusEffects;
 using HarmonyLib;
+using UnityEngine;
 
 namespace MoreStatusEffects;
 
@@ -64,7 +65,7 @@ public static class Patches
     {
       if (actuallyAttacked)
       {
-        RemoveShotBuffs(controller);
+        RemoveShotBuffs(controller, afterShot: true);
       }
     }
 
@@ -75,7 +76,7 @@ public static class Patches
       RemoveShotBuffs(____playerStatusEffectController);
     }
 
-    private static void RemoveShotBuffs(PlayerStatusEffectController controller)
+    private static void RemoveShotBuffs(PlayerStatusEffectController controller, bool afterShot = false)
     {
       if (controller == null || MoreStatusEffects.Ballrenaline == null || MoreStatusEffects.Spinrush == null)
       {
@@ -86,6 +87,14 @@ public static class Patches
       var spinrush = MoreStatusEffects.Spinrush.Type;
       int regularBonus = controller.EffectStrength(ballrenaline);
       int criticalBonus = controller.EffectStrength(spinrush);
+      if (afterShot)
+      {
+        int ballrenalineToRemove = regularBonus;
+        int spinrushToRemove = criticalBonus;
+        ShotBuffs.Modify(BattleController.criticalActive, ref ballrenalineToRemove, ref spinrushToRemove);
+        regularBonus = Mathf.Clamp(ballrenalineToRemove, 0, regularBonus);
+        criticalBonus = Mathf.Clamp(spinrushToRemove, 0, criticalBonus);
+      }
       if (regularBonus > 0)
       {
         controller.RemoveStatusEffectIntensity(ballrenaline, regularBonus);

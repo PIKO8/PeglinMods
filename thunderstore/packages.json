@@ -17,6 +17,7 @@
     },
     "MoreRelics": {
       "project": "Contents/MoreRelics/MoreRelics.csproj",
+      "icon": "MoreStatusEffects.png",
       "depends_on": ["MoreStatusEffects", "ContentLib", "ProfileMod"]
     },
     "DevMod": {
