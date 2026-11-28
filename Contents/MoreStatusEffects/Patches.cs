@@ -268,10 +268,13 @@ public static class Patches
         codes.InsertRange(insertion.Index + 1, newInstructions);
       }
 
-      var regularDamageField = AccessTools.Field(typeof(Attack), nameof(Attack.DamagePerPeg));
-      var criticalDamageField = AccessTools.Field(typeof(Attack), nameof(Attack.CritDamagePerPeg));
+      var regularDamageField = AccessTools.Field(typeof(Attack.StaticDamageModifierData),
+        nameof(Attack.StaticDamageModifierData.baseDamage));
+      var criticalDamageField = AccessTools.Field(typeof(Attack.StaticDamageModifierData),
+        nameof(Attack.StaticDamageModifierData.critDamage));
       var shotDamageBonus = AccessTools.Method(typeof(AttackPatchStatusEffect), nameof(GetShotDamageBonus));
 
+      // Add the current shot buffs to Peglin's flat modifiers so orb rules can convert them or ignore them.
       foreach (var instruction in codes)
       {
         yield return instruction;
