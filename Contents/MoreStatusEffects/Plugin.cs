@@ -16,10 +16,13 @@ public class Plugin : BaseUnityPlugin, IContentPlugin
     var folder = Path.GetDirectoryName(Info.Location);
     AssetsLoader = new AssetsLoader(Path.Combine(folder!, "Assets"), MyPluginInfo.PLUGIN_NAME);
     Registration = new Registration("morestatuseffects", MyPluginInfo.PLUGIN_GUID, AssetsLoader);
+    BountiballEffect.Subscribe();
     
     var harmony = new HarmonyLib.Harmony(MyPluginInfo.PLUGIN_GUID);
     harmony.PatchAll();
   }
+
+  private void LateUpdate() => BountiballEffect.FlushCoinsAfterCollection();
 
   public void BuildModInfo(ModInfoBuilder builder)
   {

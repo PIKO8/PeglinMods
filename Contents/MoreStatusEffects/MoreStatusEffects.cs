@@ -11,6 +11,7 @@ public static class MoreStatusEffects
   public static StatusEffectEntry<CustomStatusEffect> Ballrenaline { get; private set; } = null!;
   public static StatusEffectEntry<CustomStatusEffect> Spinrush { get; private set; } = null!;
   public static StatusEffectEntry<CustomStatusEffect> Explosiballity { get; private set; } = null!;
+  public static StatusEffectEntry<CustomStatusEffect> Bountiball { get; private set; } = null!;
 
   public static void Register(Registration r)
   {
@@ -116,6 +117,21 @@ public static class MoreStatusEffects
       .LocalizeEnemyDesc(Lang.English, $"Takes {StyleApi.DamageBonus("X")} additional damage from each bomb.")
       .LocalizeName(Lang.Russian, "Взрывоязвимость")
       .LocalizeEnemyDesc(Lang.Russian, $"Получает {StyleApi.DamageBonus("X")} дополнительного урона от каждой бомбы.")
+      .Register();
+
+    Bountiball = r.StatusEffect<CustomStatusEffect>("bountiball", properties => new BountiballEffect(properties))
+      .WithIsDebuff(true)
+      .WithTargets(StatusEffectTarget.Enemy)
+      .WithMaxStack(10)
+      .WithRandomEnemyDebuff(1, 100)
+      .WithIcon("Bountiball")
+      .WithStyle("#C18A24")
+      .LocalizeName(Lang.English, "Bountiball")
+      .LocalizeEnemyDesc(Lang.English, s =>
+        $"Enemies with {s.Style("Bountiball X")} create X coins {StyleApi.CoinOnly} on the pegboard when defeated.")
+      .LocalizeName(Lang.Russian, "Шаронаграда")
+      .LocalizeEnemyDesc(Lang.Russian, s =>
+        $"При гибели врага с {s.Style("Шаронаградой X")} на столе появляется X монет {StyleApi.CoinOnly}.")
       .Register();
   }
 }
