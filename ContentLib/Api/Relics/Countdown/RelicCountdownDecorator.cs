@@ -1,10 +1,12 @@
-﻿using Peglin.OdinSerializer;
+﻿using System.Runtime.Serialization;
+using Peglin.OdinSerializer;
 
 namespace ContentLib.Api.Relics.Countdown;
 
 public abstract class RelicCountdownDecorator(RelicCountdownDriver inner) : RelicCountdownDriver
 {
-  [OdinSerialize] protected RelicCountdownDriver Inner { get; } = inner;
+  // Odin's Unity serialization policy requires a setter.
+  [OdinSerialize] protected RelicCountdownDriver Inner { get; private set; } = inner;
 
   public override bool IsActive => Inner.IsActive;
 
@@ -15,7 +17,12 @@ public abstract class RelicCountdownDecorator(RelicCountdownDriver inner) : Reli
     => Inner.DisplayText(input);
 
   public override void Reset(RelicCountdownResetScope scope)
-    => Inner.Reset(scope);
+  {
+    if (Inner == null)
+      throw new SerializationException("The countdown decorator is missing its inner driver.");
+
+    Inner.Reset(scope);
+  }
 
   public override RelicCountdownDriver? Get(int level)
     => level == 0 ? this : Inner.Get(level - 1);

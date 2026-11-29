@@ -11,6 +11,6 @@ For manual installation, install BepInExPack for Peglin and all required mods, t
 ## Requirements
 
 - BepInExPack for Peglin
-- MoreStatusEffects 0.2.2 or later
+- MoreStatusEffects 0.1.0 or later
 - ContentLib
 - ProfileMod

@@ -6,6 +6,7 @@ using ProfileMod.Api.Files.Type;
 using global::Relics;
 using ToolBox.Serialization;
 using UnityEngine;
+using SerializationException = System.Runtime.Serialization.SerializationException;
 
 namespace ContentLib.Api.Relics;
 
@@ -169,7 +170,7 @@ public sealed class CustomRelicManager
       return;
     }
     var saveData = ModDataContainer.Load<CustomRelicManagerSaveData>(container.Container);
-    if (saveData == null)
+    if (saveData?.RelicCountdownDrivers == null)
     {
       ContentLib.Logger.LogError(
         "[CustomRelicManager] Failed to deserialize CustomRelicManagerSaveData from loaded container. " +
@@ -177,16 +178,41 @@ public sealed class CustomRelicManager
       ResetOnLoadFailed();
       return;
     }
-    RelicCountdownDrivers = saveData.RelicCountdownDrivers;
-    
-    // Fix - clear shot and battle countdown in drivers on load
-    ResetDrivers(RelicCountdownResetScope.Battle);
-    ResetDrivers(RelicCountdownResetScope.Shot);
+    RelicCountdownDrivers = RestoreDrivers(saveData.RelicCountdownDrivers);
     foreach (var (_, relic) in RelicManager.GetOwnedRelicsSnapshot())
     {
-      if (relic is ModRelic) 
+      if (relic is not ModRelic modRelic)
+        continue;
+
+      if (RelicCountdownDrivers.ContainsKey(modRelic.Custom.Key))
         RelicManager.OnCountdownDecremented(relic, -1);
+      else
+        OnAddRelic(modRelic);
     }
+  }
+
+  private static Dictionary<string, RelicCountdownDriver> RestoreDrivers(
+    Dictionary<string, RelicCountdownDriver> savedDrivers)
+  {
+    var restoredDrivers = new Dictionary<string, RelicCountdownDriver>(savedDrivers.Count, savedDrivers.Comparer);
+    foreach (var (key, driver) in savedDrivers)
+    {
+      if (driver == null)
+        continue;
+
+      try
+      {
+        driver.Reset(RelicCountdownResetScope.Battle);
+        driver.Reset(RelicCountdownResetScope.Shot);
+        restoredDrivers.Add(key, driver);
+      }
+      catch (SerializationException e)
+      {
+        ContentLib.Logger.LogWarning($"[CustomRelicManager] Could not restore countdown driver for '{key}': {e.Message}");
+      }
+    }
+
+    return restoredDrivers;
   }
 
   private void ResetOnLoadFailed()

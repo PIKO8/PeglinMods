@@ -9,7 +9,7 @@ namespace MoreRelics;
 [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
 [BepInDependency("ru.piko.peglin.contentlib")]
 [BepInDependency("ru.piko.peglin.gameprofile")]
-[BepInDependency("ru.piko.peglin.morestatuseffects", "0.2.2")]
+[BepInDependency("ru.piko.peglin.morestatuseffects", "0.1.0")]
 public class Plugin : BaseUnityPlugin, IContentPlugin
 {
   public Registration Registration { get; private set; } = null!;

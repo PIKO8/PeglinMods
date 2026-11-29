@@ -114,16 +114,18 @@ public static class MoreStatusEffects
       .WithIcon("Explosiballity")
       .WithStyle("#FF8876")
       .LocalizeName(Lang.English, "Explosiballity")
-      .LocalizeEnemyDesc(Lang.English, $"Takes {StyleApi.DamageBonus("X")} additional damage from each bomb.")
+      .LocalizeEnemyDesc(Lang.English, s =>
+        $"{s.Style("Explosiballity X")} causes the enemy to take {StyleApi.DamageBonus("X")} additional damage from each bomb.")
       .LocalizeName(Lang.Russian, "Взрывоязвимость")
-      .LocalizeEnemyDesc(Lang.Russian, $"Получает {StyleApi.DamageBonus("X")} дополнительного урона от каждой бомбы.")
+      .LocalizeEnemyDesc(Lang.Russian, s =>
+        $"{s.Style("Взрывоязвимость X")} увеличивает получаемый врагом урон от каждой бомбы на {StyleApi.DamageBonus("X")}.")
       .Register();
 
     Bountiball = r.StatusEffect<CustomStatusEffect>("bountiball", properties => new BountiballEffect(properties))
       .WithIsDebuff(true)
       .WithTargets(StatusEffectTarget.Enemy)
       .WithMaxStack(10)
-      .WithRandomEnemyDebuff(1, 100)
+      .WithRandomEnemyDebuff(4, 100)
       .WithIcon("Bountiball")
       .WithStyle("#C18A24")
       .LocalizeName(Lang.English, "Bountiball")
