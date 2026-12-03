@@ -44,8 +44,10 @@ public class ProfileModPlugin : BaseUnityPlugin, IModInfoHolder
 
   private void Awake()
   {
-    DontDestroyOnLoad(this);
-    this.hideFlags = HideFlags.HideAndDontSave;
+    // Keep the BepInEx manager active when Unity loads the first scene.
+    // Hiding only this component leaves Start and scene callbacks inactive on fresh installs.
+    gameObject.hideFlags |= HideFlags.HideAndDontSave;
+    DontDestroyOnLoad(gameObject);
     Instance = this;
     // Plugin startup logic
     Logger = base.Logger;

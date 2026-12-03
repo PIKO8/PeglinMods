@@ -69,8 +69,12 @@ public class BetaBackupManager
   {
     lock (_sync)
     {
-      EnsureLoaded();
       var result = new BackupResult();
+      if (!TryEnsureLoaded())
+      {
+        result.Failed++;
+        return result;
+      }
 
       try
       {
@@ -92,10 +96,9 @@ public class BetaBackupManager
   {
     lock (_sync)
     {
-      EnsureLoaded();
       var result = new BackupResult();
 
-      if (!TryResolveProfileFolder(profileFolder, out var profileRoot))
+      if (!TryEnsureLoaded() || !TryResolveProfileFolder(profileFolder, out var profileRoot))
       {
         result.Failed++;
         return result;
@@ -294,12 +297,31 @@ public class BetaBackupManager
     return true;
   }
 
+  private bool TryEnsureLoaded()
+  {
+    try
+    {
+      EnsureLoaded();
+      return true;
+    }
+    catch (Exception e)
+    {
+      _index = null;
+      ProfileModPlugin.Logger.LogError($"[BetaBackup] Failed to initialize backups: {e}");
+      return false;
+    }
+  }
+
   private void EnsureLoaded()
   {
     if (_index != null)
       return;
 
-    _persistentRoot = TrimSeparators(Path.GetFullPath(Application.persistentDataPath));
+    var persistentDataPath = Application.persistentDataPath;
+    if (string.IsNullOrWhiteSpace(persistentDataPath))
+      throw new IOException("Unity did not provide a persistent data path.");
+
+    _persistentRoot = TrimSeparators(Path.GetFullPath(persistentDataPath));
     Directory.CreateDirectory(BackupRoot);
 
     var indexPath = Path.Combine(BackupRoot, IndexFileName);

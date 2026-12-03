@@ -36,6 +36,7 @@ public class CanvasManager : MonoBehaviour
     OtherLoad();
     ProfilesLoad();
     SelectLanguage();
+    Logger.LogInfo("Profile selection initialized.");
   }
 
   private event Action? OnDisableEvent;
