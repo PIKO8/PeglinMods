@@ -6,7 +6,7 @@
     <Product>Orb Guide</Product>
     <BepInExPluginGuid>ru.piko.peglin.orbguide</BepInExPluginGuid>
     <Description>Browse orbs, relics, monsters and status effects, and review skipped relics during a run.</Description>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <LangVersion>latest</LangVersion>
     <RestoreAdditionalProjectSources>
       https://api.nuget.org/v3/index.json;

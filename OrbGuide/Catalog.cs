@@ -12,6 +12,7 @@ using I2.Loc;
 using Loading;
 using Peglin.ClassSystem;
 using Relics;
+using Saving;
 using UnityEngine;
 
 namespace OrbGuide;
@@ -55,6 +56,7 @@ internal static class Catalog
           () => Text(relic.descKey, relic.englishDescription ?? "")
             .Replace("{[DECK_SIZE_HEAL_TOTAL]}", Plugin.InRun ? RelicManager.GetDeckSizeHealValue().ToString() : "X"))
         {
+          Discovered = PersistentPlayerData.Instance.UnlockedRelics.Contains(relic.effect),
           Skipped = Plugin.InRun && RunJournal.Contains(relic.effect),
           Owned = Plugin.InRun && manager.IsOwned(relic.effect)
         };
@@ -93,7 +95,10 @@ internal static class Catalog
         if (!prefab || !prefab.TryGetComponent<Attack>(out var attack) ||
             !prefab.TryGetComponent<PachinkoBall>(out var ball)) continue;
         yield return new GuideEntry(attack.Name ?? prefab.name, Text($"Menu/{category}_orbs_label", category),
-          BaseGame, ball.sprite, () => OrbLevels(attack));
+          BaseGame, ball.sprite, () => OrbLevels(attack))
+        {
+          Discovered = PersistentPlayerData.Instance.UnlockedOrbs.Contains(attack.locNameString)
+        };
       }
     }
   }
@@ -123,9 +128,20 @@ internal static class Catalog
         EnemyData.LocationTypes.CORE => T("Core", "Ядро"),
         _ => T("Other", "Прочее")
       };
+      string Summary()
+      {
+        var hp = enemy.LocKey is "mimic_miniboss" or "slime_painbow" ? "???" : enemy.MaxHealth.ToString();
+        return $"{T("Health", "Здоровье")}   {hp}     {T("Defeated", "Побеждено")}   {enemy.Killed}";
+      }
+
       yield return new GuideEntry(enemy.NameLocalized ?? enemy.LocKey, area, BaseGame, enemy.encirclepediaSprite,
-        () => $"{T("Health", "Здоровье")}   {enemy.MaxHealth}     {T("Defeated", "Побеждено")}   {enemy.Killed}\n\n" +
-              $"{enemy.DescriptionLocalized}\n\n{enemy.LoreLocalized}".Trim());
+        () => $"{Summary()}\n\n{enemy.DescriptionLocalized}\n\n{enemy.LoreLocalized}".TrimEnd())
+      {
+        Discovered = enemy.Seen,
+        PartialDescription = enemy.ResearchProgress < enemy.ResearchPointTotal / 2f
+          ? () => $"{Summary()}\n\n{T("Research", "Исследование")}   {enemy.ResearchProgress} / {enemy.ResearchPointTotal}"
+          : null
+      };
     }
   }
 
@@ -136,6 +152,7 @@ internal static class Catalog
     foreach (var type in Enum.GetValues(typeof(StatusEffectType)).Cast<StatusEffectType>()
                .Concat(StatusEffectRuntime.All.Select(s => s.Type)).Distinct())
     {
+      if (Discoveries.Excluded(type)) continue;
       StatusEffectRuntime.TryGet(type, out var mod);
       var key = mod?.GetNameKey() ?? data?.GetStatusEffectName(type);
       if (data != null && type == StatusEffectType.Lifelink) key = data.LifelinkLocKey + "_name";
@@ -149,7 +166,10 @@ internal static class Catalog
       yield return new GuideEntry(name.Length == 0 ? mod!.Id : name, category, mod?.ModName ?? BaseGame,
         mod?.GetIcon() ?? data?.GetStatusEffectIcon(type), () =>
           player == enemy || enemy.Length == 0 ? player : player.Length == 0 ? enemy :
-          $"<color=#FFD77B>{T("Player", "Игрок")}</color>\n{player}\n\n<color=#FFD77B>{T("Enemy", "Враг")}</color>\n{enemy}");
+          $"<color=#FFD77B>{T("Player", "Игрок")}</color>\n{player}\n\n<color=#FFD77B>{T("Enemy", "Враг")}</color>\n{enemy}")
+      {
+        Discovered = Discoveries.Known(type)
+      };
     }
   }
 }

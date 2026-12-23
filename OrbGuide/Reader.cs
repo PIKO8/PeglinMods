@@ -22,16 +22,51 @@ internal sealed class Reader
   private string? _group;
   private bool _bySource, _skipped;
   private ProceduralImage? _selected;
+  private Color _previousColor;
+  private RectTransform? _options;
 
   internal Reader(RectTransform overlay, Action close)
   {
     Paint(overlay, new Color(0, .04f, .09f, .84f));
     _book = Box(overlay, "Guide", 0, 0, 1780, 968);
     _book.anchorMin = _book.anchorMax = _book.pivot = new Vector2(.5f, .5f);
-    Paint(_book, Panel);
+    Frame(Paint(_book, Panel), Line, 4);
     Label(Box(_book, "Title", 24, 21, 322, 66), T("Orb Guide", "Шаропедия"), 48, Gold);
+    Rule(_book, 24, 96, 1728, Line);
+    var menu = Box(_book, "Menu", 1518, 24, 64, 60);
+    Action(menu, "", Settings);
+    for (int i = 0; i < 3; i++) Rule(menu, 15, 16 + 12 * i, 34, Gold, 5);
     Action(Box(_book, "Close", 1598, 24, 154, 60), T("Close", "Закрыть"), close);
     OpenChapter(_chapter);
+  }
+
+  private void Settings()
+  {
+    var shade = _options = Fill(_book, "GuideOptions");
+    // Intercept outside clicks while the options menu is visible.
+    Action(shade, "", () => Clear(shade), new Color(0, 0, 0, .45f));
+    var panel = Box(shade, "Settings", 1152, 98, 600, 272);
+    Frame(Paint(panel, Panel), Line);
+    Label(Box(panel, "Title", 24, 12, 552, 58), T("Spoilers", "Спойлеры"), 38, Gold);
+    Label(Box(panel, "Note", 28, 72, 544, 92),
+      T("This setting only affects the guide in this profile. Game progress stays the same.",
+        "Только для справочника в этом профиле. Прогресс игры не изменится."), 30, Muted);
+    Action(Box(panel, "ToggleAll", 24, 180, 552, 66),
+      Discoveries.ShowAll ? T("Hide undiscovered entries", "Скрыть неоткрытое") :
+        T("Show everything in the guide", "Показать всё в справочнике"), () =>
+      {
+        Discoveries.Toggle();
+        Clear(shade);
+        _query = "";
+        DrawChapter();
+      }, Accent);
+  }
+
+  internal bool DismissSettings()
+  {
+    if (_options == null || !_options.gameObject.activeSelf) return false;
+    Clear(_options);
+    return true;
   }
 
   private static void Clear(RectTransform? panel)
@@ -67,16 +102,19 @@ internal sealed class Reader
     var root = _chapterPanel = Box(_book, "Chapter", 0, 0, 1780, 968);
     var tabs = GuideApi.Chapters.ToArray();
     var start = Array.FindIndex(tabs, t => t.Key == _chapter) / 5 * 5;
-    var width = tabs.Length <= 5 ? 1190 / tabs.Length : 205;
+    var width = tabs.Length <= 5 ? 1140 / tabs.Length : 194;
     if (tabs.Length > 5)
     {
-      Action(Box(root, "Previous", 1410, 24, 68, 60), "<", () => OpenChapter(tabs[(start + tabs.Length - 1) % tabs.Length].Key));
-      Action(Box(root, "Next", 1488, 24, 68, 60), ">", () => OpenChapter(tabs[start + 5 >= tabs.Length ? 0 : start + 5].Key));
+      Action(Box(root, "Previous", 1346, 24, 68, 60), "<", () => OpenChapter(tabs[(start + tabs.Length - 1) % tabs.Length].Key));
+      Action(Box(root, "Next", 1424, 24, 68, 60), ">", () => OpenChapter(tabs[start + 5 >= tabs.Length ? 0 : start + 5].Key));
     }
     int index = 0;
     foreach (var (id, chapter) in tabs.Skip(start).Take(5))
-      Action(Box(root, id, 370 + index++ * width, 24, width - 12, 60), chapter.Title(),
-        () => OpenChapter(id), _chapter == id ? Accent : Tile);
+    {
+      var tab = Box(root, id, 370 + index++ * width, 24, width - 12, 60);
+      Action(tab, chapter.Title(), () => OpenChapter(id), _chapter == id ? Accent : Panel);
+      if (_chapter == id) Rule(tab, 0, 58, width - 12, Gold, 4);
+    }
 
     void Mode(bool source)
     {
@@ -91,9 +129,12 @@ internal sealed class Reader
     var list = Scroll(Box(root, "Groups", 24, 190, 322, 750), 18 + 86 * (groups.Count + 1));
     void Filter(string? group, int position)
     {
-      var count = _entries.Count(e => (!_skipped || e.Skipped) && (group == null || Group(e) == group));
-      Action(Box(list, "Group", 9, 9 + position * 86, 304, 78), $"{group ?? T("All", "Все")}   {count}",
-        () => { _group = group; DrawChapter(); }, _group == group ? Accent : Panel);
+      var items = _entries.Where(e => (!_skipped || e.Skipped) && (group == null || Group(e) == group)).ToList();
+      var count = items.Count(e => e.Discovered);
+      var row = Box(list, "Group", 9, 9 + position * 86, 304, 78);
+      Action(row, "", () => { _group = group; DrawChapter(); }, _group == group ? Accent : Panel);
+      Label(Box(row, "Label", 8, 1, 288, 46), group ?? T("All", "Все"), 29, _group == group ? Gold : Color.white);
+      Label(Box(row, "Progress", 8, 44, 288, 30), $"{count} / {items.Count}", 24, Muted);
     }
     Filter(null, 0);
     for (int i = 0; i < groups.Count; i++) Filter(groups[i], i + 1);
@@ -121,9 +162,10 @@ internal sealed class Reader
     _selected = null;
     var query = _query.Trim();
     var matches = _entries.Where(e => (!_skipped || e.Skipped) && (_group == null || Group(e) == _group)
-        && e.Name.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0)
+        && (query.Length == 0 || (e.Visible && e.Name.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0)))
       .GroupBy(Group)
-      .SelectMany(group => group.OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)).ToList();
+      .SelectMany(group => group.OrderBy(e => e.Visible ? e.Name : "", StringComparer.CurrentCultureIgnoreCase))
+      .OrderByDescending(e => e.Visible).ToList();
     var root = _results = Box(_book, "Results", 370, 190, 806, 750);
     if (matches.Count == 0)
     {
@@ -138,9 +180,14 @@ internal sealed class Reader
     foreach (var entry in matches.Skip(current * PageSize).Take(PageSize))
     {
       var cell = Box(root, "Entry", index % 4 * 204, index / 4 * 136, 194, 126);
-      Action(cell, "", () => Select(entry, cell));
-      if (entry.Icon) Icon(Box(cell, "Icon", 64, 8, 66, 66), entry.Icon);
-      Label(Box(cell, "Name", 6, 74, 182, 48), entry.Name, 26);
+      Action(cell, "", () => Select(entry, cell), entry.Visible ? Tile : Ink);
+      if (entry.Visible)
+      {
+        if (entry.Icon) Icon(Box(cell, "Icon", 64, 8, 66, 66), entry.Icon);
+        Label(Box(cell, "Name", 6, 74, 182, 48), entry.Name, 26);
+      }
+      else
+        Padlock(Box(cell, "Lock", 76, 42, 42, 42), Line);
       if (entry.Skipped || entry.Owned)
         Paint(Box(cell, "Marker", 162, 12, 18, 18), entry.Skipped ? Gold : new Color(.52f, 1, .6f), false);
       if (index++ == 0) Select(entry, cell);
@@ -155,19 +202,41 @@ internal sealed class Reader
       $"{current + 1} / {pages}      {T("Entries", "Записей")}   {matches.Count}", 26, Muted);
   }
 
-  private void Select(GuideEntry entry, RectTransform cell)
+  private void Select(GuideEntry entry, RectTransform cell, bool preview = false)
   {
-    if (_selected != null) _selected.color = Tile;
+    if (_selected != null)
+    {
+      Frame(_selected, Line, 0);
+      _selected.color = _previousColor;
+      var previousLock = _selected.GetComponentInChildren<LockIcon>();
+      if (previousLock != null) previousLock.color = Line;
+    }
     _selected = cell.GetComponent<ProceduralImage>();
+    _previousColor = _selected.color;
     _selected.color = Accent;
+    Frame(_selected, Gold);
+    var selectedLock = cell.GetComponentInChildren<LockIcon>();
+    if (selectedLock != null) selectedLock.color = Gold;
     Clear(_detail);
     var panel = _detail = Box(_book, "Details", 1200, 114, 552, 826);
-    Paint(panel, Ink);
+    Frame(Paint(panel, Ink), Line);
+    if (!entry.Visible && !preview)
+    {
+      LockedCard(panel, entry, cell);
+      return;
+    }
     Icon(Box(panel, "Illustration", 205, 26, 142, 142), entry.Icon);
     Label(Box(panel, "Name", 16, 179, 520, 82), entry.Name, 42, Gold);
     Label(Box(panel, "Source", 20, 264, 512, 60), $"{entry.Source}  /  {entry.Category}", 28, Muted);
+    Rule(panel, 28, 324, 496, Line, 2);
+    var partial = entry.PartialDescription != null && !Discoveries.ShowAll && !preview;
+    var footer = preview || partial;
+    if (footer)
+      Action(Box(panel, "Spoiler", 38, 734, 476, 64),
+        preview ? T("Hide spoiler", "Скрыть спойлер") : T("Reveal description", "Показать описание"),
+        () => Select(entry, cell, !preview), Accent);
     string text;
-    try { text = entry.Description(); }
+    try { text = partial ? entry.PartialDescription!() : entry.Description(); }
     catch (Exception e)
     {
       Plugin.Log.LogWarning(e);
@@ -177,14 +246,37 @@ internal sealed class Reader
       text = $"<color=#FFD77B>{T("Skipped this run. May appear again.", "Пропущена в этом забеге. Может выпасть снова.")}</color>\n\n{text}";
     if (entry.Owned)
       text = $"<color=#85FF99>{T("In your inventory", "В инвентаре")}</color>\n\n{text}";
-    var content = Scroll(Box(panel, "Description", 24, 342, 504, 454), 454);
+    var height = footer ? 370 : 454;
+    var content = Scroll(Box(panel, "Description", 24, 342, 504, height), height);
     var label = Label(content, Readable(text), 31, align: TextAlignmentOptions.TopLeft);
     label.enableAutoSizing = false;
     label.enableWordWrapping = true;
     label.overflowMode = TextOverflowModes.Overflow;
-    content.sizeDelta = new Vector2(504, Mathf.Max(454, label.preferredHeight + 20));
-    if (content.rect.height > 454)
+    content.sizeDelta = new Vector2(504, Mathf.Max(height, label.preferredHeight + 20));
+    if (content.rect.height > height)
       AddScrollbar(panel, content.parent.GetComponent<ScrollRect>());
+  }
+
+  private void LockedCard(RectTransform panel, GuideEntry entry, RectTransform cell)
+  {
+    Padlock(Box(panel, "Lock", 213, 124, 126, 126), Gold);
+    Label(Box(panel, "Title", 20, 286, 512, 76), T("Undiscovered", "Ещё не открыто"), 42, Gold);
+    var hint = _chapter switch
+    {
+      "relics" => T("Collect this relic during a run.", "Получите эту реликвию в забеге."),
+      "orbs" => T("Add this orb to your deck.", "Добавьте этот шар в колоду."),
+      "monsters" => T("Meet this monster during a run.", "Встретьте этого монстра в забеге."),
+      "statuses" => T("Discover this status when it appears on you or an enemy.",
+        "Статус откроется, когда появится у вас или у врага."),
+      _ => T("This entry is still hidden.", "Эта запись пока скрыта.")
+    };
+    Label(Box(panel, "Hint", 42, 362, 468, 124), hint, 32);
+    if (entry.Skipped)
+      Label(Box(panel, "Skipped", 28, 495, 496, 66), T("Skipped this run", "Пропущена в этом забеге"), 28, Gold);
+    Action(Box(panel, "Spoiler", 64, 588, 424, 72), T("Reveal spoiler", "Показать спойлер"),
+      () => Select(entry, cell, true), Accent);
+    Label(Box(panel, "Note", 38, 680, 476, 85),
+      T("Hidden again when you leave this card.", "При выходе из карточки запись снова скроется."), 27, Muted);
   }
 
   // Tooltip styles include dark ink intended for parchment. Keep sprite tags and highlight keywords.

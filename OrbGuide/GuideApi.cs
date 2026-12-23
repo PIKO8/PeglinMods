@@ -32,6 +32,9 @@ public sealed class GuideEntry(string name, string category, string source, Spri
   public string Source { get; } = source;
   public Sprite? Icon { get; } = icon;
   public Func<string> Description { get; } = description;
+  public bool Discovered { get; set; } = true;
+  internal Func<string>? PartialDescription { get; set; }
+  internal bool Visible => Discovered || Discoveries.ShowAll;
   internal bool Skipped { get; set; }
   internal bool Owned { get; set; }
 }

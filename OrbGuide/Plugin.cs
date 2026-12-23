@@ -35,11 +35,12 @@ public sealed class Plugin : BaseUnityPlugin, IModInfoHolder
   private static bool Blocking => _open || _closedFrame == Time.frameCount;
   private ConfigEntry<KeyCode> _key = null!;
   private RectTransform? _canvas;
-  private Button _launcher = null!;
-  private Button? _play;
+  private Button? _launcher;
+  private TMP_Text? _menuText;
   private RectTransform? _overlay;
   private GameObject? _previousSelection;
   private float _speed;
+  private Reader? _reader;
 
   public void BuildModInfo(ModInfoBuilder builder) => builder.Authors("PIKO8")
     .LocalizedDescription(b => b
@@ -52,6 +53,7 @@ public sealed class Plugin : BaseUnityPlugin, IModInfoHolder
     Log = Logger;
     _key = Config.Bind("Interface", "ToggleKey", KeyCode.F7, "Open or close Orb Guide.");
     Catalog.Register();
+    ProfileModApi.OnProfileLoaded += Discoveries.Load;
     new Harmony(MyPluginInfo.PLUGIN_GUID).PatchAll();
     SceneManager.activeSceneChanged += OnSceneChanged;
     LocalizationManager.OnLocalizeEvent += RefreshLabel;
@@ -59,7 +61,9 @@ public sealed class Plugin : BaseUnityPlugin, IModInfoHolder
 
   private void OnDestroy()
   {
+    ProfileModApi.OnProfileLoaded -= Discoveries.Load;
     SceneManager.activeSceneChanged -= OnSceneChanged;
+    if (_launcher != null) Destroy(_launcher.gameObject);
     LocalizationManager.OnLocalizeEvent -= RefreshLabel;
     Close();
     if (_canvas != null) Destroy(_canvas.gameObject);
@@ -74,31 +78,80 @@ public sealed class Plugin : BaseUnityPlugin, IModInfoHolder
       or "Battle" or "TextScenario" or "Treasure" or "PegMinigame" or "ShopScenario";
     if (!InRun && next.name != "MainMenu") return;
 
-    _play = InRun ? null : FindObjectOfType<PlayButton>()?.GetComponent<Button>();
     _canvas = CanvasRoot();
-    var rect = Box(_canvas, "OpenGuide", 20, 20, 292, 60);
-    rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, .5f);
-    rect.anchoredPosition = new Vector2(20, 0);
-    _launcher = Action(rect, Caption, Open, Accent);
-    _launcher.gameObject.SetActive(!InRun);
+    _menuText = null;
+    if (InRun)
+    {
+      var rect = Box(_canvas, "OpenGuide", 36, 36, 304, 70);
+      _launcher = Action(rect, Caption, Open);
+      _launcher.gameObject.SetActive(false);
+    }
+    else
+    {
+      _launcher = AddMenuButton();
+    }
   }
 
-  private string Caption => $"{T("Orb Guide", "Шаропедия")}   [{_key.Value}]";
+  private Button? AddMenuButton()
+  {
+    var panel = FindObjectOfType<PlayButton>()?.buttonParent;
+    var original = panel?.Find("EncirclepediaButton")?.GetComponent<Button>();
+    if (original == null)
+    {
+      Log.LogWarning("Could not locate the main menu. The guide hotkey remains available.");
+      return null;
+    }
+
+    // Keep Peglin's layout, hover animation, sound and menu transitions.
+    var button = Instantiate(original, panel, false);
+    button.name = "OpenGuide";
+    button.onClick = new Button.ButtonClickedEvent();
+    button.onClick.AddListener(Open);
+    button.transform.SetSiblingIndex(original.transform.GetSiblingIndex() + 1);
+    var label = button.GetComponentInChildren<TMP_Text>(true);
+    var localize = label.GetComponent<Localize>();
+    if (localize != null) localize.enabled = false;
+    _menuText = original.GetComponentInChildren<TMP_Text>(true);
+    label.font = _menuText.font;
+    label.text = Caption;
+
+    var nav = original.navigation;
+    if (nav.mode == Navigation.Mode.Explicit)
+    {
+      var next = nav.selectOnDown;
+      nav.selectOnUp = original;
+      button.navigation = nav;
+      nav = original.navigation;
+      nav.selectOnDown = button;
+      original.navigation = nav;
+      if (next != null)
+      {
+        nav = next.navigation;
+        nav.selectOnUp = button;
+        next.navigation = nav;
+      }
+    }
+    return button;
+  }
+
+  private string Caption => T("Orb Guide", "Шаропедия") + (InRun ? $"   [{_key.Value}]" : "");
 
   private void RefreshLabel()
   {
-    if (_launcher != null)
-      _launcher.GetComponentInChildren<TMP_Text>(true).text = Caption;
+    if (_launcher == null) return;
+    var label = _launcher.GetComponentInChildren<TMP_Text>(true);
+    if (_menuText != null) label.font = _menuText.font;
+    label.text = Caption;
   }
 
   private void Update()
   {
     if (_canvas == null) return;
-    var show = InRun ? PauseMenu.Paused : _play == null || (_play.isActiveAndEnabled && _play.IsInteractable());
-    _launcher.gameObject.SetActive(!_open && show);
+    if (InRun && _launcher != null) _launcher.gameObject.SetActive(!_open && PauseMenu.Paused);
     if (_open)
     {
-      if (Input.GetKeyDown(_key.Value) || Input.GetKeyDown(KeyCode.Escape)) Close();
+      if (Input.GetKeyDown(_key.Value) ||
+          (Input.GetKeyDown(KeyCode.Escape) && _reader?.DismissSettings() != true)) Close();
     }
     else if (Input.GetKeyDown(_key.Value) && !UIInputGuard.IsTypingInUI && !Input.GetMouseButton(0))
       Open();
@@ -115,7 +168,7 @@ public sealed class Plugin : BaseUnityPlugin, IModInfoHolder
     {
       EventSystem.current?.SetSelectedGameObject(null);
       _overlay = Fill(_canvas, "Reader");
-      new Reader(_overlay, Close);
+      _reader = new Reader(_overlay, Close);
     }
     catch (Exception e)
     {
@@ -128,6 +181,7 @@ public sealed class Plugin : BaseUnityPlugin, IModInfoHolder
   {
     if (!_open) return;
     _open = false;
+    _reader = null;
     _closedFrame = Time.frameCount;
     if (InRun) Time.timeScale = _speed;
     if (_overlay != null) Destroy(_overlay.gameObject);

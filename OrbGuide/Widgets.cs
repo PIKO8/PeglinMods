@@ -8,12 +8,13 @@ namespace OrbGuide;
 
 internal static class Widgets
 {
-  internal static readonly Color Ink = new Color32(14, 29, 43, 255);
-  internal static readonly Color Panel = new Color32(25, 49, 65, 255);
-  internal static readonly Color Tile = new Color32(39, 72, 89, 255);
-  internal static readonly Color Accent = new Color32(33, 110, 97, 255);
-  internal static readonly Color Gold = new Color32(255, 215, 123, 255);
-  internal static readonly Color Muted = new Color32(174, 208, 219, 255);
+  internal static readonly Color Ink = new Color32(16, 22, 38, 255);
+  internal static readonly Color Panel = new Color32(25, 34, 55, 255);
+  internal static readonly Color Tile = new Color32(39, 53, 78, 255);
+  internal static readonly Color Accent = new Color32(60, 79, 103, 255);
+  internal static readonly Color Gold = new Color32(255, 210, 117, 255);
+  internal static readonly Color Muted = new Color32(171, 188, 214, 255);
+  internal static readonly Color Line = new Color32(66, 83, 110, 255);
 
   internal static RectTransform CanvasRoot()
   {
@@ -52,10 +53,30 @@ internal static class Widgets
   internal static ProceduralImage Paint(RectTransform rect, Color color, bool hit = true)
   {
     var image = rect.gameObject.AddComponent<ProceduralImage>();
-    image.borderRadius = 12;
+    image.borderRadius = 4;
+    image.cornerSegments = 1;
     image.raycastTarget = hit;
     image.color = color;
     return image;
+  }
+
+  internal static void Frame(ProceduralImage image, Color edge, float width = 3)
+  {
+    image.borderWidth = width;
+    image.borderColor = edge;
+    image.SetVerticesDirty();
+  }
+
+  internal static void Rule(Transform parent, float x, float y, float width, Color color, float height = 3)
+  {
+    Paint(Box(parent, "Rule", x, y, width, height), color, false).borderRadius = 0;
+  }
+
+  internal static void Padlock(RectTransform rect, Color tint)
+  {
+    var graphic = rect.gameObject.AddComponent<LockIcon>();
+    graphic.raycastTarget = false;
+    graphic.color = tint;
   }
 
   internal static TextMeshProUGUI Label(RectTransform rect, string value, float size, Color? color = null,
@@ -91,11 +112,11 @@ internal static class Widgets
     button.navigation = new Navigation { mode = Navigation.Mode.None };
     var colors = button.colors;
     colors.colorMultiplier = 1.35f;
-    colors.normalColor = colors.selectedColor = Color.white / 1.35f;
+    colors.normalColor = colors.selectedColor = Color.white / colors.colorMultiplier;
     colors.highlightedColor = Color.white;
     colors.fadeDuration = .07f;
     button.colors = colors;
-    if (caption.Length > 0) Label(Fill(rect, "Caption", 6), caption, 32);
+    if (caption.Length > 0) Label(Fill(rect, "Caption", 6), caption, 32, color == Accent ? Gold : Color.white);
     button.onClick.AddListener(() => clicked());
     return button;
   }
@@ -114,7 +135,7 @@ internal static class Widgets
 
   internal static void AddScrollbar(RectTransform parent, ScrollRect scroll)
   {
-    var bar = Box(parent, "Scrollbar", 533, 342, 10, 454);
+    var bar = Box(parent, "Scrollbar", 533, 342, 10, scroll.viewport.rect.height);
     Paint(bar, Tile);
     var slider = bar.gameObject.AddComponent<Scrollbar>();
     slider.handleRect = Fill(bar, "Handle");
@@ -126,6 +147,7 @@ internal static class Widgets
   internal static void Search(RectTransform rect, string hint, Action<string> change)
   {
     var image = Paint(rect, Ink);
+    Frame(image, Line, 2);
     var viewport = Fill(rect, "Viewport", 9);
     viewport.gameObject.AddComponent<RectMask2D>();
     var placeholder = Label(Fill(viewport, "Hint"), hint, 29, Muted, TextAlignmentOptions.Left);
