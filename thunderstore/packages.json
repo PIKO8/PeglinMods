@@ -18,6 +18,10 @@
       "project": "Contents/MoreRelics/MoreRelics.csproj",
       "depends_on": ["MoreStatusEffects", "ContentLib", "ProfileMod"]
     },
+    "OrbGuide": {
+      "project": "OrbGuide/OrbGuide.csproj",
+      "depends_on": ["ContentLib", "ProfileMod"]
+    },
     "DevMod": {
       "project": "DevMod/DevMod.csproj",
       "depends_on": ["ContentLib", "ProfileMod"]

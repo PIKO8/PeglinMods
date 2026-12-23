@@ -6,7 +6,7 @@ A collection of modding libraries and tools for [Peglin](https://store.steampowe
 
 ## Overview
 
-This repository contains six mods:
+This repository contains seven mods.
 
 | Mod | Description | Status |
 |-----|-------------|--------|
@@ -14,6 +14,7 @@ This repository contains six mods:
 | [ContentLib](ContentLib/) | Library for creating custom relics and status effects | Active |
 | [MoreStatusEffects](Contents/MoreStatusEffects/) | Seven status effects for players and enemies | Content mod |
 | [MoreRelics](Contents/MoreRelics/) | Relics that apply and modify Bountiball | Content mod |
+| [OrbGuide](OrbGuide/README.thunderstore.md) | Searchable field guide with a per-run list of skipped relics | Quality of life |
 | [DevMod](DevMod/) | Developer tools for modding | In development |
 | [TestLibMod](TestLibMod/) | Example/test mod for ContentLib | Reference |
 
