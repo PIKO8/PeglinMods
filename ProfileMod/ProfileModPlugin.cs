@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections;
-using System.IO;
+﻿using System.Collections;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -13,10 +11,9 @@ using ProfileMod.Internal;
 using ProfileMod.Systems;
 using ProfileMod.Systems.Backup;
 using ProfileMod.Systems.SaveProfile;
-using ProfileMod.Utils;
-using TMPro;
-using ToolBox.Serialization;
+using ProfileMod.UI;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 
 namespace ProfileMod;
@@ -37,11 +34,6 @@ public class ProfileModPlugin : BaseUnityPlugin, IModInfoHolder
   internal new static ManualLogSource Logger { get; private set; } = null!;
   internal static ProfileModPlugin Instance { get; private set; } = null!;
 
-  internal string? FolderPath { get; private set; }
-  internal string AssetsFolder { get; private set; } = null!;
-
-  internal IRefResource<AssetBundle> Bundle { get; private set; } = null!;
-
   private void Awake()
   {
     // Keep the BepInEx manager active when Unity loads the first scene.
@@ -59,23 +51,8 @@ public class ProfileModPlugin : BaseUnityPlugin, IModInfoHolder
     
     InternalLocInit.Init();
 
-    FolderPath = Path.GetDirectoryName(base.Info.Location);
-    if (FolderPath != null) AssetsFolder = Path.Combine(FolderPath, "Assets");
-    
-    // Загружаем сцены
-    // Load scenes
-    AssetBundle.LoadFromFile(Path.Combine(AssetsFolder, "profile_mod_scenes.bundle"));
-    // Загружаем ассеты
-    // Load asset bundle
-    Bundle = RefCountedResource.Static(/*() => */AssetBundle.LoadFromFile(Path.Combine(AssetsFolder, "profile_mod.bundle")));
-    
-    // Вызов бекапа
-    // Backup call
     BetaBackupManager.Instance.BackupVanilla();
   }
-  
-  private event Action? OnProfileSceneUnloaded;
-  private event Action? OnDisableEvent;
   
   private void Start()
   {
@@ -98,101 +75,49 @@ public class ProfileModPlugin : BaseUnityPlugin, IModInfoHolder
   private void OnDisable()
   {
     SceneManager.sceneLoaded -= OnSceneLoaded;
-    OnDisableEvent?.Invoke();
   }
 
-  private bool _isProfileSceneLoaded = false;
-  private const string MyScene = "Assets/ProfileMod/Scenes/ProfileScene.unity";
+  private bool _isProfileSceneLoaded;
+  private bool _opening;
 
   private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
   {
     Logger.LogInfo($"Scene {scene.name} loaded!");
-    switch (scene.name)
-    {
-      case "ProfileScene":
-        StartCoroutine(PerformProfilesSceneLoad());
-        break;
-      case "MainMenu":
-        StartCoroutine(PerformMainMenuLoad());
-        break;
-    }
+    if (scene.name == "MainMenu") StartCoroutine(PerformMainMenuLoad());
   }
 
   private IEnumerator PerformMainMenuLoad()
   {
-    OnProfileSceneUnloaded?.Invoke();
-    yield return null; // Wait for the scene to load
-
+    yield return null;
     if (ProfileModApi.CurrentProfile is not { } profile) yield break;
-    
     var mainCanvas = GameObject.Find("MainCanvas");
-    var refMyDisplayPrefab = Bundle.LoadAsset<GameObject>("Assets/ProfileMod/Prefabs/MainProfileDisplay.prefab");
-    var isClear = false;
-    void ClearPrefab()
-    {
-      if (isClear) return;
-      isClear = true;
-      refMyDisplayPrefab.Release();
-    }
-    OnDisableEvent += ClearPrefab;
-    var myDisplayPrefab = refMyDisplayPrefab.Acquire();
-
-    var obj = Instantiate(myDisplayPrefab, mainCanvas.transform);
-    obj.GetComponent<RectTransform>().localScale = Vector3.one * 0.3f;
-    var text = obj.transform.Find("ProfileName").GetComponent<TextMeshProUGUI>();
-    if (text is null)
-    {
-      Logger.LogError("Text (ProfileName In Prefab MainProfileDisplay) not found");
-      yield break;
-    }
-
-    text.text = profile.Name;
-    var font = UiUtils.GetFont();
-    if (font is not null) text.font = font;
-
-    var icon = text.transform.Find("Icon");
-    if (icon is null)
-    {
-      Logger.LogError("Icon (In ProfileName In Prefab MainProfileDisplay) not found");
-      yield break;
-    }
-
-    var refIcon = profile.RefIcon;
-    if (refIcon is null)
-    {
-      icon.gameObject.SetActive(false);
-      yield break;
-    }
-    var refImage = icon.gameObject.AddComponent<RefImage>();
-
-    void DisableImage(RefImage image) => image.enabled = false;
-    void EnableImage(RefImage image) => image.enabled = true;
-    
-    refImage.OnRelease += DisableImage;
-    refImage.OnAcquire += EnableImage;
-    refImage.SetResource(refIcon);
-  }
-
-  private IEnumerator PerformProfilesSceneLoad()
-  {
-    yield return new WaitForSeconds(0.8f); // Wait for the scene to load
-    
-    SceneManager.UnloadSceneAsync("PreMainMenu"); // Unload PreMainMenu
-    
-    _isProfileSceneLoaded = true;
-    
-    var canvas = GameObject.Find("ProfileSceneCanvas");
-    canvas.AddComponent<CanvasManager>();
+    if (mainCanvas != null) ProfileScreen.DisplayCurrent(mainCanvas.transform, profile);
   }
 
   internal void OpenProfileScene()
   {
-    SceneManager.LoadScene(MyScene, LoadSceneMode.Additive);
-    // SceneManager.UnloadSceneAsync("PreMainMenu");
+    if (_opening) return;
+    _opening = true;
+    StartCoroutine(PerformProfilesSceneLoad());
+  }
+
+  private IEnumerator PerformProfilesSceneLoad()
+  {
+    // Let plugin Start methods finish registering profiles and mods.
+    yield return null;
+    var scene = SceneManager.CreateScene("ProfileScene");
+    SceneManager.SetActiveScene(scene);
+    yield return SceneManager.UnloadSceneAsync("PreMainMenu");
+
+    if (EventSystem.current == null)
+      new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+
+    _isProfileSceneLoaded = true;
+    var canvas = Ui.CreateCanvas();
+    canvas.gameObject.AddComponent<CanvasManager>();
   }
 
   public bool IsProfileSceneLoaded() => _isProfileSceneLoaded;
-  // public bool IsProfileSceneLoaded() => true;
 
   [HarmonyPatch(typeof(MainMenuInit))]
   public static class MainMenuInitPatch

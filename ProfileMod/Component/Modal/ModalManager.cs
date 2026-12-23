@@ -10,6 +10,18 @@ public class ModalManager : MonoBehaviour
     public static ModalManager Instance => CanvasManager.Instance.ModalManager;
     public const string TextPlaceholder = "This is a text placeholder.";
 
+    internal CanvasGroup? Pages { get; set; }
+
+    private void OnEnable()
+    {
+        if (Pages != null) Pages.interactable = false;
+    }
+
+    private void OnDisable()
+    {
+        if (Pages != null) Pages.interactable = true;
+    }
+
     private bool _initialized;
     private readonly Dictionary<string, ModalRegistration> _registrations = new();
     private RectTransform? _shell;
@@ -41,45 +53,7 @@ public class ModalManager : MonoBehaviour
         if (_initialized)
             return;
 
-        var shellTransform = transform.Find("Shell");
-        if (shellTransform == null)
-        {
-            ProfileModPlugin.Logger.LogError("ModalManager: Shell not found.");
-            return;
-        }
-
-        _shell = shellTransform.GetComponent<RectTransform>();
-        if (_shell == null)
-        {
-            ProfileModPlugin.Logger.LogError("ModalManager: Shell RectTransform not found.");
-            return;
-        }
-        
-        var shellBackground = shellTransform.Find("Background");
-        if (shellBackground != null)
-        {
-            var img = shellBackground.gameObject.AddComponent<ProceduralImage>();
-            img.color = ColorUtility.TryParseHtmlString("#D4D4D4", out var color1) ? color1 : Color.white;
-            img.borderColor = ColorUtility.TryParseHtmlString("#303030", out var color2) ? color2 : Color.black;
-            img.borderWidth = 2f;
-            img.cornerSegments = 12;
-            img.borderRadius = 20;
-        }
-
-        var contentTransform = shellTransform.Find("Content");
-        if (contentTransform == null)
-        {
-            ProfileModPlugin.Logger.LogError("ModalManager: Shell/Content not found.");
-            return;
-        }
-
-        _content = contentTransform.GetComponent<RectTransform>();
-        if (_content == null)
-        {
-            ProfileModPlugin.Logger.LogError("ModalManager: Shell/Content RectTransform not found.");
-            return;
-        }
-
+        (_shell, _content) = UI.Dialogs.CreateShell(transform);
         _initialized = true;
 
         foreach (var (id, registration) in _registrations)
@@ -180,8 +154,8 @@ public class ModalManager : MonoBehaviour
         _current = null;
         variant.SetVisible(false);
         variant.Cleanup();
-        Width = 500f;
-        Height = 200f;
+        Width = UI.Dialogs.Width;
+        Height = UI.Dialogs.Height;
     }
 
     private void Bind(string id, ModalRegistration registration)

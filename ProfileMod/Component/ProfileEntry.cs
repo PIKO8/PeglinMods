@@ -1,80 +1,47 @@
-﻿using System;
-using ProfileMod.Api.MiniLang;
 using ProfileMod.Api.Profile;
-using ProfileMod.Utils;
-using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
+using UnityEngine.Events;
 using UnityEngine.UI;
+using static ProfileMod.UI.Ui;
 
 namespace ProfileMod.Component;
 
 public class ProfileEntry : MonoBehaviour
 {
-  [SerializeField] private RefImage? icon;
-  [SerializeField] private MiniLocalizedText? textName;
-  [SerializeField] private Button? infoButton;
-  [SerializeField] private Button? playButton;
-
   public IReadOnlyProfile Profile { get; private set; } = null!;
-    
-  public event System.Action<IReadOnlyProfile>? OnInfo;
-  public event System.Action<IReadOnlyProfile>? OnPlay;
+  private Graphic _background = null!;
+  private Graphic _accent = null!;
 
-  private void OnDestroy()
-  {
-    OnInfo = null;
-    OnPlay = null;
-  }
+  internal static string Caption(IReadOnlyProfile profile) =>
+    profile.IsVanilla ? Loc("panel.vanillaprofilename", "Default save") : profile.Name;
 
-  public void Init()
-  {
-    icon = transform.Find("Icon")?.gameObject.AddComponent<RefImage>();
-    textName = MiniLocalizedText.AddToGameObject(transform.Find("Name")?.gameObject);
-    infoButton = transform.Find("InfoButton")?.GetComponent<Button>();
-    playButton = transform.Find("PlayButton")?.GetComponent<Button>();
-    infoButton?.gameObject.SetActive(false); // TODO: find good icon
-    if (icon is not null)
-    {
-      icon.OnAcquire += image => image.gameObject.SetActive(true);
-      icon.OnRelease += image => image.gameObject.SetActive(false);
-    }
-    var font = UiUtils.GetFont();
-    if (font is not null)
-    {
-      if (textName is not null && textName.Target is not null) textName.Target.font = font;
-      if (infoButton is not null) infoButton.GetComponentInChildren<TextMeshProUGUI>().font = font;
-      if (playButton is not null) playButton.GetComponentInChildren<TextMeshProUGUI>().font = font;
-    }
-  }
-
-  public void Load(IReadOnlyProfile profile)
+  internal void Init(RectTransform row, IReadOnlyProfile profile, UnityAction select)
   {
     Profile = profile;
-    infoButton?.onClick.AddListener(() => OnInfo?.Invoke(Profile));
-    playButton?.onClick.AddListener(() => OnPlay?.Invoke(Profile));
-    if (textName is null) ProfileModPlugin.Logger.LogError($"[ProfileEntry] textName is null");
-    else textName.Template = profile.Name;
-
-    if (icon is null) ProfileModPlugin.Logger.LogError($"[ProfileEntry] icon is null");
+    var button = Click(row, Tile);
+    button.onClick.AddListener(select);
+    _background = button.targetGraphic;
+    _accent = Round(Box(row, "Selection", 8, 15, 5, 40), Leaf, radius: 3);
+    if (profile.RefIcon != null)
+      Icon(Box(row, "Icon", 24, 19, 32, 32), profile.RefIcon);
     else
     {
-      var refSprite = profile.RefIcon;
-      if (refSprite is not null)
-      {
-        this.icon.gameObject.SetActive(true);
-        icon.SetResource(refSprite);
-      }
-      else 
-      {
-        this.icon.gameObject.SetActive(false);
+      var peg = Center(Box(row, "Symbol", 24, 19, 32, 32), "Peg", 16, 16);
+      Round(peg, Muted, radius: 8);
+      Round(Box(peg, "Glint", 3, 3, 5, 5), Color.white, radius: 3);
+    }
+    Local(Label(Fill(row, "Name", 76, 0, 14), Caption(profile), 30));
+    Highlight(false);
+  }
 
-        if (textName is not null && textName.Target is not null)
-        {
-          var rect = textName.Target.rectTransform;
-          rect.offsetMin = new Vector2(15, rect.offsetMin.y);
-        }
-      }
-    };
+  internal void Highlight(bool selected)
+  {
+    _accent.enabled = selected;
+    if (selected && isActiveAndEnabled)
+    {
+      _accent.canvasRenderer.SetAlpha(0);
+      _accent.CrossFadeAlpha(1, .14f, true);
+    }
+    _background.color = selected ? Active : Tile;
   }
 }

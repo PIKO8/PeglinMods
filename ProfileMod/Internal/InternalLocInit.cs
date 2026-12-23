@@ -10,6 +10,20 @@ public static class InternalLocInit
     MiniLocalization.AddTranslations("en", new Dictionary<string, string>()
     {
       ["lang"] = "English",
+      ["profilemod.panel.last_launch"] = "Last launch",
+      ["profilemod.panel.loaded"] = "Mods loaded",
+      ["profilemod.panel.choose_mod"] = "Choose a mod to see its details",
+      ["profilemod.panel.back"] = "Back",
+      ["profilemod.panel.installed"] = "Installed mods",
+      ["profilemod.panel.version"] = "Game version",
+      ["profilemod.panel.play"] = "Play",
+      ["profilemod.panel.beta"] = "Default saves are locked in beta. Create a profile to play.",
+      ["profilemod.panel.changed"] = "The mod list has changed. You can review the changes before launching.",
+      ["profilemod.panel.same"] = "Mod list unchanged since last launch.",
+      ["profilemod.panel.first"] = "No previous mod list for this profile.",
+      ["profilemod.panel.invalid"] = "Could not read mods_list.json. Check the file in the profile folder.",
+      ["profilemod.panel.cancel"] = "Cancel",
+      ["profilemod.panel.language"] = "Select a language",
       #region panel
       ["profilemod.panel.choice_profile"] = "Choosing a profile",
       ["profilemod.panel.createprofile"] = "Create Profile",
@@ -79,6 +93,20 @@ public static class InternalLocInit
     MiniLocalization.AddTranslations("ru", new Dictionary<string, string>()
     {
       ["lang"] = "Русский",
+      ["profilemod.panel.last_launch"] = "Последний запуск",
+      ["profilemod.panel.loaded"] = "Загружено модов",
+      ["profilemod.panel.choose_mod"] = "Выберите мод, чтобы увидеть подробности",
+      ["profilemod.panel.back"] = "Назад",
+      ["profilemod.panel.installed"] = "Установлено модов",
+      ["profilemod.panel.version"] = "Версия игры",
+      ["profilemod.panel.play"] = "Играть",
+      ["profilemod.panel.beta"] = "В бета-версии стандартное сохранение защищено от запуска. Создайте профиль для игры.",
+      ["profilemod.panel.changed"] = "Список модов изменился. Перед запуском можно будет проверить изменения.",
+      ["profilemod.panel.same"] = "Список модов не изменился с прошлого запуска.",
+      ["profilemod.panel.first"] = "Для этого профиля ещё нет сохранённого списка модов.",
+      ["profilemod.panel.invalid"] = "Не удалось прочитать mods_list.json. Проверьте файл в папке профиля.",
+      ["profilemod.panel.cancel"] = "Отмена",
+      ["profilemod.panel.language"] = "Выберите язык",
       #region panel
       ["profilemod.panel.choice_profile"] = "Выбор профиля",
       ["profilemod.panel.createprofile"] = "Создать профиль",

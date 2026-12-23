@@ -4,7 +4,7 @@ This repository contains C# plugins for Peglin built on BepInEx 5 and a Thunders
 
 Use English for new or revised documentation, code comments, and other repository prose. Follow the target language when editing translations or localized game text.
 
-- `ProfileMod/` adds a profile selection screen before the main menu and keeps saves separate per profile. Start with `ProfileMod/ProfileModPlugin.cs` for scene and asset loading and `ProfileMod/Component/CanvasManager.cs` for screen behavior.
+- `ProfileMod/` adds a profile selection screen before the main menu and keeps saves separate per profile. Start with `ProfileMod/ProfileModPlugin.cs` for scene creation and `ProfileMod/Component/CanvasManager.cs` for screen behavior.
 - `ContentLib/` provides APIs for registering relics and status effects. The public API is under `ContentLib/Api/`.
 - `Contents/MoreStatusEffects/` uses ContentLib to add gameplay status effects.
 - `DevMod/` provides debugging and game data export tools.
@@ -18,4 +18,4 @@ Use English for new or revised documentation, code comments, and other repositor
 
 ## Unity integration
 
-The ProfileMod scene and prefabs live in the assets repository, usually checked out at `../UnityAssetsProject/`. When changing asset paths, check `ProfileModPlugin.cs` and the `LoadAsset` calls in `ProfileMod/`. At runtime, the plugin looks for `profile_mod.bundle` and `profile_mod_scenes.bundle` in the `Assets/` folder beside `ProfileMod.dll`. [Assets repository](https://github.com/PIKO8/PeglinModsAssets)
+ProfileMod creates its scene, uGUI controls and TextMeshPro labels at runtime. See `ProfileMod/UI/` for the layout and controls and `ProfileMod/Resources/` for icons embedded in the DLL. Building and packaging the plugin requires only the game assemblies and the standard .NET toolchain described above.

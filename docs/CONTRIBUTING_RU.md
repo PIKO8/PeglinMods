@@ -9,19 +9,19 @@ $env:PEGLIN_PATH = 'C:\Program Files (x86)\Steam\steamapps\common\Peglin'
 dotnet build ContentLib.sln
 ```
 
-Укажите в `PEGLIN_PATH` каталог игры, в котором находится `Peglin_Data`. В Bash используйте `export PEGLIN_PATH=/путь/к/Peglin`. Решение восстановит зависимости BepInEx и соберёт ProfileMod, ContentLib, DevMod, TestLibMod и MoreStatusEffects. Для запуска модов используйте BepInEx 5. Рядом с DLL ProfileMod нужна папка `Assets/` с двумя наборами ресурсов.
+Укажите в `PEGLIN_PATH` каталог игры, в котором находится `Peglin_Data`. В Bash используйте `export PEGLIN_PATH=/путь/к/Peglin`. Решение восстановит зависимости BepInEx и соберёт ProfileMod, ContentLib, DevMod, TestLibMod и MoreStatusEffects. Для запуска модов используйте BepInEx 5. Для ProfileMod достаточно `ProfileMod.dll`. Иконки встроены в сборку.
 
 ## ZIP для Thunderstore
 
-Сборщику нужны Python 3.9+, .NET SDK 8+ и установленная Peglin. Для сборки ресурсов ProfileMod также нужен Unity Editor версии из `UnityAssetsProject/ProjectSettings/ProjectVersion.txt` с поддержкой сборки для Windows. Скрипт ищет редактор в стандартной папке Unity Hub. Путь к другой установке можно задать через `--unity` или `UNITY_PATH`.
+Сборщику нужны Python 3.9+, .NET SDK 8+ и установленная Peglin.
 
-Из общей папки, в которой находятся `PeglinModsProject`, `UnityAssetsProject` и `Assets`, выполните следующую команду. Если `PEGLIN_PATH` ещё не задан, передайте путь к игре через `--peglin-path`.
+Из общей папки, в которой находятся `PeglinModsProject` и `Assets`, выполните следующую команду. Если `PEGLIN_PATH` ещё не задан, передайте путь к игре через `--peglin-path`.
 
 ```powershell
 python .\PeglinModsProject\build_thunderstore.py
 ```
 
-Команда собирает DLL в Release и создаёт отдельный `dist/<Мод>.zip` для каждого мода. Файлы и папки из `Assets/<Мод>/` попадают в `Assets/` внутри ZIP с сохранением вложенности. Для ProfileMod скрипт запускает Unity в фоновом режиме и добавляет `Assets/profile_mod.bundle` и `Assets/profile_mod_scenes.bundle`. Перед сборкой закройте этот проект в редакторе Unity. Чтобы взять уже собранные bundle из `UnityAssetsProject/Assets/AssetBundles`, используйте `--skip-unity`.
+Команда собирает DLL в Release и создаёт отдельный `dist/<Мод>.zip` для каждого мода. Файлы и папки из `Assets/<Мод>/` попадают в `Assets/` внутри ZIP с сохранением вложенности.
 
 ```powershell
 # Собрать только один мод

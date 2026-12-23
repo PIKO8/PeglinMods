@@ -1,5 +1,5 @@
 ﻿using System.Text;
-using ProfileMod.Api;
+using static ProfileMod.UI.Ui;
 using ProfileMod.Api.Info;
 using TMPro;
 using UnityEngine;
@@ -25,10 +25,15 @@ public class ModEntry : MonoBehaviour
 
   protected void OnLoad(ModInfo info)
   {
-    Name = transform.Find("Name")?.GetComponent<TMP_Text>()!;
-    Version = transform.Find("Version")?.GetComponent<TMP_Text>()!;
-    Clickable = transform.Find("Clickable")!.gameObject.AddComponent<ModEntryStateController>();
-    Clickable.backgroundImage = transform.Find("Background")!.GetComponent<Image>();
+    var background = Round(Fill(transform, "Background"), Tile, radius: 11);
+    Name = ModsListManager.ModLabel(Box(transform, "Name", 14, 8, 214, 32), 19, 14, TextAlignmentOptions.Left);
+    Version = ModsListManager.ModLabel(Fill(transform, "Version", 236, 10, 14, 10), 16, 12, TextAlignmentOptions.Right);
+    Version.color = Muted;
+    var hit = Fill(transform, "Clickable");
+    Paint(hit, Color.clear, true);
+    Clickable = hit.gameObject.AddComponent<ModEntryStateController>();
+    Clickable.backgroundImage = background;
+    Clickable.SetSelected(false);
     Clickable.OnTabSelected += () => OnClick?.Invoke(this);
 
     Name.text = info.Name;

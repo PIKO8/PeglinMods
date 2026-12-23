@@ -16,6 +16,8 @@ public class SaveModsList(IReadOnlyDictionary<string, Version> mods)
 {
   public IReadOnlyDictionary<string, Version> Mods { get; } = mods;
 
+  public string? GameVersion { get; init; }
+
   public JObject ToJson()
   {
     var mods = new JObject();
@@ -29,6 +31,7 @@ public class SaveModsList(IReadOnlyDictionary<string, Version> mods)
     {
       ["mods"] = mods
     };
+    if (!string.IsNullOrEmpty(GameVersion)) json["gameVersion"] = GameVersion;
     return json;
   }
 
@@ -45,7 +48,7 @@ public class SaveModsList(IReadOnlyDictionary<string, Version> mods)
       }
     }
     
-    return new SaveModsList(dict);
+    return new SaveModsList(dict) { GameVersion = json["gameVersion"]?.ToString() };
   }
   
   /// <summary>

@@ -9,13 +9,13 @@ DevMod adds an in-game developer panel. Apply statuses, inspect tooltips, change
 ### r2modman
 
 1. Open r2modman, select Peglin, and create or select a mod manager profile. [Download r2modman](https://thunderstore.io/c/peglin/p/ebkr/r2modman/)
-2. Find `PIKO8-DevMod` in the online mod list and install it. r2modman also installs the required dependencies.
+2. Find `DevMod` in the online mod list and install it. r2modman also installs the required dependencies.
 3. Launch Peglin with **Start modded**.
 
 ### Thunderstore Mod Manager
 
 1. Open Thunderstore Mod Manager, select Peglin, and create or select a mod manager profile. [Download Thunderstore Mod Manager](https://www.overwolf.com/app/thunderstore-thunderstore_mod_manager)
-2. Search for `PIKO8-DevMod` in the app, or use **Install with App** on the package page. The app installs the required dependencies.
+2. Search for `DevMod` in the app, or use **Install with App** on the package page. The app installs the required dependencies.
 3. Launch Peglin with **Modded** in the app.
 
 ### Manual installation with BepInEx

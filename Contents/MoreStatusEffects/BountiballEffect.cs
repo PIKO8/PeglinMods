@@ -8,6 +8,7 @@ using Battle.StatusEffects;
 using ContentLib.Api;
 using ContentLib.Api.StatusEffects;
 using HarmonyLib;
+using PeglinUtils;
 using Relics;
 using UnityEngine;
 
@@ -17,7 +18,9 @@ public sealed class BountiballEffect(CustomStatusEffect.Properties properties) :
 {
   private const string BlankCheckKey = "morerelics:blank_check";
   private static readonly HashSet<Enemy> PaidEnemies = new();
-  private static int _pendingCoins;
+  private const int CoinsPerPeg = 9; // Peg.CanAddCoin in Peglin 2.0.20
+  private static readonly Queue<Vector3?> PendingOrigins = new();
+  private static readonly List<(Peg Target, FlyingCoinEffect Effect)> Flights = new();
   private static bool _coinCollected;
   private static bool _battleEnded;
 
@@ -52,7 +55,8 @@ public sealed class BountiballEffect(CustomStatusEffect.Properties properties) :
   private static void Reset(bool battleEnded = false)
   {
     PaidEnemies.Clear();
-    _pendingCoins = 0;
+    PendingOrigins.Clear();
+    Flights.Clear();
     _coinCollected = false;
     _battleEnded = battleEnded;
   }
@@ -61,15 +65,18 @@ public sealed class BountiballEffect(CustomStatusEffect.Properties properties) :
   {
     // This event also fires when an enemy flees. OnEnemyKilled only reports a localization key.
     if (!_battleEnded && MoreStatusEffects.Bountiball != null && enemy != null && enemy.CurrentHealth <= 0f && PaidEnemies.Add(enemy))
-      AddBoardCoins(enemy.GetEffectIntensity(MoreStatusEffects.Bountiball.Type));
+      AddBoardCoins(enemy.GetEffectIntensity(MoreStatusEffects.Bountiball.Type), enemy.transform.position);
   }
 
-  public static void AddBoardCoins(int count)
+  public static void AddBoardCoins(int count) => AddBoardCoins(count, null);
+
+  private static void AddBoardCoins(int count, Vector3? origin)
   {
     if (count <= 0 || _battleEnded || !BattleController.BattleActive || ContentApi.BattleController == null)
       return;
 
-    _pendingCoins += count;
+    for (var i = 0; i < count; i++)
+      PendingOrigins.Enqueue(origin);
     FlushCoins();
   }
 
@@ -85,24 +92,38 @@ public sealed class BountiballEffect(CustomStatusEffect.Properties properties) :
   private static void FlushCoins()
   {
     var battle = ContentApi.BattleController;
-    if (_pendingCoins == 0 || battle == null || !battle.pegManager.PegsLoaded)
+    if (PendingOrigins.Count == 0 || battle == null || !battle.pegManager.PegsLoaded)
       return;
 
-    // ApplyGoldToPegs can count failed additions, and its fallback loop can stall on a full board.
-    // AddCoin reports success and uses the vanilla overlay, particles and collection events.
+    // FlyingCoinEffect hides its sprite after resolving the payout, before destroying itself.
+    Flights.RemoveAll(f => f.Effect == null || !f.Effect.spriteRenderer.enabled);
+    var incoming = Flights.ToLookup(f => f.Target);
     var eligible = battle.pegManager.allPegs.Where(peg => peg != null && !peg.IsDisabled() &&
       (peg is not RegularPeg regular || !regular.coinBlocker) &&
-      (peg is not LongPeg longPeg || !longPeg.hit) && peg.CanAddCoin());
-    var pegs = new Queue<Peg>(eligible.OrderBy(peg => peg.NumCoins()));
-    while (_pendingCoins > 0 && pegs.Count > 0)
+      (peg is not LongPeg longPeg || !longPeg.hit) && peg.CanAddCoin()).ToList();
+    var animate = battle.flyingCoinEffect != null && battle.flyingCoinEffect.GetComponent<FlyingCoinEffect>() != null;
+    if (animate && PendingOrigins.Peek().HasValue)
+      eligible.Shuffle();
+
+    var targets = eligible.Select(peg => (peg, count: peg.NumCoins() + incoming[peg].Count()))
+      .Where(target => target.count < CoinsPerPeg).OrderBy(target => target.count);
+    var pegs = new Queue<(Peg peg, int count)>(targets);
+    while (PendingOrigins.Count > 0 && pegs.Count > 0)
     {
-      var peg = pegs.Dequeue();
-      if (!peg.AddCoin())
+      var (peg, count) = pegs.Dequeue();
+      if (animate && PendingOrigins.Peek() is Vector3 start)
+      {
+        // The vanilla effect awards the coin on arrival, including its fallback for a lost target.
+        var effect = battle.CreateFlyingCoinEffect().GetComponent<FlyingCoinEffect>();
+        effect.DoCoinAdditionAnimation(start, peg);
+        Flights.Add((peg, effect));
+      }
+      else if (!peg.AddCoin())
         continue;
 
-      _pendingCoins--;
-      if (peg.CanAddCoin())
-        pegs.Enqueue(peg);
+      PendingOrigins.Dequeue();
+      if (count + 1 < CoinsPerPeg)
+        pegs.Enqueue((peg, count + 1));
     }
   }
 

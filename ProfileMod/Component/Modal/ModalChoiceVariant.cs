@@ -91,7 +91,7 @@ public class ModalChoiceVariant : ModalVariant<ModalChoiceVariant>
       _message.Template = ModalManager.TextPlaceholder;
 
     SetButtonText(_confirm, "Ok");
-    SetButtonText(_cancel, "Cancel");
+    SetButtonText(_cancel, "Cancel", "profilemod.panel.cancel");
 
     ClearClickListener(_confirm);
     ClearClickListener(_cancel);

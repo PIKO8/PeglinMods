@@ -11,11 +11,9 @@ using ProfileMod.Data;
 using ProfileMod.Internal;
 using ProfileMod.Systems;
 using ProfileMod.Systems.Backup;
-using ProfileMod.Utils;
-using TMPro;
+using ProfileMod.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace ProfileMod.Component;
@@ -23,69 +21,80 @@ namespace ProfileMod.Component;
 public class CanvasManager : MonoBehaviour
 {
   private static readonly ManualLogSource Logger = ProfileModPlugin.Logger;
-  public static CanvasManager Instance { get; private set; }
+  public static CanvasManager Instance { get; private set; } = null!;
+  public NonWindowClickManager NonWindowClickManager { get; private set; } = null!;
+  public ModalManager ModalManager { get; private set; } = null!;
+  private ProfileScreen _screen = null!;
 
-  public void Awake()
+  private void Awake()
   {
     Instance = this;
-    BaseLoad();
-    VersionLoad();
-    AddProfileLoad();
-    AddModsLoad();
-    ModalLoad();
-    OtherLoad();
-    ProfilesLoad();
+    var pages = Ui.Fill(transform, "Pages");
+    var group = pages.gameObject.AddComponent<CanvasGroup>();
+    var background = Ui.Fill(pages, "NonWindow");
+    background.gameObject.AddComponent<MenuBackground>();
+    background.gameObject.AddComponent<Button>().transition = Selectable.Transition.None;
+    NonWindowClickManager = background.gameObject.AddComponent<NonWindowClickManager>();
+    _screen = new ProfileScreen(pages);
+    var create = Ui.Fill(pages, "CreateProfileModal").gameObject.AddComponent<CreateProfileManager>();
+    create.gameObject.SetActive(false);
+    create.Init(this);
+    _screen.Create.onClick.AddListener(() =>
+    {
+      create.StartCreateProfile();
+      BaseState(false);
+    });
+
+    var mods = Ui.Fill(pages, "ModsListModal").gameObject.AddComponent<ModsListManager>();
+    mods.gameObject.SetActive(false);
+    mods.Init(this);
+    _screen.Mods.onClick.AddListener(() =>
+    {
+      mods.Open();
+      BaseState(false);
+    });
+    ModalManager = Dialogs.Build(transform, group);
+    _screen.Play.onClick.AddListener(() =>
+    {
+      if (_screen.Selected.IsVanilla) VanillaPlayButtonClicked(_screen.Selected);
+      else PlayButtonClicked(_screen.Selected);
+    });
+
+    var vanilla = _screen.Add(Profile.GetOrCreateVanilla(Ui.SpriteResource("Vanilla")));
+    ProfileEntry? preferred = null;
+    foreach (var profile in ProfileModApi.Profiles.Values)
+    {
+      var entry = _screen.Add(profile);
+      if (preferred == null || profile.Id == SimpleOptions.Instance.LastProfileId) preferred = entry;
+    }
+    _screen.Select(preferred ?? vanilla);
+    StartCoroutine(RevealSelection());
     SelectLanguage();
     Logger.LogInfo("Profile selection initialized.");
   }
 
-  private event Action? OnDisableEvent;
-  private void OnDisable() => OnDisableEvent?.Invoke();
+  public void BaseState(bool state) => _screen.Root.gameObject.SetActive(state);
 
-  public NonWindowClickManager? NonWindowClickManager { get; private set; } = null!;
-  private CreateProfileManager? _createProfileManager = null;
-  private ModsListManager? _modsListManager = null;
-  private GameObject? _title = null;
-  private GameObject? _basePanel = null;
-  private ModalManager? _modalManager = null;
-
-  public ModalManager ModalManager => _modalManager!;
-
-  private void BaseLoad()
+  internal void CreateProfileEntry(IReadOnlyProfile profile)
   {
-    _title = transform.Find("ChoiceProfileText")?.gameObject;
-    MiniLocalizedText.AddToGameObject(_title);
-    _basePanel = transform.Find("BasePanel")?.gameObject;
-
-    NonWindowClickManager = transform.Find("NonWindow")?.gameObject.AddComponent<NonWindowClickManager>();
+    _screen.Select(_screen.Add(profile));
+    StartCoroutine(RevealSelection());
   }
 
-  public void BaseState(bool state)
+  private System.Collections.IEnumerator RevealSelection()
   {
-    _title?.SetActive(state);
-    _basePanel?.SetActive(state);
-  }
-
-  private void OtherLoad()
-  {
-    var openFolderButton = _basePanel?.transform.Find("UpControls/OpenFolder")?.GetComponent<Button>();
-    openFolderButton?.onClick.AddListener(ProfileFileSystem.OpenFolder);
-    MiniLocalizedText.AddToButton(openFolderButton);
-
-    var exitButton = _basePanel?.transform.Find("UpControls/ExitGame")?.GetComponent<Button>();
-    exitButton?.onClick.AddListener(Application.Quit);
-    MiniLocalizedText.AddToButton(exitButton);
-  }
-
-  private bool ModalLoad()
-  {
-    _modalManager = transform.Find("Modal")?.gameObject.AddComponent<ModalManager>();
-    if (_modalManager == null) return false;
-    _modalManager.Init();
-    _modalManager.Register<ModalDoneVariant>("Done");
-    _modalManager.Register<ModalChoiceVariant>("Choice");
-    _modalManager.Register<ModalDropdownVariant>("Dropdown");
-    return true;
+    yield return null;
+    var list = _screen.Profiles;
+    Canvas.ForceUpdateCanvases();
+    var range = list.content.rect.height - list.viewport.rect.height;
+    if (range <= 0) yield break;
+    foreach (Transform child in list.content)
+    {
+      if (child.GetComponent<ProfileEntry>().Profile != _screen.Selected) continue;
+      list.StopMovement();
+      list.verticalNormalizedPosition = 1 - Mathf.Clamp01(-((RectTransform)child).anchoredPosition.y / range);
+      break;
+    }
   }
 
   public void SelectLanguage(bool force = false)
@@ -115,9 +124,10 @@ public class CanvasManager : MonoBehaviour
     if (selected < 0)
       selected = 0;
 
-    ModalManager.Instance
+    ModalManager
       .BuilderDropdown()
-      .Heading("Select a language")
+      .SetSize(620, 310)
+      .Heading("Select a language", "profilemod.panel.language")
       .Options(labels)
       .OnDropdown(i =>
       {
@@ -147,225 +157,20 @@ public class CanvasManager : MonoBehaviour
     return Array.FindIndex(values, x => string.Equals(x, search, StringComparison.OrdinalIgnoreCase));
   }
 
-  private void AddModsLoad()
-  {
-    var modsButton = _basePanel?.transform.Find("UpControls/ModsList")?.GetComponent<Button>();
-    if (modsButton is null)
-    {
-      Logger.LogError("Can't find ModsList");
-      return;
-    }
-
-    MiniLocalizedText.AddToButton(modsButton);
-
-    var modal = transform.Find("ModsListModal")?.gameObject;
-    if (modal is null)
-    {
-      Logger.LogError("Can't find ModsListModal");
-      return;
-    }
-
-    modsButton.onClick.AddListener(ModsListClick);
-    _modsListManager = modal.AddComponent<ModsListManager>();
-    _modsListManager.Init(this);
-    return;
-
-    void ModsListClick()
-    {
-      if (_modsListManager == null)
-      {
-        Logger.LogError("ModsListManager is null");
-        return;
-      }
-
-      _modsListManager.Open();
-      BaseState(false);
-    }
-  }
-
-  private void AddProfileLoad()
-  {
-    var createButton = _basePanel?.transform.Find("UpControls/CreateProfile")?.GetComponent<Button>();
-    if (createButton is null)
-    {
-      Logger.LogError("Can't find CreateProfile");
-      return;
-    }
-
-    MiniLocalizedText.AddToButton(createButton);
-
-    var createProfileModal = transform.Find("CreateProfileModal")?.gameObject;
-    if (createProfileModal is null)
-    {
-      Logger.LogError("Can't find CreateProfileModal");
-      return;
-    }
-
-    createButton.onClick.AddListener(CreateProfileClick);
-    _createProfileManager = createProfileModal.AddComponent<CreateProfileManager>();
-    _createProfileManager.Init(this);
-    return;
-
-    void CreateProfileClick()
-    {
-      if (_createProfileManager == null)
-      {
-        Logger.LogError("CreateProfileManager is null");
-        return;
-      }
-
-      _createProfileManager.StartCreateProfile();
-      BaseState(false);
-    }
-  }
-
-  private void VersionLoad()
-  {
-    var font = UiUtils.GetFont();
-
-    var gameVersion = transform.Find("TextGameVersion")?.GetComponent<TextMeshProUGUI>();
-    if (gameVersion is not null)
-    {
-      gameVersion.text = "Peglin v" + Application.version;
-      if (font is not null) gameVersion.font = font;
-    }
-
-    var profileModVersion = transform.Find("TextModVersion")?.GetComponent<TextMeshProUGUI>();
-    if (profileModVersion is not null)
-    {
-      profileModVersion.text = "ProfileMod v" + MyPluginInfo.PLUGIN_VERSION + (ProfileModApi.IsBeta ? " (Beta)" : "");
-      if (font is not null) profileModVersion.font = font;
-    }
-
-    transform.Find("Lang").gameObject.AddComponent<ChangeLanguage>();
-  }
-
-  private void ProfilesLoad()
-  {
-    var contentList = _basePanel?.transform.Find("Scroll View/Viewport/Content")?.gameObject;
-    if (contentList is null)
-    {
-      Logger.LogError("Content list is null");
-      return;
-    }
-
-    var refPrefab =
-      ProfileModPlugin.Instance.Bundle.LoadAsset<GameObject>("Assets/ProfileMod/Prefabs/ProfileEntryPrefab.prefab");
-    var isClean = false;
-
-    void ClearPrefab()
-    {
-      if (isClean) return;
-      isClean = true;
-      refPrefab.Release();
-    }
-
-    var prefab = refPrefab.Acquire();
-    OnDisableEvent += ClearPrefab;
-
-    var pe = prefab.AddComponent<ProfileEntry>();
-    pe.Init();
-
-    var vanillaSprite = ProfileModPlugin.Instance.Bundle.LoadAsset<Sprite>("Assets/ProfileMod/Sprites/Vanilla.png");
-
-    _contentList = contentList.transform;
-    _prefab = prefab;
-
-    CreateProfileEntry(Profile.GetOrCreateVanilla(vanillaSprite));
-    // CreateProfileEntry(contentList, prefab, Profile.Create("test", "Test"));
-    foreach (var (_, profile) in ProfileModApi.Profiles)
-    {
-      CreateProfileEntry(profile);
-    }
-  }
-
-  private Transform _contentList = null!;
-  private GameObject _prefab = null!;
-
-  internal void CreateProfileEntry(IReadOnlyProfile? profile)
-  {
-    if (profile == null)
-    {
-      Logger.LogError("CreateProfileEntry: profile is null");
-      return;
-    }
-
-    if (_prefab == null || _contentList == null)
-    {
-      Logger.LogError("CreateProfileEntry: _prefab or _contentList is null");
-      return;
-    }
-
-    var obj = Instantiate(_prefab, _contentList);
-    var data = obj.GetComponent<ProfileEntry>();
-
-    if (data == null)
-    {
-      Logger.LogError("CreateProfileEntry: ProfileEntry component not found on instantiated object");
-      Destroy(obj);
-      return;
-    }
-
-    data.Load(profile);
-    data.OnPlay += p =>
-    {
-      if (p.IsVanilla) VanillaPlayButtonClicked(p);
-      else PlayButtonClicked(p);
-    };
-    data.OnInfo += p =>
-    {
-      if (p.IsVanilla) OnVanillaInfoButtonClicked(p);
-      else OnInfoButtonClicked(p);
-    };
-  }
-
-  private void OnVanillaInfoButtonClicked(IReadOnlyProfile profile)
-  {
-    ModalManager.Instance
-      .BuilderDone()
-      .Heading(profile.Name)
-      //.Message() // TODO
-      .OnDone(() => ModalManager.Hide())
-      .Show();
-  }
-
-  private void OnInfoButtonClicked(IReadOnlyProfile profile)
-  {
-    if (profile.Type == null) return;
-    var type = ProfileSystem.GetProfileType(profile.Type);
-    if (type == null) return;
-    try
-    {
-      type.OnInfoButtonClicked(profile);
-    }
-    catch (Exception e)
-    {
-      ProfileModPlugin.Logger.LogError("Info error for profile '" + profile.Type + "'.");
-      ProfileModPlugin.Logger.LogError(e);
-      ModalManager.Instance
-        .BuilderDone()
-        .Heading("Info error for profile '" + profile.Type + "'")
-        .Message(e.Message)
-        .OnDone(() => ModalManager.Hide())
-        .Show();
-    }
-  }
-
   private void VanillaPlayButtonClicked(IReadOnlyProfile profile)
   {
     if (ProfileModApi.IsBeta)
     {
-      _modalManager
-        ?.BuilderDone()
+      ModalManager
+        .BuilderDone()
         .Localized("profilemod.vanillaplaybutton.beta")
         .OnDone(() => ModalManager.Hide())
-        .Show()
-        ;
+        .Show();
     }
     else if (ModCatalog.GlobalContent.Has(ModTag.Content))
     {
-      _modalManager
-        ?.BuilderChoice()
+      ModalManager
+        .BuilderChoice()
         .Localized("profilemod.vanillaplaybutton.content")
         .OnCancel(() => ModalManager.Hide())
         .OnConfirm(() => PlayButtonClicked(profile))
@@ -382,7 +187,7 @@ public class CanvasManager : MonoBehaviour
 
   private void PlayButtonClicked(IReadOnlyProfile profile)
   {
-    var previousModList = ProfileFileSystem.LoadPreviousModsListFromProfile(profile.DirectoryPath!);
+    var previousModList = profile.DirectoryPath is { } path ? ProfileFileSystem.LoadPreviousModsListFromProfile(path) : null;
 
     if (previousModList != null)
     {
@@ -405,9 +210,8 @@ public class CanvasManager : MonoBehaviour
 
     if (changes.Count > MaxChangesToShow)
     {
-      var moreFmt = MiniLocalizedText.BuildPlaceholder(
-        "profilemod.modschanged.more", "and {0} more");
-      shown.Add($"<color=#888888>{string.Format(moreFmt, changes.Count - MaxChangesToShow)}</color>");
+      var more = MiniLocalization.Resolve("profilemod.modschanged.more", "and {0} more", changes.Count - MaxChangesToShow);
+      shown.Add($"<color=#A7CADB>{more}</color>");
     }
 
     var message = string.Join("\n", shown);
@@ -415,8 +219,9 @@ public class CanvasManager : MonoBehaviour
     Logger.LogInfo($"Mods changed for profile '{profile.Name}':\n" +
                    string.Join("\n", changes.Select(FormatModChangePlain)));
 
-    _modalManager
-      ?.BuilderChoice()
+    ModalManager
+      .BuilderChoice()
+      .SetSize(920, 660)
       .Heading(MiniLocalizedText.BuildPlaceholder(
         "profilemod.modschanged.heading", "Mods have changed"))
       .Message(message)
@@ -461,8 +266,21 @@ public class CanvasManager : MonoBehaviour
     ProfileFileSystem.EnableProfilePaths(profile);
     ProfileSystem.LoadProfile(profile);
     Logger.LogInfo($"Loading profile {profile.Name}");
-    ProfileFileSystem.SaveModsListToProfile(profile.DirectoryPath!);
-    BetaBackupManager.Instance.BackupProfile(profile.DirectoryPath);
+    if (profile.DirectoryPath is { } path)
+    {
+      ProfileFileSystem.SaveModsListToProfile(path);
+      BetaBackupManager.Instance.BackupProfile(path);
+    }
+    _screen.Play.interactable = false;
+    try
+    {
+      SimpleOptions.Instance.LastProfileId = profile.Id;
+      SimpleOptions.Instance.Save();
+    }
+    catch (Exception ex)
+    {
+      Logger.LogWarning(ex);
+    }
     SceneManager.LoadSceneAsync("PreMainMenu", LoadSceneMode.Single);
   }
 }

@@ -4,8 +4,7 @@
   "dependencies": ["BepInEx-BepInExPack_Peglin-5.4.2100"],
   "mods": {
     "ProfileMod": {
-      "project": "ProfileMod/ProfileMod.csproj",
-      "bundles": ["profile_mod", "profile_mod_scenes"]
+      "project": "ProfileMod/ProfileMod.csproj"
     },
     "ContentLib": {
       "project": "ContentLib/ContentLib.csproj",
@@ -17,7 +16,6 @@
     },
     "MoreRelics": {
       "project": "Contents/MoreRelics/MoreRelics.csproj",
-      "icon": "MoreStatusEffects.png",
       "depends_on": ["MoreStatusEffects", "ContentLib", "ProfileMod"]
     },
     "DevMod": {

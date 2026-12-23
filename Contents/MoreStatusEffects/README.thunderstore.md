@@ -1,6 +1,6 @@
 # MoreStatusEffects
 
-MoreStatusEffects adds six stackable status effects to Peglin. Each comes with an icon and localized names and tooltips in English and Russian.
+MoreStatusEffects adds seven stackable status effects to Peglin. Each comes with an icon and localized names and tooltips in English and Russian.
 
 ## Installation
 
@@ -9,13 +9,13 @@ MoreStatusEffects adds six stackable status effects to Peglin. Each comes with a
 ### r2modman
 
 1. Open r2modman, select Peglin, and create or select a mod manager profile. [Download r2modman](https://thunderstore.io/c/peglin/p/ebkr/r2modman/)
-2. Find `PIKO8-MoreStatusEffects` in the online mod list and install it. r2modman also installs the required dependencies.
+2. Find `MoreStatusEffects` in the online mod list and install it. r2modman also installs the required dependencies.
 3. Launch Peglin with **Start modded**.
 
 ### Thunderstore Mod Manager
 
 1. Open Thunderstore Mod Manager, select Peglin, and create or select a mod manager profile. [Download Thunderstore Mod Manager](https://www.overwolf.com/app/thunderstore-thunderstore_mod_manager)
-2. Search for `PIKO8-MoreStatusEffects` in the app, or use **Install with App** on the package page. The app installs the required dependencies.
+2. Search for `MoreStatusEffects` in the app, or use **Install with App** on the package page. The app installs the required dependencies.
 3. Launch Peglin with **Modded** in the app.
 
 ### Manual installation with BepInEx
@@ -36,10 +36,11 @@ MoreStatusEffects adds six stackable status effects to Peglin. Each comes with a
 | **Ballrenaline** | Enemy | Increases the affected enemy’s damage by 1. |
 | **Spinrush** | Player | Adds 1 critical damage per peg to all orbs. Wears off after the shot. |
 | **Explosiballity** | Enemy | Adds 1 damage from each bomb that hits the affected enemy. Stacks up to 99,000. |
+| **Bountiball** | Enemy | Each stack sends one coin from the defeated enemy to the pegboard. |
 
 ## How to encounter them
 
-After selecting an in-game profile, use Roundreloquence to see Deflataball in play. The relic can roll it when applying a random debuff to an enemy. Content mods can apply the other effects through their own mechanics.
+After selecting an in-game profile, use Roundreloquence to see Deflataball in play. The relic can roll it when applying a random debuff to an enemy. With MoreRelics installed, the Wanted Poster relic gives every enemy 2 stacks of Bountiball when it spawns.
 
 ## For mod authors
 

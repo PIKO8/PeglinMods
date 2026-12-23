@@ -152,6 +152,8 @@ public static class RefCountedResource
 
       if (texture.LoadImage(fileData))
       {
+        texture.filterMode = FilterMode.Point;
+        texture.wrapMode = TextureWrapMode.Clamp;
         return texture;
       }
 
@@ -209,41 +211,4 @@ public static class RefCountedResource
   
   public static RefCountedResource<T> Load<T>(Func<T> factory) where T : UnityEngine.Object => new(factory);
   public static RefStaticResource<T> Static<T>(T asset) where T : UnityEngine.Object => new(asset);
-  
-  
-  public static RefCountedResource<T> 
-    LoadAsset<T>(this IRefResource<AssetBundle> bundleResource, string assetName) 
-    where T : UnityEngine.Object
-  {
-    return new RefCountedResource<T>(Factory, OnRelease);
-
-    T Factory()
-    {
-      bool acquired = false;
-      try
-      {
-        // Load the asset from the bundle
-        var bundle = bundleResource.Acquire();
-        acquired = true;
-
-        var asset = bundle.LoadAsset<T>(assetName);
-        if (asset == null)
-          throw new InvalidOperationException($"Asset {assetName} not found in bundle.");
-
-        return asset;
-      }
-      catch
-      {
-        // Release the bundle resource if an exception occurs
-        if (acquired) bundleResource.Release();
-        throw;
-      }
-    }
-
-    void OnRelease()
-    {
-      bundleResource.Release();
-    }
-  }
-
 }

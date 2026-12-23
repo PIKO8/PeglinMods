@@ -27,6 +27,10 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
     Name?.onValueChanged.AddListener(SetValidateIdText);
 
     IdEntry = entries.Get<OptionalInputEntry>("ProfileIdInput");
+    IdEntry?.Toggle.onValueChanged.AddListener(manual =>
+    {
+      if (!manual && Name != null) SetValidateIdText(Name.text);
+    });
     if (IdEntry is not null) IdEntry.Input.onValidateInput += (text, index, addedChar) =>
     {
       ClearErrorsIfNeed();
@@ -66,6 +70,7 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
   {
     _isErrors = true;
     if (ErrorText is null) return;
+    ErrorText.SetArguments(IdEntry?.Input.text);
     if (loc is null)
     {
       ErrorText.Template = $"<color=\"{color}\">{text}</color>";
@@ -93,8 +98,8 @@ public class SimpleProfileCreateType : EntriesProfileCreateType
     if (IdEntry is not null)
     {
       IdEntry.Input.placeholder.GetComponent<TMP_Text>().text = $"profile_{id}";
-      IdEntry.Input.text = $"profile_{id}";
       IdEntry.IsWrite = false;
+      IdEntry.Input.text = $"profile_{id}";
     }
     if (Name is not null)
     {

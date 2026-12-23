@@ -7,11 +7,11 @@ namespace ProfileMod.Component;
 
 public class ModEntryStateController : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
-  public Image? backgroundImage;
-    
-  public Color normalColor = new Color(0.1937f, 0.298f, 0.2595f, 1f);
-  public Color hoverColor = new Color(0.25f, 0.38f, 0.33f, 1f);
-  public Color selectedColor = new Color(0.35f, 0.52f, 0.45f, 1f);
+  public Graphic? backgroundImage;
+
+  public Color normalColor = UI.Ui.Tile;
+  public Color hoverColor = UI.Ui.Hover;
+  public Color selectedColor = UI.Ui.Active;
 
   public event Action? OnTabSelected;
 
@@ -21,6 +21,12 @@ public class ModEntryStateController : MonoBehaviour, IPointerEnterHandler, IPoi
   public void SetSelected(bool selected)
   {
     _isSelected = selected;
+    UpdateVisuals();
+  }
+
+  private void OnDisable()
+  {
+    _isHovered = false;
     UpdateVisuals();
   }
 

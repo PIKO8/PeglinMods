@@ -2,7 +2,8 @@
 
 - [ProfileMod](profile-mod/README.md) добавляет выбор профиля перед главным меню и хранит сохранения отдельно для каждого профиля. При выборе профиля показывает изменения в списке загруженных модов.
 - [ContentLib](content-lib/README.md) помогает зарегистрировать реликвии и статус-эффекты. В руководстве есть пример BepInEx-плагина.
-- [MoreStatusEffects](../Contents/MoreStatusEffects/MoreStatusEffects.cs) добавляет Сдутошарие, Кривокрут и Шаткошарие.
+- [MoreStatusEffects](../Contents/MoreStatusEffects/MoreStatusEffects.cs) добавляет семь статус-эффектов для игрока и врагов.
+- [MoreRelics](../Contents/MoreRelics/README.thunderstore.md) добавляет реликвии, которые накладывают и усиливают Шаронаграду.
 - [TestLibMod](test-lib-mod/README.md) содержит тестовые реликвии и примеры игровых хуков.
 - [DevMod](../DevMod/README_RU.md) открывает панель для проверки статусов, экспорта игровых данных и отладки.
 

@@ -121,7 +121,7 @@ public static class ProfileFileSystem
     foreach (var mod in ModsApi.Mods)
       mods[mod.Name] = mod.Version;
     
-    return new SaveModsList(mods);
+    return new SaveModsList(mods) { GameVersion = Application.version };
   }
   
   public static void SaveModsListToProfile(string profileId)
