@@ -6,6 +6,13 @@ Press **F7** in the main menu or during a run. You can also click **Orb Guide** 
 - **Orbs** show base damage, critical damage and the effects of each upgrade.
 - **Monsters** are grouped by area. Cards include health, kills, descriptions and lore.
 - **Statuses** show player and enemy descriptions when they differ.
+- **Pegs** covers peg types, overlays and slime.
+- **Classes** shows each character's description and starting relic.
+- **Challenges** uses the challenge relic unlocks from Custom Start.
+- **Scenarios** shows opening dialogue for story events. The guide records visits per profile starting with version 0.3.0.
+- **Map nodes** explains the eight room types.
+
+Select **All chapters** to jump to any chapter, including those added by other mods. The header shows four shortcuts at a time. Scroll the chapter list when it grows beyond seven rows.
 
 Search by name, choose a category or switch to **Mods** to browse the base game and ContentLib sources separately. The game’s own Encirclepedia and run history remain available.
 
@@ -31,7 +38,7 @@ The guide uses English and Russian controls. Game text follows the current game 
 
 ## Adding a chapter
 
-Reference OrbGuide.dll and declare a BepInEx dependency on `ru.piko.peglin.orbguide`. Register once in your plugin's `Start` method. Use a unique chapter ID and supply current, localized data when the player opens it.
+Reference OrbGuide.dll and declare `[BepInDependency("ru.piko.peglin.orbguide", "0.3.0")]` on your plugin. Register once in your plugin's `Start` method. Use a unique chapter ID and supply current, localized data when the player opens it.
 
 ```csharp
 OrbGuide.GuideApi.RegisterChapter("example.terrain", () => "Terrain", () => new[]
@@ -42,3 +49,15 @@ OrbGuide.GuideApi.RegisterChapter("example.terrain", () => "Terrain", () => new[
 ```
 
 The fourth argument accepts a Unity sprite. The last argument builds the description when the card is selected. Set `GuideEntry.Discovered` to your own unlock condition to hide a card until the player discovers it. Entries are visible by default.
+
+## Extending an existing chapter
+
+Use `GuideApi.ChapterIds` to list registered IDs. The built-in IDs are `relics`, `orbs`, `monsters`, `statuses`, `pegs`, `classes`, `challenges`, `scenarios` and `nodes`. Register after the chapter owner. Providers run on the Unity thread each time the chapter opens. The guide groups entries by the supplied category or mod name.
+
+```csharp
+OrbGuide.GuideApi.RegisterEntries("pegs", () => new[]
+{
+    new OrbGuide.GuideEntry("Frost", "Overlays", "Example Mod", null,
+        () => "Freezes this peg for one turn.")
+});
+```

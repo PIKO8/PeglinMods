@@ -17,7 +17,7 @@ using UnityEngine;
 
 namespace OrbGuide;
 
-internal static class Catalog
+internal static partial class Catalog
 {
   internal static string T(string en, string ru) =>
     LocalizationManager.CurrentLanguageCode == "ru" || LocalizationManager.CurrentLanguage == "Русский" ? ru : en;
@@ -34,6 +34,11 @@ internal static class Catalog
     GuideApi.RegisterChapter("orbs", () => T("Orbs", "Шары"), Orbs);
     GuideApi.RegisterChapter("monsters", () => T("Monsters", "Монстры"), Monsters);
     GuideApi.RegisterChapter("statuses", () => T("Statuses", "Статусы"), Statuses);
+    GuideApi.RegisterChapter("pegs", () => T("Pegs", "Штыри"), Pegs);
+    GuideApi.RegisterChapter("classes", () => T("Classes", "Классы"), Classes);
+    GuideApi.RegisterChapter("challenges", () => T("Challenges", "Испытания"), ChallengeRelics);
+    GuideApi.RegisterChapter("scenarios", () => T("Scenarios", "Сценарии"), Scenarios);
+    GuideApi.RegisterChapter("nodes", () => T("Map nodes", "Узлы карты"), Nodes);
   }
 
   // Read the same class pools as the loadout editor. Rebuilding them would change the run.

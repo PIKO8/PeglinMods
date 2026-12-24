@@ -133,9 +133,9 @@ internal static class Widgets
     return scroll.content = Box(viewport, "Content", 0, 0, viewport.rect.width, contentHeight);
   }
 
-  internal static void AddScrollbar(RectTransform parent, ScrollRect scroll)
+  internal static void AddScrollbar(RectTransform parent, ScrollRect scroll, int x = 533, int y = 342)
   {
-    var bar = Box(parent, "Scrollbar", 533, 342, 10, scroll.viewport.rect.height);
+    var bar = Box(parent, "Scrollbar", x, y, 10, scroll.viewport.rect.height);
     Paint(bar, Tile);
     var slider = bar.gameObject.AddComponent<Scrollbar>();
     slider.handleRect = Fill(bar, "Handle");

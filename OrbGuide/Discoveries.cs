@@ -16,6 +16,7 @@ internal static class Discoveries
 {
   private static readonly CustomSaveType File = CustomSaveTypes.GetOrCreate(MyPluginInfo.PLUGIN_GUID, "OrbGuide.data");
   private static readonly HashSet<string> Seen = new(StringComparer.Ordinal);
+  private static readonly HashSet<string> Events = new(StringComparer.Ordinal);
   private static IDataSerializer? _store;
   internal static bool ShowAll { get; private set; }
 
@@ -30,6 +31,7 @@ internal static class Discoveries
 
   internal static void Load(IReadOnlyProfile profile)
   {
+    Events.Clear();
     Seen.Clear();
     ShowAll = false;
     _store = null;
@@ -40,6 +42,7 @@ internal static class Discoveries
       var store = new CustomDataSerializer(File, SaveApi.CustomFileSystem);
       store.LoadFile();
       Seen.UnionWith(store.Load<string[]>("statuses") ?? []);
+      Events.UnionWith(store.Load<string[]>("scenarios") ?? []);
       ShowAll = store.Load<bool>("showAll");
       _store = store;
     }
@@ -47,6 +50,13 @@ internal static class Discoveries
     {
       Plugin.Log.LogWarning($"Could not load guide discoveries. {e}");
     }
+  }
+
+  internal static bool Visited(string key) => Events.Contains(key);
+
+  internal static void Visit(string name)
+  {
+    if (!string.IsNullOrEmpty(name) && Events.Add(name.Replace('/', '.'))) Save();
   }
 
   internal static void Toggle()
@@ -68,6 +78,7 @@ internal static class Discoveries
     if (_store == null) return;
     try
     {
+      _store.Save("scenarios", Events.ToArray());
       _store.Save("statuses", Seen.ToArray());
       _store.Save("showAll", ShowAll);
       _store.SaveFile();

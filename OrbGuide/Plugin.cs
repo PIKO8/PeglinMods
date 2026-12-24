@@ -78,6 +78,8 @@ public sealed class Plugin : BaseUnityPlugin, IModInfoHolder
       or "Battle" or "TextScenario" or "Treasure" or "PegMinigame" or "ShopScenario";
     if (!InRun && next.name != "MainMenu") return;
 
+    if (next.name == "TextScenario" && StaticGameData.dataToLoad is Data.Scenarios.MapDataScenario scenario)
+      Discoveries.Visit(scenario.scenarioName);
     _canvas = CanvasRoot();
     _menuText = null;
     if (InRun)
@@ -88,6 +90,7 @@ public sealed class Plugin : BaseUnityPlugin, IModInfoHolder
     }
     else
     {
+      Catalog.CacheMenuAssets();
       _launcher = AddMenuButton();
     }
   }

@@ -40,6 +40,36 @@ internal sealed class Reader
     OpenChapter(_chapter);
   }
 
+  private void Index()
+  {
+    var shade = _options = Fill(_book, "Index");
+    Action(shade, "", () => Clear(shade), new Color(0, 0, 0, .65f));
+    var ids = GuideApi.ChapterIds;
+    int height = ((ids.Length + 2) / 3) * 96;
+    int visible = Math.Min(672, height);
+    var panel = Box(shade, "Panel", 350, 98, 1080, visible + 130);
+    Frame(Paint(panel, Panel), Line);
+    Label(Box(panel, "Title", 32, 12, 1016, 70), T("All chapters", "Все разделы"), 40, Gold);
+    var list = Scroll(Box(panel, "List", 32, 86, 1016, visible), height);
+    if (height > visible)
+    {
+      AddScrollbar(panel, list.parent.GetComponent<ScrollRect>(), 1054, 86);
+      list.anchoredPosition = Vector2.up * Math.Min(height - visible, Array.IndexOf(ids, _chapter) / 3 * 96);
+    }
+    int i = 0;
+    foreach (var id in ids)
+    {
+      var tab = Box(list, id, 10 + i % 3 * 336, 8 + i / 3 * 96, 324, 80);
+      Action(tab, GuideApi.Chapters[id].Title(id), () =>
+      {
+        Clear(shade);
+        OpenChapter(id);
+      }, _chapter == id ? Accent : Tile);
+      if (_chapter == id) Rule(tab, 0, 76, 324, Gold, 4);
+      i++;
+    }
+  }
+
   private void Settings()
   {
     var shade = _options = Fill(_book, "GuideOptions");
@@ -83,13 +113,17 @@ internal sealed class Reader
     _bySource = _skipped = false;
     _group = null;
     _entries = [];
-    try
+    foreach (var provider in GuideApi.Chapters[id].Providers.ToArray())
     {
-      foreach (var item in GuideApi.Chapters[id].Entries()) _entries.Add(item);
-    }
-    catch (Exception e)
-    {
-      Plugin.Log.LogError($"Failed to load {id}. {e}");
+      try
+      {
+        foreach (var item in provider())
+          if (item != null) _entries.Add(item);
+      }
+      catch (Exception e)
+      {
+        Plugin.Log.LogError($"Failed to load {id} from {provider.Method.DeclaringType}. {e}");
+      }
     }
     DrawChapter();
   }
@@ -100,21 +134,16 @@ internal sealed class Reader
   {
     Clear(_chapterPanel);
     var root = _chapterPanel = Box(_book, "Chapter", 0, 0, 1780, 968);
-    var tabs = GuideApi.Chapters.ToArray();
-    var start = Array.FindIndex(tabs, t => t.Key == _chapter) / 5 * 5;
-    var width = tabs.Length <= 5 ? 1140 / tabs.Length : 194;
-    if (tabs.Length > 5)
-    {
-      Action(Box(root, "Previous", 1346, 24, 68, 60), "<", () => OpenChapter(tabs[(start + tabs.Length - 1) % tabs.Length].Key));
-      Action(Box(root, "Next", 1424, 24, 68, 60), ">", () => OpenChapter(tabs[start + 5 >= tabs.Length ? 0 : start + 5].Key));
-    }
+    var ids = GuideApi.ChapterIds;
+    var start = Math.Min(Array.IndexOf(ids, _chapter) / 4 * 4, Math.Max(0, ids.Length - 4));
     int index = 0;
-    foreach (var (id, chapter) in tabs.Skip(start).Take(5))
+    foreach (var id in ids.Skip(start).Take(4))
     {
-      var tab = Box(root, id, 370 + index++ * width, 24, width - 12, 60);
-      Action(tab, chapter.Title(), () => OpenChapter(id), _chapter == id ? Accent : Panel);
-      if (_chapter == id) Rule(tab, 0, 58, width - 12, Gold, 4);
+      var tab = Box(root, id, 370 + index++ * 218, 24, 206, 60);
+      Action(tab, GuideApi.Chapters[id].Title(id), () => OpenChapter(id), _chapter == id ? Accent : Panel);
+      if (_chapter == id) Rule(tab, 0, 58, 206, Gold, 4);
     }
+    Action(Box(root, "Index", 1242, 24, 260, 60), T("All chapters", "Все разделы"), Index);
 
     void Mode(bool source)
     {
@@ -184,7 +213,7 @@ internal sealed class Reader
       if (entry.Visible)
       {
         if (entry.Icon) Icon(Box(cell, "Icon", 64, 8, 66, 66), entry.Icon);
-        Label(Box(cell, "Name", 6, 74, 182, 48), entry.Name, 26);
+        Label(Box(cell, "Name", 6, entry.Icon ? 74 : 10, 182, entry.Icon ? 48 : 106), entry.Name, entry.Icon ? 26 : 31);
       }
       else
         Padlock(Box(cell, "Lock", 76, 42, 42, 42), Line);
@@ -266,6 +295,9 @@ internal sealed class Reader
       "relics" => T("Collect this relic during a run.", "Получите эту реликвию в забеге."),
       "orbs" => T("Add this orb to your deck.", "Добавьте этот шар в колоду."),
       "monsters" => T("Meet this monster during a run.", "Встретьте этого монстра в забеге."),
+      "classes" => T("Unlock this class in character selection.", "Откройте класс на экране выбора персонажа."),
+      "challenges" => T("Unlock this challenge in Custom Start.", "Откройте это испытание для своей игры."),
+      "scenarios" => T("Visit this event during a run.", "Встретьте это событие в забеге."),
       "statuses" => T("Discover this status when it appears on you or an enemy.",
         "Статус откроется, когда появится у вас или у врага."),
       _ => T("This entry is still hidden.", "Эта запись пока скрыта.")
