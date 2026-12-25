@@ -1,5 +1,5 @@
 {
-  "team": "PIKO8",
+  "team": "piko",
   "website_url": "https://github.com/PIKO8/PeglinMods",
   "dependencies": ["BepInEx-BepInExPack_Peglin-5.4.2100"],
   "mods": {
