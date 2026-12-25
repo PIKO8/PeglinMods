@@ -26,8 +26,8 @@ public class ProfileModPlugin : BaseUnityPlugin, IModInfoHolder
     builder
       .Authors("PIKO8")
       .LocalizedDescription(b => b
-        .English("Profile Mode allows you to create different saves with different mods using different profiles.")
-        .Russian("Profile Mode позволяет создавать различные сохранения с разными модами, используя отдельные профили.")
+        .English("Choose a profile before entering the main menu. Each profile keeps its own progress, statistics and current run. ProfileMod backs up saves and warns you if plugins have changed since you last played that profile.")
+        .Russian("Выберите профиль перед входом в главное меню. У каждого профиля свой прогресс, статистика и текущий забег. ProfileMod создаёт резервные копии сохранений и предупреждает, если с прошлого запуска профиля изменились состав или версии модов.")
         .Build())
       .Tags(ModTag.Library, ModTag.Utility);
   }

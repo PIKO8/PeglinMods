@@ -29,8 +29,8 @@ public class Plugin : BaseUnityPlugin, IContentPlugin
     builder
       .Authors("PIKO8")
       .LocalizedDescription(b => 
-        b.English("Adds more status effects")
-          .Russian("Добавляет больше статусных эффектов")
+        b.English("Seven stackable effects change regular and critical damage per peg, alter enemy attack damage, increase bomb damage or send coins to the board when a marked enemy dies. Roundreloquence can roll three of the new debuffs.")
+          .Russian("Добавляет семь эффектов, которые можно накапливать. Они меняют обычный и критический урон за штырь, усиливают или ослабляют атаки врагов, повышают урон от бомб и добавляют монеты на доску при гибели отмеченных врагов. Три новых ослабления входят в общий набор случайных эффектов для врагов.")
           .Build()
         )
       .Tags(ModTag.Content, ModTag.Library)

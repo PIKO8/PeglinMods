@@ -18,8 +18,8 @@ public class ContentLib : BaseUnityPlugin, IModInfoHolder
     builder
       .Authors("PIKO8")
       .LocalizedDescription(b => b
-        .English("Content Lib provides convenient addition of content.")
-        .Russian("Content Lib обеспечивает удобное добавление контента.")
+        .English("Registers relics and status effects from other mods when you load a profile. Handles relic rarity and countdowns, status stacking and targeting, icons and localized tooltips.")
+        .Russian("При загрузке профиля регистрирует реликвии и статусные эффекты из других модов. Позволяет задавать редкость и счётчики реликвий, выбирать цели и правила накопления эффектов, добавлять иконки и переводить подсказки.")
         .Build())
       .Tags(ModTag.Library, ModTag.Content, ModTag.Utility);
   }

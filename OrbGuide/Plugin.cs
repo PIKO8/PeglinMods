@@ -44,8 +44,8 @@ public sealed class Plugin : BaseUnityPlugin, IModInfoHolder
 
   public void BuildModInfo(ModInfoBuilder builder) => builder.Authors("PIKO8")
     .LocalizedDescription(b => b
-      .English("Browse the field guide and check which relics you passed up this run.")
-      .Russian("Справочник по игре со списком пропущенных за забег реликвий.").Build())
+      .English("Open Orb Guide from the menu or press F7 (default). Search nine chapters by name or filter by category or mod. Compare orb upgrades, check monster research and review relics you skipped this run. Reveal hidden cards without changing your unlocks.")
+      .Russian("Откройте Шаропедию из меню или клавишей F7 (по умолчанию). В девяти разделах можно искать по названию и фильтровать записи по категории или моду. Сравнивайте улучшения шаров, следите за изучением монстров и проверяйте, какие реликвии пропустили в забеге. Просмотр скрытых записей не меняет прогресс игры.").Build())
     .Tag(ModTag.QoL).ProgressionImpact(ProgressionImpact.None);
 
   private void Awake()
