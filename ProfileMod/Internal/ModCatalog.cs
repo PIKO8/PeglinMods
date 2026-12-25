@@ -76,7 +76,7 @@ internal static class ModCatalog
           var provided = providerFactory(metadata);
           if (provided != null)
           {
-            mods.Add(provided);
+            mods.Add(ApplyDefaultIcon(provided, metadata));
             continue;
           }
           

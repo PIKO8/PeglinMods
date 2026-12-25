@@ -23,6 +23,8 @@ Tags describe what the mod does. Combine `Content`, `Utility`, `Library`, `Devel
 
 ## ProgressionImpact
 
+The mod list hides each impact row independently when its value is `None`. Set either impact to `Unknown` to show that testing is still in progress.
+
 `None` covers changes that leave progression alone. `Potential` describes features that could affect progression if used deliberately. `OnUse` describes progression-affecting actions triggered by the player, and `Passive` covers automatic effects. These values are metadata for the mod list. The beta's achievement controls are described in the [profile guide](profile-system.md).
 
 ## DifficultyImpact

@@ -72,11 +72,13 @@ public class ModEntry : MonoBehaviour
           sb.AppendLine($"<noparse id=profilemod.modlist.entry.tags>Tags</noparse>: {string.Join(", ", tags)}"); break;
       }
 
-      var progression = info.ContentInfo.Progression.ToDisplayLocalizedName();
-      sb.AppendLine($"<noparse id=profilemod.modinfo.progression.label>Progression</noparse>: {progression}");
+      var progression = info.ContentInfo.Progression;
+      if (progression != ProgressionImpact.None)
+        sb.AppendLine($"<noparse id=profilemod.modinfo.progression.label>Progression</noparse>: {progression.ToDisplayLocalizedName()}");
 
-      var difficulty = info.ContentInfo.Difficulty.ToDisplayLocalizedName();
-      sb.AppendLine($"<noparse id=profilemod.modinfo.difficulty.label>Difficulty</noparse>: {difficulty}");
+      var difficulty = info.ContentInfo.Difficulty;
+      if (difficulty != DifficultyImpact.None)
+        sb.AppendLine($"<noparse id=profilemod.modinfo.difficulty.label>Difficulty</noparse>: {difficulty.ToDisplayLocalizedName()}");
     }
 
     return sb.ToString();

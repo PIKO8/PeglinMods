@@ -28,5 +28,10 @@ public enum DifficultyImpact
   /// <summary>
   /// The mod contains features that both simplify and complicate the game.
   /// </summary>
-  Mixed = Easier | Harder
+  Mixed = Easier | Harder,
+
+  /// <summary>
+  /// The effect on difficulty has not been assessed yet.
+  /// </summary>
+  Unknown = 1 << 2
 }

@@ -28,6 +28,11 @@ public enum ProgressionImpact
   Potential = 10,
 
   /// <summary>
+  /// Not assessed yet. Known OnUse and Passive effects still take precedence when merged.
+  /// </summary>
+  Unknown = 15,
+
+  /// <summary>
   /// Affects progression when triggered by the player.
   /// Example: a cheat menu the user opens and activates manually.
   /// Implies "would block".

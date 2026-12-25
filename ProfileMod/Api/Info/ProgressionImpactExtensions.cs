@@ -13,6 +13,7 @@ public static class ProgressionImpactExtensions
   public static string ToDisplayName(this ProgressionImpact progressionImpact) => progressionImpact switch
   {
     ProgressionImpact.None => "None",
+    ProgressionImpact.Unknown => "Unknown",
     ProgressionImpact.Potential => "Potential",
     ProgressionImpact.OnUse => "On use",
     ProgressionImpact.Passive => "Passive",
@@ -27,6 +28,7 @@ public static class ProgressionImpactExtensions
   public static string ToDisplayLocalizedName(this ProgressionImpact progressionImpact) => progressionImpact switch
   {
     ProgressionImpact.None => "<noparse id=profilemod.modinfo.progression.none>None</noparse>",
+    ProgressionImpact.Unknown => "<noparse id=profilemod.modinfo.progression.unknown>Unknown</noparse>",
     ProgressionImpact.Potential => "<noparse id=profilemod.modinfo.progression.potential>Potential</noparse>",
     ProgressionImpact.OnUse => "<noparse id=profilemod.modinfo.progression.onuse>On use</noparse>",
     ProgressionImpact.Passive => "<noparse id=profilemod.modinfo.progression.passive>Passive</noparse>",

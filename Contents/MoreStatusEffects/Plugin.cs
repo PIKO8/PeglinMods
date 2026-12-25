@@ -33,7 +33,9 @@ public class Plugin : BaseUnityPlugin, IContentPlugin
           .Russian("Добавляет больше статусных эффектов")
           .Build()
         )
-      .Tags(ModTag.Content, ModTag.Library);
+      .Tags(ModTag.Content, ModTag.Library)
+      .ProgressionImpact(ProgressionImpact.Unknown)
+      .DifficultyImpact(DifficultyImpact.Unknown);
   }
 
   public void ContentRegister()

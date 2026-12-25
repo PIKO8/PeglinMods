@@ -34,7 +34,9 @@ public class Plugin : BaseUnityPlugin, IContentPlugin
         .English("Adds more relics")
         .Russian("Добавляет новые реликвии")
         .Build())
-      .Tags(ModTag.Content, ModTag.Library);
+      .Tags(ModTag.Content, ModTag.Library)
+      .ProgressionImpact(ProgressionImpact.Unknown)
+      .DifficultyImpact(DifficultyImpact.Unknown);
   }
 
   public void ContentRegister()

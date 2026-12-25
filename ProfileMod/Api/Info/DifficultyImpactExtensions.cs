@@ -13,6 +13,7 @@ public static class DifficultyImpactExtensions
   public static string ToDisplayName(this DifficultyImpact difficultyImpact) => difficultyImpact switch
   {
     DifficultyImpact.None => "None",
+    var impact when (impact & DifficultyImpact.Unknown) != 0 => "Unknown",
     DifficultyImpact.Easier => "Easier",
     DifficultyImpact.Harder => "Harder",
     DifficultyImpact.Mixed => "Mixed",
@@ -27,6 +28,7 @@ public static class DifficultyImpactExtensions
   public static string ToDisplayLocalizedName(this DifficultyImpact difficultyImpact) => difficultyImpact switch
   {
     DifficultyImpact.None => "<noparse id=profilemod.modinfo.difficulty.none>None</noparse>",
+    var impact when (impact & DifficultyImpact.Unknown) != 0 => "<noparse id=profilemod.modinfo.difficulty.unknown>Unknown</noparse>",
     DifficultyImpact.Easier => "<noparse id=profilemod.modinfo.difficulty.easier>Easier</noparse>",
     DifficultyImpact.Harder => "<noparse id=profilemod.modinfo.difficulty.harder>Harder</noparse>",
     DifficultyImpact.Mixed => "<noparse id=profilemod.modinfo.difficulty.mixed>Mixed</noparse>",
