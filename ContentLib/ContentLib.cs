@@ -18,8 +18,8 @@ public class ContentLib : BaseUnityPlugin, IModInfoHolder
     builder
       .Authors("PIKO8")
       .LocalizedDescription(b => b
-        .English("Registers relics and status effects from other mods when you load a profile. Handles relic rarity and countdowns, status stacking and targeting, icons and localized tooltips.")
-        .Russian("При загрузке профиля регистрирует реликвии и статусные эффекты из других модов. Позволяет задавать редкость и счётчики реликвий, выбирать цели и правила накопления эффектов, добавлять иконки и переводить подсказки.")
+        .English("A shared library for adding custom relics and status effects to Peglin.")
+        .Russian("Библиотека для добавления новых реликвий и статусных эффектов в Peglin.")
         .Build())
       .Tags(ModTag.Library, ModTag.Content, ModTag.Utility);
   }

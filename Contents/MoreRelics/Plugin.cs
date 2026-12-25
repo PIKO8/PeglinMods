@@ -31,8 +31,8 @@ public class Plugin : BaseUnityPlugin, IContentPlugin
     builder
       .Authors("PIKO8")
       .LocalizedDescription(b => b
-        .English("Adds 25 common and rare relics. Power up shots after a reload or discard, carry buffs between shots, make enemies vulnerable to bombs or mark them for coins. Lemon rewards you for triggering both crits and board refreshes.")
-        .Russian("Добавляет 25 обычных и редких реликвий. Усиливайте выстрелы после перезарядки или сброса шара, сохраняйте усиления между выстрелами, повышайте уязвимость врагов к бомбам и собирайте монеты за победу над отмеченными врагами. Лимон даёт Шаравновесие за активации критов и обновления доски.")
+        .English("Adds 25 common and rare relics.")
+        .Russian("Добавляет 25 обычных и редких реликвий.")
         .Build())
       .Tags(ModTag.Content, ModTag.Library)
       .ProgressionImpact(ProgressionImpact.Unknown)

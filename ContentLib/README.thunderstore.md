@@ -1,6 +1,8 @@
 # ContentLib
 
-ContentLib lets Peglin mods add relics and status effects to the game. It registers content when you load a profile and connects it to relic pools, combat events, icons and localized tooltips.
+A shared library for adding custom relics and status effects to Peglin.
+
+Библиотека для добавления новых реликвий и статусных эффектов в Peglin.
 
 ## Installation
 
@@ -25,17 +27,7 @@ ContentLib lets Peglin mods add relics and status effects to the game. It regist
 3. Copy each mod’s DLL and its `Assets/` directory, if present, into its own folder under `Peglin/BepInEx/plugins/`. The DLL for this package should be at `BepInEx/plugins/ContentLib/ContentLib.dll`.
 4. Launch Peglin normally with the manually installed BepInEx pack.
 
-## For players
-
-Install a content mod such as MoreRelics or MoreStatusEffects, then choose an in-game profile. The content mod supplies the relics and effects. ContentLib handles registration in dependency order.
-
 ## For mod authors
-
-- Set global and class-specific relic rarities, limit uses per battle or run, and build countdowns that track one or several triggers.
-- Choose which targets can receive a status, set stack limits and respond to applications, removals, intensity changes and turn resolution.
-- Add enemy debuffs to the weighted pool used by Roundreloquence and random debuffs on crit. Set a fixed stack count or calculate it for each target.
-- Load PNG icons, localize relic names and descriptions, and write separate player and enemy tooltips. TextMeshPro styles support inline icons and highlighted keywords.
-- Use `ContentApi` to follow battle, deck and relic manager events.
 
 Implement `IContentPlugin` and register content in `ContentRegister()`. MoreStatusEffects demonstrates custom status behavior. MoreRelics shows how to consume those effects and drive relic counters. [PeglinMods on GitHub](https://github.com/PIKO8/PeglinMods)
 

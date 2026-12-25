@@ -26,8 +26,8 @@ public class ProfileModPlugin : BaseUnityPlugin, IModInfoHolder
     builder
       .Authors("PIKO8")
       .LocalizedDescription(b => b
-        .English("Choose a profile before entering the main menu. Each profile keeps its own progress, statistics and current run. ProfileMod backs up saves and warns you if plugins have changed since you last played that profile.")
-        .Russian("Выберите профиль перед входом в главное меню. У каждого профиля свой прогресс, статистика и текущий забег. ProfileMod создаёт резервные копии сохранений и предупреждает, если с прошлого запуска профиля изменились состав или версии модов.")
+        .English("Keep saves separate across profiles and get a warning when your mod list changes.")
+        .Russian("Разделяет сохранения по профилям и предупреждает об изменениях в списке модов.")
         .Build())
       .Tags(ModTag.Library, ModTag.Utility);
   }

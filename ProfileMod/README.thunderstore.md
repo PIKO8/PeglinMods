@@ -1,6 +1,8 @@
 # ProfileMod
 
-Choose a save before you reach Peglin’s main menu. Each profile keeps its own progression, statistics and current run. ProfileMod remembers the last profile you played and warns you if the loaded plugins have changed since that profile’s last launch.
+Keep saves separate across profiles and get a warning when your mod list changes.
+
+Разделяет сохранения по профилям и предупреждает об изменениях в списке модов.
 
 ## Installation
 
@@ -25,15 +27,9 @@ Choose a save before you reach Peglin’s main menu. Each profile keeps its own 
 3. Copy each mod’s DLL and its `Assets/` directory, if present, into its own folder under `Peglin/BepInEx/plugins/`. The DLL for this package should be at `BepInEx/plugins/ProfileMod/ProfileMod.dll`. ProfileMod includes its UI resources in the DLL.
 4. Launch Peglin normally with the manually installed BepInEx pack.
 
-## Using profiles
+## Selecting a profile
 
-1. Choose a language and create a profile. Enter a name and let ProfileMod generate an ID, or edit the ID yourself.
-2. To bring over existing unlocks, progress and statistics, leave **Copy base save** enabled. Your current standard run stays in its original save.
-3. Select a profile to see the plugin count and game version recorded at its last launch, when available. Click **Play** to review any added, removed or updated plugins before continuing.
-
-Open **Mods** to inspect the plugins loaded now. The list shows IDs and versions, plus icons, descriptions, authors, tags and gameplay impact when available. An **Unknown** impact means the author hasn’t assigned a rating yet. The list hides rows marked **None**.
-
-Your mod manager controls which plugins load. To change the active mods, update that profile and relaunch the game. The in-game picker selects which save data those plugins use. **Open Folder** opens the profiles directory.
+Choose or create a profile and click **Play**. To change which mods load, update your mod manager profile and restart Peglin.
 
 ## Beta and backups
 
