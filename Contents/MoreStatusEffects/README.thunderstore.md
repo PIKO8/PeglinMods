@@ -1,6 +1,6 @@
 # MoreStatusEffects
 
-MoreStatusEffects adds seven stackable status effects to Peglin. Each comes with an icon and localized names and tooltips in English and Russian.
+MoreStatusEffects adds **seven stackable effects**. They change regular and critical damage, weaken enemy attacks, make bombs hit harder and turn marked enemies into a source of coins. Each effect has an icon and English and Russian tooltips.
 
 ## Installation
 
@@ -25,26 +25,35 @@ MoreStatusEffects adds seven stackable status effects to Peglin. Each comes with
 3. Copy each mod’s DLL and its `Assets/` directory, if present, into its own folder under `Peglin/BepInEx/plugins/`. The DLL for this package should be at `BepInEx/plugins/MoreStatusEffects/MoreStatusEffects.dll`. Keep the `Assets` folder beside `MoreStatusEffects.dll` so the game can load the status effect icons.
 4. Launch Peglin normally with the manually installed BepInEx pack.
 
-## Status effects
+## What the stacks do
 
 | Effect | Target | Effect per stack |
-|--------|--------|------------------|
-| **Deflataball** | Enemy | Reduces the affected enemy’s damage by 1. |
-| **Crookspin** | Player | Reduces your orbs’ critical damage per peg by 1. |
-| **Wobblance** | Player | Reduces your orbs’ regular and critical damage per peg by 1 each. |
-| **Ballrenaline** | Player | Adds 1 regular damage per peg to all orbs. Wears off after the shot. |
-| **Ballrenaline** | Enemy | Increases the affected enemy’s damage by 1. |
-| **Spinrush** | Player | Adds 1 critical damage per peg to all orbs. Wears off after the shot. |
-| **Explosiballity** | Enemy | Adds 1 damage from each bomb that hits the affected enemy. Stacks up to 99,000. |
-| **Bountiball** | Enemy | Each stack sends one coin from the defeated enemy to the pegboard. |
+| --- | --- | --- |
+| **Deflataball** | Enemy | Reduces the enemy’s attack damage by one. |
+| **Crookspin** | Player | Reduces critical damage per peg by one. |
+| **Wobblance** | Player | Reduces regular and critical damage per peg by one each. |
+| **Ballrenaline** | Player or enemy | Increases the player’s regular damage per peg or the enemy’s attack damage by one. |
+| **Spinrush** | Player | Adds one critical damage per peg. |
+| **Explosiballity** | Enemy | Adds one damage per bomb hit after the target’s bomb damage multiplier applies. |
+| **Bountiball** | Enemy | Sends one coin to the pegboard when the enemy dies. Fleeing enemies pay nothing. |
 
-## How to encounter them
+### Timing a shot
 
-After selecting an in-game profile, use Roundreloquence to see Deflataball in play. The relic can roll it when applying a random debuff to an enemy. With MoreRelics installed, the Wanted Poster relic gives every enemy 2 stacks of Bountiball when it spawns.
+On the player, Ballrenaline and Spinrush normally expire after an orb attack, before enemies take their turns. Discarding an orb does not spend them. A non-critical shot still spends Spinrush. Peglin’s own orb rules can convert or ignore these flat bonuses. Any remaining shot buffs clear at the end of battle.
+
+### Collecting a bounty
+
+Coins go to eligible pegs, favoring those that hold fewer coins. If the board runs out of space, the remaining coins wait for a refresh or a coin collection. The queue clears when battle ends.
+
+## Where the effects appear
+
+Roundreloquence and the random debuff triggered by crits can roll **Deflataball**, **Explosiballity** or **Bountiball**. Deflataball has a lower roll weight than the other two.
+
+MoreRelics adds sources of Ballrenaline, Spinrush, Explosiballity and Bountiball. Its relics can also preserve shot buffs, raise the bounty cap or cash in a mark early. Neither package applies Crookspin or Wobblance on its own. Both are available to other mods.
 
 ## For mod authors
 
-MoreStatusEffects registers its entries through ContentLib. Other mods can reference the registered effects to apply them or display their names and icons in localized relic tooltips.
+MoreStatusEffects registers all seven entries through ContentLib. Use the registered types to apply effects and the style helpers to embed localized keywords and icons in relic tooltips. Subscribe to `ShotBuffs.ModifyConsumption` to adjust how many Ballrenaline and Spinrush stacks a shot consumes. The callback receives the shot’s critical state and separate removal counts for both buffs.
 
 ## Troubleshooting
 

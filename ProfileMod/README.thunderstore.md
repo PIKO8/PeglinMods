@@ -1,6 +1,6 @@
 # ProfileMod
 
-ProfileMod adds a profile picker before Peglin’s main menu. Each in-game profile keeps its own progress, statistics, and run in progress, so you can use separate saves for different mod setups or experiments.
+Choose a save before you reach Peglin’s main menu. Each profile keeps its own progression, statistics and current run. ProfileMod remembers the last profile you played and warns you if the loaded plugins have changed since that profile’s last launch.
 
 ## Installation
 
@@ -27,15 +27,17 @@ ProfileMod adds a profile picker before Peglin’s main menu. Each in-game profi
 
 ## Using profiles
 
-1. Launch Peglin with ProfileMod and create a profile in the startup picker.
-2. To bring over existing unlocks, progress, and statistics, enable the option to copy the standard save when creating the profile. An in-progress run stays in its original save.
-3. Select the profile and click **Play** to enter the main menu. If plugins have been added, removed, or updated since the last time you used it, review the changes before continuing.
+1. Choose a language and create a profile. Enter a name and let ProfileMod generate an ID, or edit the ID yourself.
+2. To bring over existing unlocks, progress and statistics, leave **Copy base save** enabled. Your current standard run stays in its original save.
+3. Select a profile to see the plugin count and game version recorded at its last launch, when available. Click **Play** to review any added, removed or updated plugins before continuing.
 
-Your mod manager profile controls which plugins load. To change the active mods, update that profile and relaunch the game. The in-game picker selects which save data those plugins use.
+Open **Mods** to inspect the plugins loaded now. The list shows IDs and versions, plus icons, descriptions, authors, tags and gameplay impact when available. An **Unknown** impact means the author hasn’t assigned a rating yet. The list hides rows marked **None**.
+
+Your mod manager controls which plugins load. To change the active mods, update that profile and relaunch the game. The in-game picker selects which save data those plugins use. **Open Folder** opens the profiles directory.
 
 ## Beta and backups
 
-The Vanilla entry and the achievement toggle for new profiles are disabled in this beta. ProfileMod takes a snapshot of the standard saves at startup and of the selected profile before it opens the main menu. Look for these snapshots in `BetaBackups/` inside Peglin’s save directory. Individual profile saves are stored under `Profiles/<id>/`.
+The beta blocks play on the standard save and hides the achievement toggle for new profiles. ProfileMod backs up standard save data at startup and the selected profile’s data before opening the main menu. It reuses existing copies of unchanged files. Look for these snapshots in `BetaBackups/` inside Peglin’s save directory. Individual profile saves are stored under `Profiles/<id>/`.
 
 ## Troubleshooting
 

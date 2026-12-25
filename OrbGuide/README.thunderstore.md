@@ -1,34 +1,40 @@
 # Orb Guide
 
-Press **F7** in the main menu or during a run. You can also click **Orb Guide** in the main menu or pause menu. Use **Esc**, **F7** or **Close** to return. Change the key in `BepInEx/config/ru.piko.peglin.orbguide.cfg`.
+Orb Guide is a searchable field guide for Peglin. Compare orb upgrades, check a monster’s research progress or look up a relic you passed over earlier in the run. The Encirclepedia and run history stay available.
 
-- **Relics** use the seven Custom Start categories for the current character.
-- **Orbs** show base damage, critical damage and the effects of each upgrade.
-- **Monsters** are grouped by area. Cards include health, kills, descriptions and lore.
-- **Statuses** show player and enemy descriptions when they differ.
-- **Pegs** covers peg types, overlays and slime.
-- **Classes** shows each character's description and starting relic.
-- **Challenges** uses the challenge relic unlocks from Custom Start.
-- **Scenarios** shows opening dialogue for story events. The guide records visits per profile starting with version 0.1.0.
-- **Map nodes** explains the eight room types.
+Press **F7** in the main menu or during a run, or click **Orb Guide** in the main menu or pause menu. Opening the guide freezes the action. Closing it restores the previous game speed. Use **F7** or **Close** to return. **Esc** dismisses an open index or settings panel first. Change the key in `BepInEx/config/ru.piko.peglin.orbguide.cfg`.
 
-Select **All chapters** to jump to any chapter, including those added by other mods. The header shows four shortcuts at a time. Scroll the chapter list when it grows beyond seven rows.
+## Browse nine chapters
 
-Search by name, choose a category or switch to **Mods** to browse the base game and ContentLib sources separately. The game’s own Encirclepedia and run history remain available.
+The header shows four chapter shortcuts. **All chapters** opens a scrollable index that also lists chapters from other mods. Search by name within a chapter, browse **Categories** or switch to **Mods** to group entries by source. Each group shows how many entries you’ve discovered.
+
+| Chapter | What you can look up |
+| --- | --- |
+| **Relics** | Browse the current character’s common, rare, boss, shop, scenario, other-class and unavailable relics. Cards identify the source of ContentLib relics and show ownership and skipped offers during a run. |
+| **Orbs** | Compare regular damage per peg, critical damage per peg and the description at each upgrade level. Browse common, uncommon, rare, scenario-only and unavailable orbs. |
+| **Monsters** | Browse the bestiary by area. Cards show health where known, defeat counts, research progress and, once enough research is complete, descriptions and lore. |
+| **Statuses** | Browse buffs, debuffs and other effects from Peglin and ContentLib. Cards separate player and enemy descriptions when they differ. |
+| **Pegs** | Check regular, refresh, critical, dull, vine, Spinfection and max HP pegs, bombs, crystals and bouncers. The chapter also covers coin, shield, fire and web overlays, plus sticky slime, yolk, bouncy, healing, lightning, double damage, poison and protective slime. |
+| **Classes** | Read each class description, check the starting deck and orb counts, and inspect starting relics and their effects. |
+| **Challenges** | Look up challenge relics and their effects as you unlock them in Custom Start. |
+| **Scenarios** | Revisit the opening dialogue of supported story events by area. Cards leave the choices and outcomes for you to discover. |
+| **Map nodes** | Identify battles, minibosses, bosses, shops, treasure, unknown rooms, scenarios and peg minigames. |
 
 ## Discoveries and spoilers
 
-The guide reads relic and orb unlocks from Custom Start and monster discoveries from the bestiary. Monster lore follows the bestiary's research progress. Status tracking starts when you install the guide. A status is discovered the first time its icon appears on you or an enemy during a run.
+Orb Guide reads your relic, orb, class and challenge unlocks from Peglin. Monster cards follow the bestiary. The guide starts tracking status icons and scenario visits when you install it. Each modded profile keeps its own record of those discoveries and its own spoiler setting.
 
-Locked entries hide their names, icons and descriptions, including in search. Select **Reveal spoiler** to see a single entry until you leave the card or close the guide. To see the full catalog, open the three-line menu beside **Close** and choose **Show everything in the guide**. Use the same menu to hide undiscovered entries again.
+Locked cards hide their names, icons and descriptions. A name search skips them. Select a lock for a discovery hint, then **Reveal spoiler** to preview that card until you leave it. **Reveal description** lets you read a monster’s full entry before finishing its research.
 
-The guide saves this preference and status discoveries separately in each modded profile. Neither viewing mode changes game unlocks or discovery counts.
+To browse all entries, open the three-line menu beside **Close** and choose **Show everything in the guide**. Choose **Hide undiscovered entries** to restore the locks. Neither previews nor the full view change game unlocks or discovery counts.
 
-## During a run
+## Which relics did I skip?
 
-Open **Relics** and select **Skipped** to see the relics you passed up. Gold markers indicate skipped relics and green markers indicate owned ones. The list includes the starting choice, battle and chest rewards, event choices, minigame rewards and unsold shop stock. Inspecting an offer does not count as skipping it.
+During a run, open **Relics** and select **Skipped**. Gold markers flag skipped relics. Green markers identify relics you own.
 
-A skipped relic can appear again. Taking it removes it from the list. Orb Guide does not change the reward queues. The list is saved with each run and starts empty on a new run. Installing mid-run only tracks subsequent choices.
+The journal records the relics left behind after the opening choice, battle and chest rewards, story events and peg minigames. It also records unsold relics when you leave a shop. Inspecting an offer does not count as a decision. Repeated offers share one entry, and taking a relic later removes it from the list.
+
+The journal leaves reward queues untouched. It follows the run across saves and resets for a new run. If you install Orb Guide mid-run, tracking starts at your next choice.
 
 ## Installation
 

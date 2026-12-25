@@ -1,6 +1,6 @@
 # ContentLib
 
-ContentLib is a shared library for Peglin mods that add custom relics and status effects. It handles registration, localization, and integration with game systems so content mods can focus on their own mechanics.
+ContentLib lets Peglin mods add relics and status effects to the game. It registers content when you load a profile and connects it to relic pools, combat events, icons and localized tooltips.
 
 ## Installation
 
@@ -27,14 +27,17 @@ ContentLib is a shared library for Peglin mods that add custom relics and status
 
 ## For players
 
-Install a content mod that uses the library, such as MoreStatusEffects, then select a profile in modded Peglin. ContentLib registers the mod’s content when you select a profile.
+Install a content mod such as MoreRelics or MoreStatusEffects, then choose an in-game profile. The content mod supplies the relics and effects. ContentLib handles registration in dependency order.
 
 ## For mod authors
 
-- Register custom relics, set their rarities, and attach countdowns for effects that trigger after a number of actions.
-- Define status effects with stack rules, player or enemy targeting, and optional inclusion in the Roundreloquence debuff pool.
-- Load PNG icons and supply localized names and tooltips with TextMeshPro styles and inline icons.
-- Implement `IContentPlugin` and register content in `ContentRegister()`. MoreStatusEffects shows how the registration API connects to gameplay code. [PeglinMods on GitHub](https://github.com/PIKO8/PeglinMods)
+- Set global and class-specific relic rarities, limit uses per battle or run, and build countdowns that track one or several triggers.
+- Choose which targets can receive a status, set stack limits and respond to applications, removals, intensity changes and turn resolution.
+- Add enemy debuffs to the weighted pool used by Roundreloquence and random debuffs on crit. Set a fixed stack count or calculate it for each target.
+- Load PNG icons, localize relic names and descriptions, and write separate player and enemy tooltips. TextMeshPro styles support inline icons and highlighted keywords.
+- Use `ContentApi` to follow battle, deck and relic manager events.
+
+Implement `IContentPlugin` and register content in `ContentRegister()`. MoreStatusEffects demonstrates custom status behavior. MoreRelics shows how to consume those effects and drive relic counters. [PeglinMods on GitHub](https://github.com/PIKO8/PeglinMods)
 
 TestLibMod is a developer test mod. Its experimental content changes frequently and can significantly affect game balance. The ZIP will be published exclusively on GitHub Releases. [PeglinMods releases](https://github.com/PIKO8/PeglinMods/releases)
 
